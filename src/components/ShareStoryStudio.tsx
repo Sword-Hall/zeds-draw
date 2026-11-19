@@ -96,7 +96,7 @@ export function ShareStoryStudio({
     const reader = new FileReader();
     reader.onload = () => {
       const rawDataUrl = String(reader.result || '');
-      if (file.size <= 1_800_000) {
+      if (file.size <= 1024 * 1024) {
         setCoverUpload({
           fileName: file.name,
           mimeType: file.type || 'image/jpeg',
@@ -133,12 +133,7 @@ export function ShareStoryStudio({
         setCoverImageUrl(compressedDataUrl);
       };
       img.onerror = () => {
-        setCoverUpload({
-          fileName: file.name,
-          mimeType: file.type || 'image/jpeg',
-          dataBase64: rawDataUrl,
-        });
-        setCoverImageUrl(rawDataUrl);
+        setErrorMessage('The selected image could not be processed. Please choose a JPG, PNG, or WebP image.');
       };
       img.src = rawDataUrl;
     };
