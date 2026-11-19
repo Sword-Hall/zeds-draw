@@ -2,8 +2,8 @@ import { StoredVoiceRecord } from '@/types/story';
 import { getAuthToken } from '@/utils/firebase';
 
 // Keep each JSON body safely under Vercel's 4.5MB serverless limit
-const SINGLE_UPLOAD_MAX_BASE64_CHARS = 2_400_000; // ~1.8MB binary
-const CHUNK_SIZE_BASE64_CHARS = 1_200_000; // divisible by 4, ~900KB binary
+const SINGLE_UPLOAD_MAX_BASE64_CHARS = 700_000; // keep request below 1 MB with JSON overhead
+const CHUNK_SIZE_BASE64_CHARS = 700_000; // divisible by 4, ~525KB binary
 
 export interface UploadVoiceParams {
   file: File;
