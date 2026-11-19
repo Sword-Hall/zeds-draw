@@ -2,8 +2,8 @@ import { StoredVoiceRecord } from '@/types/story';
 import { getAuthToken } from '@/utils/firebase';
 
 // Keep each JSON body safely under Vercel's 4.5MB serverless limit
-const SINGLE_UPLOAD_MAX_BASE64_CHARS = 2_400_000; // ~1.8MB binary
-const CHUNK_SIZE_BASE64_CHARS = 1_200_000; // divisible by 4, ~900KB binary
+const SINGLE_UPLOAD_MAX_BASE64_CHARS = 700_000; // keep request below 1 MB with JSON overhead
+const CHUNK_SIZE_BASE64_CHARS = 700_000; // divisible by 4, ~525KB binary
 
 export interface UploadVoiceParams {
   file: File;
@@ -86,6 +86,12 @@ export async function uploadVoiceFile({
   notes,
   onProgress,
 }: UploadVoiceParams): Promise<StoredVoiceRecord> {
+  if (file.size <= 0) throw new Error('The selected audio file is empty.');
+  if (file.size > 8 * 1024 * 1024) throw new Error('Audio files must be 8 MB or smaller.');
+  const extension = file.name.split('.').pop()?.toLowerCase();
+  if (!['wav', 'mp3', 'm4a', 'ogg', 'aac', 'webm'].includes(extension || '')) {
+    throw new Error('Please choose a WAV, MP3, M4A, OGG, AAC, or WebM audio file.');
+  }
   onProgress?.(4, 'Reading audio file...');
 
   const dataUrl = await readFileAsDataUrl(file, (ratio) => {
@@ -112,7 +118,7 @@ export async function uploadVoiceFile({
       '/api/upload-voice',
       {
         fileName: file.name,
-        mimeType: file.type || 'audio/wav',
+        mimeType: file.type || '',
         dataBase64: cleanBase64,
         label: resolvedLabel,
         narratorName: resolvedNarrator,
@@ -174,7 +180,7 @@ export async function uploadVoiceFile({
       uploadId,
       totalChunks,
       fileName: file.name,
-      mimeType: file.type || 'audio/wav',
+      mimeType: file.type || '',
       label: resolvedLabel,
       narratorName: resolvedNarrator,
       notes: (notes || '').trim(),
