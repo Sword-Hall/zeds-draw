@@ -53,8 +53,12 @@ import {
   OWNER_EMAIL,
 } from './middleware/auth.ts';
 
-const MAX_AUDIO_BYTES = 15 * 1024 * 1024; // 15 MB audio upload cap
-const MAX_COVER_BYTES = 2.5 * 1024 * 1024; // 2.5 MB cover image cap
+const MAX_AUDIO_BYTES = 8 * 1024 * 1024;
+const MAX_COVER_BYTES = 1 * 1024 * 1024;
+const MAX_STORED_AUDIO_BYTES = 50 * 1024 * 1024;
+const MAX_STORED_VOICE_COUNT = 50;
+const MAX_UPLOAD_CHUNKS = 16;
+const MAX_CHUNK_BASE64_CHARS = 750_000;
 const PINNED_HADITH_SETTING_KEY = 'pinned_hadith_id';
 const DEFAULT_PINNED_HADITH_ID = 'every-good-deed';
 
@@ -78,17 +82,62 @@ function checkRateLimit(
   return true;
 }
 
-function isAllowedAudioUpload(fileName: string, mimeType: string): boolean {
-  const ext = path.extname(fileName || '').toLowerCase();
-  const allowedExts = ['.wav', '.mp3', '.m4a', '.ogg', '.aac', '.webm'];
-  if (ext && allowedExts.includes(ext)) return true;
-  if (
-    mimeType &&
-    /^audio\/(wav|x-wav|mpeg|mp3|mp4|x-m4a|ogg|aac|webm)/i.test(mimeType)
-  ) {
-    return true;
+function decodeBase64Payload(value: string): Buffer {
+  const clean = value.includes(',') ? value.slice(value.indexOf(',') + 1) : value;
+  if (!clean || clean.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(clean)) {
+    throw new Error('The uploaded file data is invalid. Please choose the file again.');
   }
-  return false;
+  const buffer = Buffer.from(clean, 'base64');
+  if (!buffer.length) throw new Error('The uploaded file is empty.');
+  return buffer;
+}
+
+function validateAudioUpload(fileName: string, mimeType: string, buffer: Buffer): string {
+  const ext = path.extname(fileName || '').toLowerCase();
+  const allowedExts = new Set(['.wav', '.mp3', '.m4a', '.ogg', '.aac', '.webm']);
+  if (!allowedExts.has(ext)) {
+    throw new Error('Unsupported audio format. Use WAV, MP3, M4A, OGG, AAC, or WebM.');
+  }
+  if (buffer.length > MAX_AUDIO_BYTES) {
+    throw new Error('Audio files must be 8 MB or smaller.');
+  }
+  const mime = (mimeType || '').toLowerCase().split(';')[0].trim();
+  const acceptedMime: Record<string, string[]> = {
+    '.wav': ['audio/wav', 'audio/x-wav', 'audio/wave'],
+    '.mp3': ['audio/mpeg', 'audio/mp3', 'audio/x-mp3'],
+    '.m4a': ['audio/mp4', 'audio/x-m4a', 'audio/m4a'],
+    '.ogg': ['audio/ogg', 'application/ogg'],
+    '.aac': ['audio/aac', 'audio/aacp', 'audio/x-aac'],
+    '.webm': ['audio/webm', 'video/webm'],
+  };
+  if (mime && mime !== 'application/octet-stream' && !acceptedMime[ext].includes(mime)) {
+    throw new Error('The selected file type does not match its filename.');
+  }
+  const starts = (value: string, offset = 0) =>
+    buffer.length >= offset + value.length &&
+    buffer.subarray(offset, offset + value.length).toString('ascii') === value;
+  const validSignature =
+    (ext === '.wav' && starts('RIFF') && starts('WAVE', 8)) ||
+    (ext === '.mp3' && (starts('ID3') || (buffer[0] === 0xff && (buffer[1] & 0xe0) === 0xe0))) ||
+    (ext === '.m4a' && starts('ftyp', 4)) ||
+    (ext === '.ogg' && starts('OggS')) ||
+    (ext === '.aac' && buffer[0] === 0xff && (buffer[1] & 0xf6) === 0xf0) ||
+    (ext === '.webm' && buffer.length >= 4 && buffer[0] === 0x1a && buffer[1] === 0x45 && buffer[2] === 0xdf && buffer[3] === 0xa3);
+  if (!validSignature) {
+    throw new Error('The uploaded file does not appear to be a valid audio file.');
+  }
+  return ext;
+}
+
+async function assertVoiceStorageCapacity(incomingBytes: number): Promise<void> {
+  const existing = await listVoices();
+  const usedBytes = existing.reduce((total, voice) => total + Math.max(0, voice.fileSize || 0), 0);
+  if (existing.length >= MAX_STORED_VOICE_COUNT) {
+    throw new Error('Voice library is full (maximum 50 recordings). Delete an old recording first.');
+  }
+  if (usedBytes + incomingBytes > MAX_STORED_AUDIO_BYTES) {
+    throw new Error('Voice storage limit reached (50 MB). Delete an old recording before uploading more audio.');
+  }
 }
 
 function sanitizeExtension(fileName: string, mimeType: string): string {
@@ -256,37 +305,17 @@ export function createApiApp(): express.Express {
       };
 
       if (!dataBase64 || !fileName) {
-        res
-          .status(400)
-          .json({ error: 'Audio file data and fileName are required.' });
+        res.status(400).json({ error: 'Audio file data and fileName are required.' });
         return;
       }
-
-      if (!isAllowedAudioUpload(fileName, mimeType || '')) {
-        res.status(400).json({
-          error: 'Unsupported audio format. Please upload .wav, .mp3, .m4a, .ogg, .aac, or .webm.',
-        });
+      const buffer = decodeBase64Payload(dataBase64);
+      const ext = validateAudioUpload(fileName, mimeType || '', buffer);
+      const uploadRateKey = `voice-upload:${req.user?.uid || req.ip}`;
+      if (!checkRateLimit(uploadRateKey, 5, 60 * 60 * 1000)) {
+        res.status(429).json({ error: 'Hourly upload limit reached (5 uploads). Please try again later.' });
         return;
       }
-
-      const cleanBase64 = dataBase64.includes(',')
-        ? dataBase64.split(',')[1]
-        : dataBase64;
-      const buffer = Buffer.from(cleanBase64, 'base64');
-
-      if (buffer.length === 0) {
-        res.status(400).json({ error: 'Uploaded audio file is empty.' });
-        return;
-      }
-
-      if (buffer.length > MAX_AUDIO_BYTES) {
-        res.status(413).json({
-          error: 'Audio file exceeds the 15 MB upload limit.',
-        });
-        return;
-      }
-
-      const ext = sanitizeExtension(fileName, mimeType || '');
+      await assertVoiceStorageCapacity(buffer.length);
       const id = `voice-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
       const savedFileName = `${id}${ext}`;
 
@@ -328,13 +357,22 @@ export function createApiApp(): express.Express {
         chunkIndex?: number;
         dataBase64?: string;
       };
-      if (!uploadId || chunkIndex === undefined || !dataBase64) {
-        res.status(400).json({
-          error: 'uploadId, chunkIndex, and dataBase64 are required.',
-        });
+      if (
+        !uploadId || !/^up-[a-zA-Z0-9-]{8,80}$/.test(uploadId) ||
+        !Number.isInteger(chunkIndex) || (chunkIndex as number) < 0 ||
+        (chunkIndex as number) >= MAX_UPLOAD_CHUNKS ||
+        !dataBase64 || dataBase64.length > MAX_CHUNK_BASE64_CHARS ||
+        dataBase64.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(dataBase64)
+      ) {
+        res.status(400).json({ error: 'Invalid upload chunk. Restart the upload and try again.' });
         return;
       }
-      await saveVoiceChunk(uploadId, chunkIndex, dataBase64);
+      const chunkRateKey = `voice-chunk:${req.user?.uid || req.ip}`;
+      if (!checkRateLimit(chunkRateKey, 40, 60 * 60 * 1000)) {
+        res.status(429).json({ error: 'Hourly audio chunk limit reached. Please restart later.' });
+        return;
+      }
+      await saveVoiceChunk(uploadId, chunkIndex as number, dataBase64);
       res.json({ ok: true });
     } catch (err) {
       const message =
@@ -367,28 +405,22 @@ export function createApiApp(): express.Express {
         chapterId?: string;
       };
 
-      if (!uploadId || !totalChunks || !fileName) {
-        res.status(400).json({
-          error: 'uploadId, totalChunks, and fileName are required.',
-        });
+      if (
+        !uploadId || !/^up-[a-zA-Z0-9-]{8,80}$/.test(uploadId) ||
+        !Number.isInteger(totalChunks) || (totalChunks as number) < 1 ||
+        (totalChunks as number) > MAX_UPLOAD_CHUNKS || !fileName
+      ) {
+        res.status(400).json({ error: 'Invalid upload details. Please restart the upload.' });
         return;
       }
-
-      if (!isAllowedAudioUpload(fileName, mimeType || '')) {
-        res.status(400).json({
-          error: 'Unsupported audio format. Please upload .wav, .mp3, .m4a, .ogg, .aac, or .webm.',
-        });
+      const buffer = await assembleVoiceChunks(uploadId, totalChunks as number);
+      const ext = validateAudioUpload(fileName, mimeType || '', buffer);
+      const uploadRateKey = `voice-upload:${req.user?.uid || req.ip}`;
+      if (!checkRateLimit(uploadRateKey, 5, 60 * 60 * 1000)) {
+        res.status(429).json({ error: 'Hourly upload limit reached (5 uploads). Please try again later.' });
         return;
       }
-
-      const buffer = await assembleVoiceChunks(uploadId, totalChunks);
-      if (buffer.length > MAX_AUDIO_BYTES) {
-        res.status(413).json({
-          error: 'Assembled audio file exceeds the 15 MB upload limit.',
-        });
-        return;
-      }
-      const ext = sanitizeExtension(fileName, mimeType || '');
+      await assertVoiceStorageCapacity(buffer.length);
       const id = `voice-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
       const savedFileName = `${id}${ext}`;
 
@@ -425,9 +457,9 @@ export function createApiApp(): express.Express {
   app.post('/api/tts', requireOwnerOrAdmin, requirePersistentStorage, async (req: AuthenticatedRequest, res) => {
     try {
       const rateKey = `tts:${req.user?.uid || req.ip}`;
-      if (!checkRateLimit(rateKey, 15, 60 * 60 * 1000)) {
+      if (!checkRateLimit(rateKey, 5, 60 * 60 * 1000)) {
         res.status(429).json({
-          error: 'Hourly AI narration quota reached (15/hr). Please upload an audio recording or try again shortly.',
+          error: 'Hourly AI narration quota reached (5/hr). Please upload an audio recording or try again shortly.',
         });
         return;
       }
@@ -519,6 +551,7 @@ export function createApiApp(): express.Express {
       };
 
       if (saveToVault !== false) {
+        await assertVoiceStorageCapacity(wavBuffer.length);
         await saveVoiceRecord(record, wavBuffer);
       }
 
@@ -536,7 +569,7 @@ export function createApiApp(): express.Express {
     }
   });
 
-  app.delete('/api/voices/:id', requireOwnerOrAdmin, async (req: AuthenticatedRequest, res) => {
+  app.delete('/api/voices/:id', requireOwnerOrAdmin, requirePersistentStorage, async (req: AuthenticatedRequest, res) => {
     try {
       const ok = await deleteVoiceRecord(req.params.id);
       if (!ok) {
@@ -709,10 +742,7 @@ export function createApiApp(): express.Express {
         '/src/assets/images/scene_1_courtyard_garden_1795078342910.jpg';
 
       if (incoming.coverUpload?.dataBase64) {
-        const cleanBase64 = incoming.coverUpload.dataBase64.includes(',')
-          ? incoming.coverUpload.dataBase64.split(',')[1]
-          : incoming.coverUpload.dataBase64;
-        const imgBuffer = Buffer.from(cleanBase64, 'base64');
+        const imgBuffer = decodeBase64Payload(incoming.coverUpload.dataBase64);
         if (imgBuffer.length > MAX_COVER_BYTES) {
           res.status(413).json({
             error: 'Cover image exceeds the 2.5 MB limit. Please upload a smaller image.',
@@ -723,6 +753,14 @@ export function createApiApp(): express.Express {
           incoming.coverUpload.fileName,
           incoming.coverUpload.mimeType
         );
+        const validImage =
+          (ext === '.png' && imgBuffer.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) ||
+          ((ext === '.jpg' || ext === '.jpeg') && imgBuffer[0] === 0xff && imgBuffer[1] === 0xd8 && imgBuffer[2] === 0xff) ||
+          (ext === '.webp' && imgBuffer.subarray(0, 4).toString('ascii') === 'RIFF' && imgBuffer.subarray(8, 12).toString('ascii') === 'WEBP');
+        if (!validImage) {
+          res.status(400).json({ error: 'The cover upload is not a valid JPG, PNG, or WebP image.' });
+          return;
+        }
         const coverFileName = `cover-${Date.now()}-${Math.random()
           .toString(36)
           .slice(2, 6)}${ext}`;
@@ -810,7 +848,7 @@ export function createApiApp(): express.Express {
     }
   });
 
-  app.delete('/api/stories/:id', requireAuth, async (req: AuthenticatedRequest, res) => {
+  app.delete('/api/stories/:id', requireAuth, requirePersistentStorage, async (req: AuthenticatedRequest, res) => {
     try {
       const existing = await getStoryById(req.params.id);
       if (!existing) {
@@ -1052,7 +1090,7 @@ export function createApiApp(): express.Express {
     }
   });
 
-  app.delete('/api/wisdom/:id', requireOwnerOrAdmin, async (req: AuthenticatedRequest, res) => {
+  app.delete('/api/wisdom/:id', requireOwnerOrAdmin, requirePersistentStorage, async (req: AuthenticatedRequest, res) => {
     try {
       const ok = await deleteWisdomItem(req.params.id);
       if (!ok) {
@@ -1227,7 +1265,7 @@ export function createApiApp(): express.Express {
     }
   });
 
-  app.delete('/api/orders/:id', requireOwnerOrAdmin, async (req: AuthenticatedRequest, res) => {
+  app.delete('/api/orders/:id', requireOwnerOrAdmin, requirePersistentStorage, async (req: AuthenticatedRequest, res) => {
     try {
       const ok = await deleteBookOrder(req.params.id);
       if (!ok) {
@@ -1266,7 +1304,7 @@ export function createApiApp(): express.Express {
     }
   });
 
-  app.post('/api/admin/members', requireOwnerOrAdmin, async (req: AuthenticatedRequest, res) => {
+  app.post('/api/admin/members', requireOwnerOrAdmin, requirePersistentStorage, async (req: AuthenticatedRequest, res) => {
     try {
       const { email } = req.body as { email?: string };
       const clean = (email || '').trim().toLowerCase();
@@ -1283,7 +1321,7 @@ export function createApiApp(): express.Express {
     }
   });
 
-  app.delete('/api/admin/members', requireOwnerOrAdmin, async (req: AuthenticatedRequest, res) => {
+  app.delete('/api/admin/members', requireOwnerOrAdmin, requirePersistentStorage, async (req: AuthenticatedRequest, res) => {
     try {
       const { email } = req.body as { email?: string };
       const clean = (email || '').trim().toLowerCase();
