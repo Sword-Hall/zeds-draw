@@ -157,7 +157,7 @@ export function StoryLibrary({
   };
 
   return (
-    <div className="mx-auto max-w-[1200px] px-4 py-10 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-[1360px] px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
       {/* Editorial Hub Hero */}
       <section className="border-b border-[#E2DDD3] pb-10 dark:border-[#2A343D]">
         <div className="grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
@@ -205,11 +205,11 @@ export function StoryLibrary({
       </section>
 
       {/* Filter & Search Bar */}
-      <section aria-label="Filter stories" className="mt-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <section aria-label="Filter stories" className="mt-8 flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
         <div
           role="tablist"
           aria-label="Story collections"
-          className="inline-flex w-full flex-wrap items-center gap-1 rounded-lg border border-[#E2DDD3] bg-[#F4F1EA] p-1 lg:w-auto dark:border-[#2A343D] dark:bg-[#182026]"
+          className="inline-flex w-full flex-nowrap items-center gap-1 overflow-x-auto rounded-lg border border-[#E2DDD3] bg-[#F4F1EA] p-1 lg:w-auto dark:border-[#2A343D] dark:bg-[#182026]"
         >
           {(
             [
@@ -238,7 +238,7 @@ export function StoryLibrary({
           ))}
         </div>
 
-        <div className="relative w-full lg:w-72 lg:shrink-0">
+        <div className="relative w-full xl:w-72 xl:shrink-0">
           <Search
             className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#5C635E] dark:text-[#A7B0B7]"
             aria-hidden="true"
@@ -279,7 +279,7 @@ export function StoryLibrary({
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
             {filteredStories.map((story) => {
               const attachedCount = getAttachedVoicesCount(story);
               const readStatus = readStatuses[story.id] || { progressPercent: 0, isFinished: false };
