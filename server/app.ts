@@ -819,7 +819,8 @@ export function createApiApp(): express.Express {
 
   app.get('/api/wisdom', async (_req, res) => {
     try {
-      res.json({ posts: await listWisdomPosts() });
+      const posts = await listWisdomPosts();
+      res.json({ posts: posts.map(({ authorUid: _authorUid, ...post }) => post) });
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to load community wisdom.';
       res.status(500).json({ error: message });
@@ -922,7 +923,7 @@ export function createApiApp(): express.Express {
     }
   });
 
-  app.get('/api/comments', async (req, res) => {
+  app.get('/api/comments', optionalAuth, async (req: AuthenticatedRequest, res) => {
     try {
       const storyId = String(req.query.storyId || '').trim();
       if (!storyId) {
@@ -930,7 +931,12 @@ export function createApiApp(): express.Express {
         return;
       }
       const comments = await listStoryComments(storyId);
-      res.json({ comments });
+      res.json({
+        comments: comments.map(({ authorUid, authorEmail: _authorEmail, ...comment }) => ({
+          ...comment,
+          isMine: Boolean(req.user?.uid && authorUid === req.user.uid),
+        })),
+      });
     } catch (err) {
       const message =
         err instanceof Error ? err.message : 'Failed to load kind notes.';
@@ -982,7 +988,7 @@ export function createApiApp(): express.Express {
         req.user!.uid,
         req.user?.email
       );
-      res.json({ comment });
+      res.json({ comment: { ...comment, isMine: true, authorUid: undefined, authorEmail: undefined } });
     } catch (err) {
       const message =
         err instanceof Error ? err.message : 'Failed to save kind note.';
