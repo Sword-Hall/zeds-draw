@@ -184,6 +184,12 @@ export default function App() {
 
   const isAuthorized = checkIsAuthorized(authUser);
 
+  useEffect(() => {
+    if (!isAuthorized && ['voices', 'share', 'control'].includes(activeView)) {
+      setActiveView('library');
+    }
+  }, [isAuthorized, activeView]);
+
   return (
     <div className="min-h-screen bg-[#FAF9F6] text-[#1F2421] transition-colors duration-200 dark:bg-[#11161B] dark:text-[#F2EFE9]">
       {/* Top Navigation Bar: Strict 3-Zone Contract */}
