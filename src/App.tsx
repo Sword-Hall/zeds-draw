@@ -188,7 +188,7 @@ export default function App() {
           {/* Zone 2: Navigation links */}
           <nav
             aria-label="Primary"
-            className="hidden items-center gap-5 md:flex"
+            className="hidden items-center gap-4 xl:flex"
           >
             <button
               type="button"
@@ -278,7 +278,7 @@ export default function App() {
 
         <nav
           aria-label="Mobile navigation"
-          className="grid grid-cols-5 border-t border-[#E2DDD3]/70 px-2 py-2 md:hidden dark:border-[#2A343D]/70"
+          className="grid grid-cols-5 border-t border-[#E2DDD3]/70 px-2 py-2 xl:hidden dark:border-[#2A343D]/70"
         >
           <button
             type="button"
