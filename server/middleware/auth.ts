@@ -8,6 +8,7 @@ import { getApp, getApps, initializeApp } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import fs from 'fs';
 import path from 'path';
+import { getAcceptedMemberEmails } from '../storage.ts';
 
 export const OWNER_EMAIL = 'izuku.midoriya.genzi@gmail.com';
 
@@ -45,31 +46,21 @@ export interface AuthenticatedRequest extends Request {
   user?: AuthenticatedUser;
 }
 
-// In-memory / server-side allowed member emails (starts with owner)
-const serverAllowedMembers = new Set<string>([OWNER_EMAIL.toLowerCase()]);
+const configuredMembers = new Set(
+  (process.env.ACCEPTED_MEMBER_EMAILS || '')
+    .split(',')
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean)
+);
 
-export function addAllowedMember(email: string) {
-  if (email && email.trim()) {
-    serverAllowedMembers.add(email.trim().toLowerCase());
-  }
-}
-
-export function removeAllowedMember(email: string) {
-  const lower = email.trim().toLowerCase();
-  if (lower !== OWNER_EMAIL.toLowerCase()) {
-    serverAllowedMembers.delete(lower);
-  }
-}
-
-export function getAllowedMembers(): string[] {
-  return Array.from(serverAllowedMembers);
-}
-
-export function isAllowedMember(email?: string): boolean {
+export async function isAllowedMember(email?: string): Promise<boolean> {
   if (!email) return false;
   const lower = email.trim().toLowerCase();
-  if (lower === OWNER_EMAIL.toLowerCase()) return true;
-  return serverAllowedMembers.has(lower);
+  if (lower === OWNER_EMAIL.toLowerCase() || configuredMembers.has(lower)) {
+    return true;
+  }
+  const acceptedMembers = await getAcceptedMemberEmails();
+  return acceptedMembers.includes(lower);
 }
 
 /**
@@ -92,7 +83,7 @@ export async function verifyTokenFromRequest(
     const isOwner = Boolean(
       email && email.toLowerCase() === OWNER_EMAIL.toLowerCase()
     );
-    const isAdmin = isOwner || isAllowedMember(email);
+    const isAdmin = isOwner || await isAllowedMember(email);
 
     return {
       uid: decoded.uid,
