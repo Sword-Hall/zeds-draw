@@ -217,8 +217,14 @@ export function StoryReader({
             <div className="flex flex-wrap items-center gap-3">
               {canManageContent && (
                 <button
-                                type="button"
-                                onClick={() => onOpenVoiceStudio(story.id)}
+                  type="button"
+                  onClick={() => onOpenVoiceStudio(story.id)}
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#E2DDD3] bg-white px-3.5 py-1.5 text-xs font-medium text-[#1F2421] whitespace-nowrap shrink-0 hover:bg-[#EFECE6] dark:border-[#2A343D] dark:bg-[#182026] dark:text-[#F2EFE9]"
+                >
+                  <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Open Voice Studio</span>
+                </button>
+              )}
                                 className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#E2DDD3] bg-white px-3.5 py-1.5 text-xs font-medium text-[#1F2421] whitespace-nowrap shrink-0 hover:bg-[#EFECE6] dark:border-[#2A343D] dark:bg-[#182026] dark:text-[#F2EFE9]"
                               >
                                 <Upload className="h-3.5 w-3.5" aria-hidden="true" />
