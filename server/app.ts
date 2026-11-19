@@ -820,7 +820,19 @@ export function createApiApp(): express.Express {
   app.get('/api/wisdom', async (_req, res) => {
     try {
       const posts = await listWisdomPosts();
-      res.json({ posts: posts.map(({ authorUid: _authorUid, ...post }) => post) });
+      res.json({
+        posts: posts.map((post) => ({
+          id: post.id,
+          type: post.type,
+          category: post.category,
+          arabic: post.arabic,
+          translation: post.translation,
+          source: post.source,
+          reflection: post.reflection,
+          authorName: post.authorName,
+          createdAt: post.createdAt,
+        })),
+      });
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Failed to load community wisdom.';
       res.status(500).json({ error: message });
@@ -932,9 +944,14 @@ export function createApiApp(): express.Express {
       }
       const comments = await listStoryComments(storyId);
       res.json({
-        comments: comments.map(({ authorUid, authorEmail: _authorEmail, ...comment }) => ({
-          ...comment,
-          isMine: Boolean(req.user?.uid && authorUid === req.user.uid),
+        comments: comments.map((comment) => ({
+          id: comment.id,
+          storyId: comment.storyId,
+          displayName: comment.displayName,
+          body: comment.body,
+          createdAt: comment.createdAt,
+          parentId: comment.parentId,
+          isMine: Boolean(req.user?.uid && comment.authorUid === req.user.uid),
         })),
       });
     } catch (err) {
