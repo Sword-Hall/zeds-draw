@@ -314,7 +314,7 @@ export default function App() {
 
         <nav
           aria-label="Mobile navigation"
-          className="grid grid-cols-5 border-t border-[#E2DDD3]/70 px-2 py-2 md:hidden dark:border-[#2A343D]/70"
+          className={"grid " + (canManageContent ? "grid-cols-5" : "grid-cols-4") + " border-t border-[#E2DDD3]/70 px-2 py-2 md:hidden dark:border-[#2A343D]/70"}
         >
           <button
             type="button"
@@ -339,7 +339,7 @@ export default function App() {
             Read
           </button>
           {canManageContent && (
-          <button
+            <button
             type="button"
             onClick={() => handleOpenVoiceStudio()}
             className={`font-ui min-h-[34px] rounded-md text-center text-xs font-medium transition-colors ${
@@ -349,7 +349,8 @@ export default function App() {
             }`}
           >
             Voices
-          </button>)}
+            </button>
+          )}
           <button
             type="button"
             onClick={() => navigateToView('kindness')}
