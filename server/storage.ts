@@ -3,8 +3,6 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { neon } from '@neondatabase/serverless';
-import { parseEnv } from '@neon/env';
-import neonConfig from '../neon.ts';
 
 dotenv.config({ path: ['.env.local', '.env'], quiet: true });
 
@@ -136,8 +134,11 @@ export function isNeonEnabled(): boolean {
 }
 
 function getSql() {
-  const { postgres } = parseEnv(neonConfig, ['DATABASE_URL']);
-  return neon(postgres.databaseUrl);
+  const databaseUrl = process.env.DATABASE_URL?.trim();
+  if (!databaseUrl) {
+    throw new Error('DATABASE_URL is required for persistent Neon storage.');
+  }
+  return neon(databaseUrl);
 }
 
 let schemaReadyPromise: Promise<void> | null = null;
@@ -1150,8 +1151,9 @@ export async function getPostReactionSummary(
       GROUP BY reaction
     `;
     for (const row of rows) {
-      if (row.reaction === 'like' || row.reaction === 'love' || row.reaction === 'insightful') {
-        counts[row.reaction] = Number(row.count);
+      const reaction = String(row.reaction);
+      if (reaction === 'like' || reaction === 'love' || reaction === 'insightful') {
+        counts[reaction as PostReactionKind] = Number(row.count);
       }
     }
     const mineRows = await sql`
