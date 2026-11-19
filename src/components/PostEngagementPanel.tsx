@@ -19,8 +19,7 @@ interface PostComment {
   body: string;
   createdAt: string;
   parentId?: number;
-  authorUid?: string;
-  authorEmail?: string;
+  isMine?: boolean;
 }
 
 type ReactionKind = 'like' | 'love' | 'insightful';
@@ -265,7 +264,7 @@ export function PostEngagementPanel({ postId, title }: PostEngagementPanelProps)
                         </p>
                         <p className="mt-1.5 whitespace-pre-wrap break-words text-sm leading-relaxed text-[#343A36] dark:text-[#D6DADD]">{comment.body}</p>
                       </div>
-                      {user?.uid === comment.authorUid && (
+                      {comment.isMine && (
                         <button type="button" onClick={() => void removeComment(comment.id)} aria-label="Delete your comment" className="rounded p-1 text-[#787F7A] hover:text-[#9A3412]">
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -291,7 +290,7 @@ export function PostEngagementPanel({ postId, title }: PostEngagementPanelProps)
                               <span className="ml-2 font-normal text-[#787F7A]">{timeLabel(reply.createdAt)}</span>
                             </p>
                             <p className="mt-1 whitespace-pre-wrap break-words text-sm text-[#343A36] dark:text-[#D6DADD]">{reply.body}</p>
-                            {user?.uid === reply.authorUid && (
+                            {reply.isMine && (
                               <button type="button" onClick={() => void removeComment(reply.id)} className="mt-1 text-xs text-[#9A3412] hover:underline">Delete</button>
                             )}
                           </li>
