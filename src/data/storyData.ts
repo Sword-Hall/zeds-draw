@@ -1,4 +1,4 @@
-import { StoryChapter, StoryRecord } from '../types/story';
+import { StoryChapter, StoryHue, StoryRecord } from '@/types/story';
 
 export const STORY_CHAPTERS: StoryChapter[] = [
   {
@@ -166,6 +166,25 @@ export const BUILT_IN_STORIES: StoryRecord[] = [
     description:
       'Join young Zayd in a gentle, heartwarming Islamic story for children about sharing, helping a friend in need, and understanding how small acts of kindness (sadaqah) grow over time with sincerity and gratitude (Alhamdulillah).',
     coverImage: '/src/assets/images/scene_1_courtyard_garden_1795078342910.jpg',
+    hue: 'clay',
+    vibe: 'Warm and grateful',
+    prompts: [
+      {
+        title: 'Noticing Who Needs a Hand',
+        question:
+          'When Zayd saw Tariq hopping on one foot, he paused before eating his favorite snack. What small signs can we look for today to notice someone who needs help?',
+      },
+      {
+        title: 'Invisible Seeds, Lasting Fruit',
+        question:
+          'The pomegranate sapling did not grow taller in a single afternoon, yet it stood strong and green. Why do you think good deeds take time to grow?',
+      },
+      {
+        title: 'Gratitude Before Sleep',
+        question:
+          'Zayd ended his evening by whispering “Alhamdulillah.” What is one blessing or kind moment from today that we can say Alhamdulillah for tonight?',
+      },
+    ],
     tags: [
       'Islamic stories for kids',
       'Kids bedtime story',
@@ -378,10 +397,464 @@ export const BUILT_IN_STORIES: StoryRecord[] = [
         ],
       },
     ],
+    hue: 'sky',
+    vibe: 'Wonder and shared art',
+    prompts: [
+      {
+        title: 'Your Wall',
+        question:
+          'If your bedroom wall could hold one drawing that stayed warm and bright all night, what would you draw first?',
+      },
+      {
+        title: 'Room for Friends',
+        question:
+          'Maya handed over the edges of her wall when Leo and Tariq arrived. How does a story or game change when everyone gets a turn to add to it?',
+      },
+    ],
     createdAt: '2026-11-19T02:00:00.000Z',
     isBuiltIn: true,
   },
+  createStoryboardStory(
+    'echoes-in-a-jar',
+    'The Boy Who Caught Echoes in a Jar',
+    'sky',
+    'Soft and hushed',
+    'Ages 4–8',
+    '/src/assets/images/story_echoes_jar_1795111722554.jpg',
+    'Oliver traps the last syllable of a shout in a mason jar, then pours the whisper back when his room is too loud.',
+    [
+      [
+        'A Quiet Canyon',
+        'Early Morning',
+        'A boy at the rim of a quiet canyon, mist rising like steam.',
+        'Oliver lived where a shout came back only once, and only the very last piece of it.',
+        'He liked that. A whole yell was a lot. A last syllable was something you could hold.',
+      ],
+      [
+        'The Mason Jar',
+        'Morning Light',
+        'A glass jar on a wooden sill, a ribbon of sound curling up like mist.',
+        'One morning he yelled “hello” into a mason jar and clapped the lid on fast.',
+        'The jar kept the “oh.” It glowed the way a saved breath glows in cold air.',
+      ],
+      [
+        'Too Much Noise',
+        'Busy Afternoon',
+        'A whisper pouring from the jar into a boy’s cupped hands.',
+        'Later the room was full of chairs, kettles, and a radio that would not pick a song.',
+        'Oliver loosened the lid and poured the whisper into his hands. The room didn’t go silent. It went kinder.',
+      ],
+      [
+        'Saved for Later',
+        'Bedtime',
+        'A dim jar on a nightstand, no brighter than a sleepy firefly.',
+        'He didn’t trap every word. Only the soft ones, and only when he meant to give them back.',
+        'At bedtime the jar sat quiet, and so did Oliver.',
+      ],
+    ]
+  ),
+  createStoryboardStory(
+    'baker-of-tiny-wishes',
+    'The Baker of Tiny Wishes',
+    'gold',
+    'Cozy and warm',
+    'Ages 4–8',
+    '/src/assets/images/story_wishes_bakery_1795111724644.jpg',
+    'Grandma Mina’s bakery doesn’t charge coins. Children trade one small worry for a warm cardamom bun.',
+    [
+      [
+        'No Coins on the Counter',
+        'Morning Bake',
+        'Flour-dusted apron, golden buns cooling on wire racks, no prices in sight.',
+        'Grandma Mina’s bakery took a different kind of payment: one small worry, spoken out loud.',
+        'The oven was already warm. The worries had not arrived yet.',
+      ],
+      [
+        'The Trade',
+        'Late Morning',
+        'A child sets a gray puff of worry beside a round cardamom bun.',
+        'A child put a wobbly worry on the counter, the kind that shows up before a spelling test.',
+        'Mina tucked it under a bun still warm enough to fog a window.',
+      ],
+      [
+        'Cinnamon Steam',
+        'Noon',
+        'Gray worry-clouds dissolving into cinnamon sparkles above the rack.',
+        'The worry rose with the steam and came apart into sugar sparkles.',
+        'They smelled like comfort, which is a kind of answer.',
+      ],
+      [
+        'The Walk Home',
+        'Early Evening',
+        'A bakery door closing, one warm parcel, a quiet street.',
+        'Nobody left with empty hands or a heavier heart.',
+        'The bell on the door sounded like a thank-you that didn’t need words.',
+      ],
+    ]
+  ),
+  createStoryboardStory(
+    'clockwork-kite',
+    'The Clockwork Kite',
+    'sky',
+    'Curious and playful',
+    'Ages 5–9',
+    '/src/assets/images/story_clockwork_kite_1795111724929.jpg',
+    'Tessa’s kite has brass gears instead of wooden sticks. When the wind gets shy, the gears keep it hovering just high enough to read the clouds.',
+    [
+      [
+        'Gears, Not Sticks',
+        'Workshop Morning',
+        'Brass cogs where a kite’s crosspiece should be, a bright ribbon coiled beside them.',
+        'Tessa built her kite around brass gears. They were heavy.',
+        'Her uncle said a kite ought to be light. Tessa waited for wind anyway.',
+      ],
+      [
+        'The Hill',
+        'Windy Noon',
+        'A girl on a grassy hill, the kite sagging, then a tiny click of gears.',
+        'On the hill the wind was strong, and then it wasn’t. The kite sagged like a tired flag.',
+        'Then the gears clicked, soft as a pocket watch under a pillow.',
+      ],
+      [
+        'Just High Enough',
+        'Bright Afternoon',
+        'The kite hovering, clouds shaped like a whale, a boot, and a sleeping cat.',
+        'The kite hovered where Tessa could see the clouds as if they were pages.',
+        'A whale. A boot. A sleeping cat. She did not turn the page too fast.',
+      ],
+      [
+        'The Click at Dusk',
+        'Pastel Dusk',
+        'Ribbon reeling in, brass glinting, the sky going peach.',
+        'She wound nothing. The wind had already taught the gears their job.',
+        'She reeled the ribbon in slowly, so the last cloud could finish its sentence.',
+      ],
+    ]
+  ),
+  createStoryboardStory(
+    'library-behind-the-rain',
+    'The Library Behind the Rain Curtain',
+    'sage',
+    'Hushed and wonder-filled',
+    'Ages 5–9',
+    '/src/assets/images/story_rain_library_1795111725518.jpg',
+    'When summer rain drums on the shed, a tiny door appears between two watering cans and opens onto a library of leaf-bound books.',
+    [
+      [
+        'Rain on the Tin',
+        'Sudden Shower',
+        'Rain stitching the roof of a garden shed, mint leaves shaking.',
+        'Whenever summer rain began, the shed ticked like a clock that had somewhere to be.',
+        'Noor stood under the eaves and listened for the second sound, the one under the rain.',
+      ],
+      [
+        'Between the Cans',
+        'Storm Light',
+        'A tiny glowing door between two watering cans, light on wet stones.',
+        'A door no taller than a watering can appeared in the gap.',
+        'Warm light spilled onto the stones and made each raindrop look kept, not lost.',
+      ],
+      [
+        'Books of Leaves',
+        'Lantern Quiet',
+        'An open book bound in a pressed leaf, a breeze lifting the page.',
+        'Inside, the books were bound in pressed leaves. Their titles were veins, not ink.',
+        'A breeze turned a page without being asked, and Noor let it.',
+      ],
+      [
+        'Before the Sun',
+        'Rain Thinning',
+        'The shed in a brightening garden, one remembered sentence in a child’s pocket.',
+        'When the rain thinned, the door thinned too.',
+        'Noor stepped back with one sentence she could still feel, and the mint smelled louder than before.',
+      ],
+    ]
+  ),
+  createStoryboardStory(
+    'umbrella-that-danced',
+    'The Umbrella That Learned to Dance',
+    'rose',
+    'Silly and light',
+    'Ages 3–7',
+    '/src/assets/images/story_dancing_umbrella_1795111725601.jpg',
+    'Sam’s polka-dot umbrella refuses to stay still. It twirls over puddles and bows to snails.',
+    [
+      [
+        'In the Stand',
+        'Gray Morning',
+        'A red polka-dot umbrella leaning by a door, already a little restless.',
+        'Sam’s umbrella did not like being a stick in a stand.',
+        'On dry days it behaved. It was not a dry day.',
+      ],
+      [
+        'The First Puddle',
+        'After Rain',
+        'The umbrella spinning over a mirror puddle that holds trees and sky.',
+        'At the first puddle it twirled, smooth as a slow song.',
+        'The mud never reached Sam’s shoes. The sky did, in the water.',
+      ],
+      [
+        'A Polite Bow',
+        'Garden Path',
+        'The umbrella tipping like a hat toward a snail on the wet path.',
+        'It tipped forward like a hat saying good morning to a snail.',
+        'The snail did not hurry. Neither did they.',
+      ],
+      [
+        'One Last Drop',
+        'Back Indoors',
+        'The closed umbrella dripping a single drop in a perfect circle.',
+        'At home Sam shook it out.',
+        'One drop ran in a circle, as if the dance wasn’t quite finished.',
+      ],
+    ]
+  ),
+  createStoryboardStory(
+    'moons-lost-button',
+    'The Moon’s Lost Button',
+    'dusk',
+    'Gentle and cooperative',
+    'Ages 4–8',
+    '/src/assets/images/story_moons_button_1795111762375.jpg',
+    'A silver button rolls off the night sky into a hedgehog’s garden. A raccoon and a hedgehog carry it back to the highest roof.',
+    [
+      [
+        'A Silver Click',
+        'Crisp Night',
+        'A glowing silver disc rolling through orange leaves under a crescent moon.',
+        'One autumn night a bright button popped off the sky and rolled downhill.',
+        'It sounded like a coin, but warmer.',
+      ],
+      [
+        'The Garden',
+        'Moonlight',
+        'A hedgehog and a raccoon looking at the silver button, neither of them grabbing.',
+        'It stopped in a hedgehog’s garden. A raccoon was already there, curious, not grabbing.',
+        'They looked at each other the way friends do when a job is bigger than one pair of paws.',
+      ],
+      [
+        'Uphill',
+        'Slow Climb',
+        'Two small friends pushing a glowing disc up a leaf-covered hill.',
+        'They pushed together. The button was warm, like a stone that had lived in a pocket all day.',
+        'When one slipped, the other waited. The hill did not mind.',
+      ],
+      [
+        'The Highest Roof',
+        'Late Night',
+        'A rooftop, a hedgehog, a raccoon, and the silver button lifted toward the dark.',
+        'From the highest rooftop they lifted it back toward the dark.',
+        'The sky looked finished again. The hedgehog sneezed, which is a kind of cheer.',
+      ],
+    ]
+  ),
+  createStoryboardStory(
+    'pocket-sized-garden',
+    'The Pocket-Sized Garden',
+    'sage',
+    'Tender and hopeful',
+    'Ages 4–8',
+    '/src/assets/images/story_pocket_garden_1795111761850.jpg',
+    'Amir’s antique matchbox holds a pinch of soil and one seed. A tiny fern and a bell-flower grow inside, and the flower rings when kindness happens nearby.',
+    [
+      [
+        'The Matchbox',
+        'Quiet Desk',
+        'An open antique matchbox on a wooden desk, a pinch of soil inside.',
+        'Amir received a matchbox that had never held a match.',
+        'Inside was a pinch of soil and one seed, smaller than a freckle.',
+      ],
+      [
+        'One Drop',
+        'Next Morning',
+        'A tiny green fern unfurling inside the matchbox, one drop of water beside it.',
+        'He gave it one drop of water a day. Not two. The fern unfurled like a green question.',
+        'Amir answered by waiting.',
+      ],
+      [
+        'The Bell-Flower',
+        'Soft Daylight',
+        'A crumb-sized bell-flower blooming in the matchbox.',
+        'A single flower opened, the size of a crumb, shaped like a bell.',
+        'It did not ring yet. It was learning the room.',
+      ],
+      [
+        'When It Rang',
+        'Afternoon Stillness',
+        'Amir very still at the desk, the tiny flower glowing as if it had just chimed.',
+        'It rang, very softly, when someone nearby chose kindness.',
+        'Amir learned to listen for it the way other people listen for the kettle.',
+      ],
+    ]
+  ),
+  createStoryboardStory(
+    'lighthouse-of-lost-toys',
+    'The Lighthouse of Lost Toys',
+    'dusk',
+    'Nostalgic and reassuring',
+    'Ages 4–8',
+    '/src/assets/images/story_lost_lighthouse_1795111762336.jpg',
+    'A striped lighthouse does not guide ships. Its beam lights forgotten mittens, marbles, and socks so they can find their way home.',
+    [
+      [
+        'Not for Ships',
+        'Harbor Fog',
+        'A striped lighthouse cutting a golden beam through soft fog.',
+        'At the edge of a sleepy harbor, the lighthouse swept its beam over the water.',
+        'The sailors already knew the way. The light was looking for something smaller.',
+      ],
+      [
+        'One Mitten',
+        'Foggy Evening',
+        'A single mitten on a post, held in a warm beam.',
+        'The light rested on a mitten hooked on a post.',
+        'By morning a child was wearing both hands warm again.',
+      ],
+      [
+        'Marbles',
+        'Deep Fog',
+        'Colorful marbles waking in the beam and rolling toward the houses.',
+        'Stray marbles woke up like tiny planets and rolled toward the houses that missed them.',
+        'They clicked on the boards, polite as knocking.',
+      ],
+      [
+        'A Sock at the Door',
+        'Harbor Dawn',
+        'A slightly damp sock on a doorstep, the lighthouse dimming behind it.',
+        'A forgotten sock arrived on a doorstep, slightly damp, very sure of itself.',
+        'The lighthouse dimmed, its job done, until the next thing was lost.',
+      ],
+    ]
+  ),
+  createStoryboardStory(
+    'girl-who-tuned-the-wind',
+    'The Girl Who Tuned the Wind',
+    'sky',
+    'Musical and soothing',
+    'Ages 5–9',
+    '/src/assets/images/story_wind_chimes_1795111761488.jpg',
+    'Layla hangs sea-glass, bamboo, and tin-spoon chimes. By shifting their lengths she plays breezes that help the street sleep on hot nights.',
+    [
+      [
+        'The Porch',
+        'Late-Day Sun',
+        'Sea-glass, bamboo, and tin spoons hanging where a warm breeze can find them.',
+        'Layla hung sea glass, hollow bamboo, and tin spoons where the wind already liked to visit.',
+        'She did not own the wind. She only gave it notes.',
+      ],
+      [
+        'A Thumb Shorter',
+        'Golden Hour',
+        'Hands sliding a spoon a little shorter, curtains beginning to move.',
+        'She shifted a spoon a thumb shorter. The note cooled.',
+        'A bamboo tube a little longer made the breeze sound like a yawn.',
+      ],
+      [
+        'Hot Night',
+        'Open Windows',
+        'A row of open windows, curtains lifting, the porch chimes in the distance.',
+        'The neighbors’ windows were open. The melody didn’t shout.',
+        'It gave the heat somewhere else to go.',
+      ],
+      [
+        'Breathing Slow',
+        'Moon on Glass',
+        'The porch at night, sea glass catching a little moon, the street gone quiet.',
+        'Someone laughed, then didn’t. Breathing slowed down the row of houses.',
+        'Layla left the chimes as they were. The wind knew the rest.',
+      ],
+    ]
+  ),
+  createStoryboardStory(
+    'map-to-tomorrow',
+    'The Map to Tomorrow',
+    'clay',
+    'Uplifting and open',
+    'Ages 5–9',
+    '/src/assets/images/story_tomorrow_map_1795111761513.jpg',
+    'Mateo finds a map with no roads — only blank squares. Each day his crayons fill one: a new friend, a surprise rain, something he has never tried.',
+    [
+      [
+        'No Roads',
+        'Kitchen Table',
+        'A folded paper map of empty squares, crayons waiting, no words on the page.',
+        'Mateo found a folded map with no rivers and no mountains.',
+        'Only empty squares, patient as windows.',
+      ],
+      [
+        'Two Hands',
+        'After School',
+        'A colored square with a drawing of two hands sharing a blue crayon.',
+        'The first square he colored was the day he shared the blue crayon at the long table.',
+        'He didn’t write a label. He drew two hands, and that was the whole place.',
+      ],
+      [
+        'Surprise Rain',
+        'A Wet Afternoon',
+        'Silver crayon lines for rain, the paper puckered and still bright.',
+        'Another square became silver lines. He had danced in rain he didn’t plan.',
+        'The paper puckered. That was allowed.',
+      ],
+      [
+        'Left Blank',
+        'Evening',
+        'One empty square and a crayon set beside it, not touching it yet.',
+        'One square stayed empty on purpose: something he had never tried.',
+        'He set the crayon beside it and left it for tomorrow.',
+      ],
+    ]
+  ),
 ];
+
+function createStoryboardStory(
+  id: string,
+  title: string,
+  hue: StoryHue,
+  vibe: string,
+  ageRange: string,
+  coverImage: string,
+  description: string,
+  frames: [string, string, string, string, string][]
+): StoryRecord {
+  return {
+    id,
+    title,
+    subtitle: 'A gentle four-frame storyboard for read-aloud storytime',
+    authorName: 'Family Shelf',
+    ageRange,
+    description,
+    coverImage,
+    hue,
+    vibe,
+    tags: ['Storyboard', 'Kids bedtime story', 'Read-aloud', 'Family storytime'],
+    prompts: [
+      {
+        title: 'Picture the Frame',
+        question: `Which frame in “${title}” would you most like to illustrate, and what colors would you choose?`,
+      },
+      {
+        title: 'Quiet Moment',
+        question: `What part of “${title}” felt calmest or kindest to you tonight?`,
+      },
+    ],
+    chapters: frames.map((frame, idx) => ({
+      id: `${id}-${idx + 1}`,
+      chapterNumber: idx + 1,
+      title: frame[0],
+      timeOfDay: frame[1],
+      imageSrc: coverImage,
+      imageAlt: frame[2],
+      caption: `Fig. ${idx + 1} — ${frame[2]}`,
+      visualNote: frame[2],
+      paragraphs: [
+        { id: `${id}-${idx + 1}-p1`, text: frame[3] },
+        { id: `${id}-${idx + 1}-p2`, text: frame[4] },
+      ],
+    })),
+    createdAt: '2026-11-19T04:00:00.000Z',
+    isBuiltIn: true,
+  };
+}
 
 export const ARTWORK_GALLERY = [
   {
@@ -411,6 +884,22 @@ export const ARTWORK_GALLERY = [
   {
     label: 'Nighttime Sky Mural',
     url: '/src/assets/images/maya_8_goodnight_sky_1795082934828.jpg',
+  },
+  {
+    label: 'Clockwork Kite',
+    url: '/src/assets/images/story_clockwork_kite_1795111724929.jpg',
+  },
+  {
+    label: 'Pocket-Sized Garden',
+    url: '/src/assets/images/story_pocket_garden_1795111761850.jpg',
+  },
+  {
+    label: 'Moon’s Lost Button',
+    url: '/src/assets/images/story_moons_button_1795111762375.jpg',
+  },
+  {
+    label: 'Lost Toys Lighthouse',
+    url: '/src/assets/images/story_lost_lighthouse_1795111762336.jpg',
   },
 ];
 
@@ -442,6 +931,60 @@ export const KINDNESS_PRESETS = [
   'Comforted a sibling or friend who felt sad',
   'Watered a plant or cared for a pet',
   'Said Alhamdulillah before bedtime',
+];
+
+export interface KindnessHadith {
+  id: string;
+  arabic: string;
+  translation: string;
+  source: string;
+  reflection: string;
+}
+
+export const KINDNESS_HADITHS: KindnessHadith[] = [
+  {
+    id: 'every-good-deed',
+    arabic: 'كُلُّ مَعْرُوفٍ صَدَقَةٌ',
+    translation: 'Every act of goodness is charity (sadaqah).',
+    source: 'Sahih al-Bukhari 6021 · Sahih Muslim 1005',
+    reflection:
+      'You do not need coins to give sadaqah—any gentle, helpful deed counts.',
+  },
+  {
+    id: 'smile-is-charity',
+    arabic: 'تَبَسُّمُكَ فِي وَجْهِ أَخِيكَ لَكَ صَدَقَةٌ',
+    translation: 'Smiling in the face of your brother or sister is charity for you.',
+    source: 'Jami‘ at-Tirmidhi 1956',
+    reflection:
+      'A warm smile when someone feels shy or tired can brighten their whole day.',
+  },
+  {
+    id: 'planting-a-tree',
+    arabic:
+      'مَا مِنْ مُسْلِمٍ يَغْرِسُ غَرْسًا أَوْ يَزْرَعُ زَرْعًا فَيَأْكُلُ مِنْهُ طَيْرٌ أَوْ إِنْسَانٌ أَوْ بَهِيمَةٌ إِلَّا كَانَ لَهُ بِهِ صَدَقَةٌ',
+    translation:
+      'Whoever plants a tree or sows seeds, and a bird, person, or animal eats from it, it is counted as charity for them.',
+    source: 'Sahih al-Bukhari 2320 · Sahih Muslim 1553',
+    reflection:
+      'Caring for plants and creatures keeps giving long after you plant the seed.',
+  },
+  {
+    id: 'helping-others',
+    arabic: 'وَاللَّهُ فِي عَوْنِ الْعَبْدِ مَا كَانَ الْعَبْدُ فِي عَوْنِ أَخِيهِ',
+    translation:
+      'Allah helps the servant as long as the servant helps their brother or sister.',
+    source: 'Sahih Muslim 2699',
+    reflection:
+      'When we pause to help a friend or sibling in need, Allah takes care of us too.',
+  },
+  {
+    id: 'kind-word',
+    arabic: 'وَالْكَلِمَةُ الطَّيِّبَةُ صَدَقَةٌ',
+    translation: 'And a good, gentle word is charity.',
+    source: 'Sahih al-Bukhari 2989 · Sahih Muslim 1009',
+    reflection:
+      'Saying thank you, encouraging someone, or speaking softly is a gift from the heart.',
+  },
 ];
 
 export const STORY_TAGS = [

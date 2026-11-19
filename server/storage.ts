@@ -17,6 +17,15 @@ const COVERS_DIR = path.join(DATA_DIR, 'covers');
 const STORIES_FILE = path.join(DATA_DIR, 'stories.json');
 const VOICES_FILE = path.join(DATA_DIR, 'voices.json');
 const ATTACHMENTS_FILE = path.join(DATA_DIR, 'attachments.json');
+const COMMENTS_FILE = path.join(DATA_DIR, 'comments.json');
+
+export interface StoryCommentRecord {
+  id: number;
+  storyId: string;
+  displayName: string;
+  body: string;
+  createdAt: string;
+}
 
 export interface StoredVoiceRecord {
   id: string;
@@ -123,6 +132,19 @@ export async function ensureNeonSchema(): Promise<void> {
           image_base64 TEXT NOT NULL,
           created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         )
+      `;
+      await sql`
+        CREATE TABLE IF NOT EXISTS story_comments (
+          id SERIAL PRIMARY KEY,
+          story_id TEXT NOT NULL,
+          display_name TEXT NOT NULL,
+          body TEXT NOT NULL,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `;
+      await sql`
+        CREATE INDEX IF NOT EXISTS story_comments_story_idx
+        ON story_comments (story_id, created_at)
       `;
     })().catch((err) => {
       schemaReadyPromise = null;
@@ -629,6 +651,92 @@ export async function setStoryAttachment(
   attachments[storyId] = existing;
   writeLocalJson(ATTACHMENTS_FILE, attachments);
   return existing;
+}
+
+// ---------- Kind Notes (Story Comments) ----------
+
+export async function listStoryComments(
+  storyId: string
+): Promise<StoryCommentRecord[]> {
+  if (isNeonEnabled()) {
+    await ensureNeonSchema();
+    const sql = getSql();
+    const rows = await sql`
+      SELECT id, story_id, display_name, body, created_at
+      FROM story_comments
+      WHERE story_id = ${storyId}
+      ORDER BY created_at DESC, id DESC
+      LIMIT 100
+    `;
+    return rows.map((r) => ({
+      id: Number(r.id),
+      storyId: String(r.story_id),
+      displayName: String(r.display_name),
+      body: String(r.body),
+      createdAt: new Date(String(r.created_at)).toISOString(),
+    }));
+  }
+
+  const all = readLocalJson<StoryCommentRecord[]>(COMMENTS_FILE, []);
+  return all
+    .filter((c) => c.storyId === storyId)
+    .sort((a, b) => b.id - a.id)
+    .slice(0, 100);
+}
+
+export async function createStoryComment(
+  storyId: string,
+  displayName: string,
+  body: string
+): Promise<StoryCommentRecord> {
+  if (isNeonEnabled()) {
+    await ensureNeonSchema();
+    const sql = getSql();
+    const rows = await sql`
+      INSERT INTO story_comments (story_id, display_name, body)
+      VALUES (${storyId}, ${displayName}, ${body})
+      RETURNING id, story_id, display_name, body, created_at
+    `;
+    const r = rows[0];
+    return {
+      id: Number(r.id),
+      storyId: String(r.story_id),
+      displayName: String(r.display_name),
+      body: String(r.body),
+      createdAt: new Date(String(r.created_at)).toISOString(),
+    };
+  }
+
+  const all = readLocalJson<StoryCommentRecord[]>(COMMENTS_FILE, []);
+  const nextId =
+    all.reduce((max, item) => (item.id > max ? item.id : max), 0) + 1;
+  const record: StoryCommentRecord = {
+    id: nextId,
+    storyId,
+    displayName,
+    body,
+    createdAt: new Date().toISOString(),
+  };
+  all.unshift(record);
+  writeLocalJson(COMMENTS_FILE, all);
+  return record;
+}
+
+export async function deleteStoryComment(id: number): Promise<boolean> {
+  if (isNeonEnabled()) {
+    await ensureNeonSchema();
+    const sql = getSql();
+    const rows = await sql`
+      DELETE FROM story_comments WHERE id = ${id} RETURNING id
+    `;
+    return rows.length > 0;
+  }
+
+  const all = readLocalJson<StoryCommentRecord[]>(COMMENTS_FILE, []);
+  const next = all.filter((c) => c.id !== id);
+  if (next.length === all.length) return false;
+  writeLocalJson(COMMENTS_FILE, next);
+  return true;
 }
 
 export function getMimeTypeForFilename(filename: string): string {

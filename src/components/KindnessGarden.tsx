@@ -1,6 +1,14 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 import { FormEvent, useEffect, useState } from 'react';
-import { Plus, RotateCcw, Sprout, Trash2 } from 'lucide-react';
-import { KINDNESS_PRESETS } from '../data/storyData';
+import { BookOpenText, Plus, RotateCcw, Sprout, Trash2, ShieldCheck, LogIn, Sparkles } from 'lucide-react';
+import { KINDNESS_HADITHS, KINDNESS_PRESETS, KindnessHadith } from '@/data/storyData';
+import { auth, signInWithGoogle, onAuthStateChanged } from '@/utils/firebase';
+import { DailyHadithWidget } from '@/components/DailyHadithWidget';
+import { ContactDeveloperModal } from '@/components/ContactDeveloperModal';
 
 interface KindnessSeed {
   id: string;
@@ -9,6 +17,8 @@ interface KindnessSeed {
 }
 
 const STORAGE_KEY = 'zayd_kindness_seeds_v1';
+const COMMUNITY_HADITHS_KEY = 'zayd_community_hadiths_v1';
+const OWNER_EMAIL = 'izuku.midoriya.genzi@gmail.com';
 
 const GROWTH_STAGES = [
   { min: 0, label: 'Ready Soil', summary: 'Plant your first seed of kindness today.' },
@@ -27,24 +37,52 @@ function getGrowthStage(count: number) {
 }
 
 export function KindnessGarden() {
+  const [user, setUser] = useState<import('firebase/auth').User | null>(null);
+  const [isSigningIn, setIsSigningIn] = useState(false);
+  const [isOrderModalOpen, setIsOrderModalOpen] = useState(false);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+      setUser(firebaseUser);
+    });
+    return () => unsubscribe();
+  }, []);
+
   const [seeds, setSeeds] = useState<KindnessSeed[]>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) return JSON.parse(saved) as KindnessSeed[];
-    } catch {
-      // Ignore storage read errors
-    }
+    } catch {}
     return [];
   });
   const [inputText, setInputText] = useState('');
 
+  const [communityHadiths, setCommunityHadiths] = useState<KindnessHadith[]>(() => {
+    try {
+      const saved = localStorage.getItem(COMMUNITY_HADITHS_KEY);
+      if (saved) return JSON.parse(saved) as KindnessHadith[];
+    } catch {}
+    return [];
+  });
+
+  const [hadithArabic, setHadithArabic] = useState('');
+  const [hadithTranslation, setHadithTranslation] = useState('');
+  const [hadithSource, setHadithSource] = useState('');
+  const [hadithReflection, setHadithReflection] = useState('');
+  const [hadithError, setHadithError] = useState<string | null>(null);
+  const [hadithSuccess, setHadithSuccess] = useState(false);
+
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(seeds));
-    } catch {
-      // Ignore storage write errors
-    }
+    } catch {}
   }, [seeds]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(COMMUNITY_HADITHS_KEY, JSON.stringify(communityHadiths));
+    } catch {}
+  }, [communityHadiths]);
 
   const addSeed = (text: string) => {
     const trimmed = text.trim();
@@ -76,8 +114,54 @@ export function KindnessGarden() {
     setSeeds([]);
   };
 
+  const handleHadithSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    setHadithError(null);
+    setHadithSuccess(false);
+
+    if (!user) {
+      setHadithError('Please sign in with your Gmail account to contribute a Hadith.');
+      return;
+    }
+
+    if (!hadithTranslation.trim() || !hadithSource.trim()) {
+      setHadithError('Please enter at least the English translation and citation reference.');
+      return;
+    }
+
+    const newHadith: KindnessHadith = {
+      id: `comm-${Date.now()}`,
+      arabic: hadithArabic.trim() || 'كُلُّ مَعْرُوفٍ صَدَقَةٌ',
+      translation: hadithTranslation.trim(),
+      source: hadithSource.trim(),
+      reflection: hadithReflection.trim() || 'Shared by community member.',
+    };
+
+    setCommunityHadiths((prev) => [newHadith, ...prev]);
+    setHadithArabic('');
+    setHadithTranslation('');
+    setHadithSource('');
+    setHadithReflection('');
+    setHadithSuccess(true);
+    setTimeout(() => setHadithSuccess(false), 4000);
+  };
+
+  const isAuthorizedOwner = (() => {
+    if (!user || !user.email) return false;
+    if (user.email.toLowerCase() === OWNER_EMAIL.toLowerCase()) return true;
+    try {
+      const saved = localStorage.getItem('zayd_allowed_members_v1');
+      if (saved) {
+        const members = JSON.parse(saved) as string[];
+        return members.map((m) => m.toLowerCase()).includes(user.email.toLowerCase());
+      }
+    } catch {}
+    return false;
+  })();
+
   const stage = getGrowthStage(seeds.length);
   const count = seeds.length;
+  const allHadiths = [...communityHadiths, ...KINDNESS_HADITHS];
 
   return (
     <section
@@ -86,6 +170,32 @@ export function KindnessGarden() {
       className="mx-auto max-w-[1200px] px-4 py-12 sm:px-6 lg:px-8"
     >
       <div className="rounded-2xl border border-[#E2DDD3] bg-white p-6 sm:p-10 dark:border-[#2A343D] dark:bg-[#182026]">
+        {/* Custom Storybook Order Banner inside Kindness Tree */}
+        <div className="mb-8 rounded-2xl border border-[#1B5E43]/30 bg-gradient-to-r from-[#1B5E43]/10 via-[#FAF9F6] to-[#1B5E43]/5 p-6 sm:p-8 dark:border-[#4CA882]/30 dark:from-[#4CA882]/15 dark:via-[#11161B] dark:to-[#4CA882]/5">
+          <div className="flex flex-wrap items-center justify-between gap-6">
+            <div className="max-w-xl">
+              <div className="inline-flex items-center gap-1.5 rounded-full bg-[#1B5E43] px-3 py-1 text-[11px] font-semibold text-white dark:bg-[#4CA882] dark:text-[#11161B] mb-3">
+                <Sparkles className="h-3 w-3" />
+                <span>Custom Family Keepsake</span>
+              </div>
+              <h3 className="font-display text-2xl font-normal text-[#1F2421] dark:text-[#F2EFE9]">
+                Order a Custom Storybook for Your Children
+              </h3>
+              <p className="font-prose mt-2 text-sm text-[#5C635E] dark:text-[#A7B0B7]">
+                Commission a personalized illustrated book featuring your child’s name, custom values, and illustrations. Contact the developer today!
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setIsOrderModalOpen(true)}
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#1B5E43] px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#144834] dark:bg-[#4CA882] dark:text-[#11161B]"
+            >
+              <Sparkles className="h-4 w-4" />
+              <span>Order Custom Book &amp; Story</span>
+            </button>
+          </div>
+        </div>
+
         <div className="mb-8 flex flex-wrap items-end justify-between gap-4 border-b border-[#E2DDD3] pb-6 dark:border-[#2A343D]">
           <div>
             <p className="font-ui text-xs font-semibold tracking-wider text-[#1B5E43] uppercase dark:text-[#4CA882]">
@@ -131,7 +241,6 @@ export function KindnessGarden() {
                 role="img"
                 aria-label={`Pomegranate sapling illustration showing ${stage.label} with ${count} planted kindness seeds`}
               >
-                {/* Courtyard stone wall hint */}
                 <rect
                   x="20"
                   y="212"
@@ -140,8 +249,6 @@ export function KindnessGarden() {
                   rx="4"
                   className="fill-[#E2DDD3] dark:fill-[#2A343D]"
                 />
-
-                {/* Terracotta pot */}
                 <path
                   d="M96 184 L184 184 L172 220 L108 220 Z"
                   fill="#B86B43"
@@ -149,7 +256,6 @@ export function KindnessGarden() {
                 <rect x="90" y="176" width="100" height="11" rx="3" fill="#C97A50" />
                 <ellipse cx="140" cy="176" rx="44" ry="4" fill="#5D4433" />
 
-                {/* Main Trunk (grows taller with seeds) */}
                 {count === 0 ? (
                   <ellipse cx="140" cy="174" rx="5" ry="3" fill="#7C5D41" />
                 ) : (
@@ -168,7 +274,6 @@ export function KindnessGarden() {
                   />
                 )}
 
-                {/* Stage 1+ First sprout leaves */}
                 {count >= 1 && (
                   <g>
                     <path
@@ -182,7 +287,6 @@ export function KindnessGarden() {
                   </g>
                 )}
 
-                {/* Stage 2+ Young Sapling Branches & Leaves */}
                 {count >= 3 && (
                   <g>
                     <path
@@ -206,7 +310,6 @@ export function KindnessGarden() {
                   </g>
                 )}
 
-                {/* Stage 3+ Upper Canopy & Blossoms */}
                 {count >= 5 && (
                   <g>
                     <path
@@ -226,14 +329,12 @@ export function KindnessGarden() {
                     <ellipse cx="140" cy="70" rx="16" ry="9" fill="#3B825D" />
                     <ellipse cx="112" cy="68" rx="14" ry="8" transform="rotate(-20 112 68)" fill="#4B976E" />
                     <ellipse cx="168" cy="66" rx="14" ry="8" transform="rotate(20 168 66)" fill="#2D6E4D" />
-                    {/* Blossoms */}
                     <circle cx="104" cy="92" r="5" fill="#E47A61" />
                     <circle cx="176" cy="84" r="5" fill="#E47A61" />
                     <circle cx="136" cy="58" r="5" fill="#EA8F79" />
                   </g>
                 )}
 
-                {/* Stage 4+ Ripe Pomegranates */}
                 {count >= 8 && (
                   <g>
                     <circle cx="116" cy="120" r="8" fill="#C44536" />
@@ -351,7 +452,173 @@ export function KindnessGarden() {
             </div>
           </div>
         </div>
+
+        {/* Daily Hadith & Pinned Favorite Widget */}
+        <div className="mt-10">
+          <DailyHadithWidget isAuthorizedOwner={isAuthorizedOwner} />
+        </div>
+
+        {/* Prophetic Hadiths on Kindness & Garden of Wisdom */}
+        <div className="mt-10 border-t border-[#E2DDD3] pt-8 dark:border-[#2A343D]">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-2.5">
+              <BookOpenText
+                className="h-5 w-5 text-[#1B5E43] dark:text-[#4CA882]"
+                aria-hidden="true"
+              />
+              <div>
+                <p className="font-ui text-xs font-semibold tracking-wider text-[#1B5E43] uppercase dark:text-[#4CA882]">
+                  Garden of Wisdom
+                </p>
+                <h3 className="font-display text-xl font-normal text-[#1F2421] dark:text-[#F2EFE9]">
+                  Authentic Hadiths on Kindness &amp; Charity
+                </h3>
+              </div>
+            </div>
+
+            {user ? (
+              <div className="font-ui text-xs text-[#1B5E43] dark:text-[#4CA882] flex items-center gap-1.5">
+                <ShieldCheck className="h-4 w-4" />
+                <span>Verified Gmail — You can post Hadiths below</span>
+              </div>
+            ) : (
+              <button
+                type="button"
+                disabled={isSigningIn}
+                onClick={async () => {
+                  setIsSigningIn(true);
+                  try {
+                    await signInWithGoogle();
+                  } catch {} finally {
+                    setIsSigningIn(false);
+                  }
+                }}
+                className="inline-flex min-h-[38px] items-center gap-2 rounded-lg bg-[#1B5E43] px-4 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#144834] dark:bg-[#4CA882] dark:text-[#11161B]"
+              >
+                <LogIn className="h-3.5 w-3.5" />
+                <span>Sign In with Gmail to Share Wisdom</span>
+              </button>
+            )}
+          </div>
+
+          {/* Contribute Hadith Form */}
+          {user && (
+            <form onSubmit={handleHadithSubmit} className="mb-8 rounded-xl border border-[#1B5E43]/30 bg-[#1B5E43]/5 p-5 dark:border-[#4CA882]/30 dark:bg-[#4CA882]/10">
+              <h4 className="font-display mb-3 text-sm font-semibold text-[#1F2421] dark:text-[#F2EFE9]">
+                Contribute to the Garden of Wisdom
+              </h4>
+              {hadithSuccess && (
+                <div className="mb-3 rounded-lg bg-[#1B5E43] px-3 py-2 text-xs font-medium text-white dark:bg-[#4CA882] dark:text-[#11161B]">
+                  Alhamdulillah! Your Hadith has been added to the Garden of Wisdom.
+                </div>
+              )}
+              {hadithError && (
+                <div className="mb-3 rounded-lg bg-[#9A3412]/10 px-3 py-2 text-xs font-medium text-[#9A3412] dark:text-[#FBBF24]">
+                  {hadithError}
+                </div>
+              )}
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label className="font-ui block mb-1 text-xs font-medium text-[#5C635E] dark:text-[#A7B0B7]">
+                    Arabic Text (Optional)
+                  </label>
+                  <input
+                    type="text"
+                    dir="rtl"
+                    value={hadithArabic}
+                    onChange={(e) => setHadithArabic(e.target.value)}
+                    placeholder="e.g. تَبَسُّمُكَ فِي وَجْهِ أَخِيكَ..."
+                    className="w-full rounded-lg border border-[#E2DDD3] bg-white px-3 py-2 text-xs text-[#1F2421] placeholder:text-[#787F7A] focus:border-[#1B5E43] focus:outline-none dark:border-[#2A343D] dark:bg-[#182026] dark:text-[#F2EFE9]"
+                  />
+                </div>
+                <div>
+                  <label className="font-ui block mb-1 text-xs font-medium text-[#5C635E] dark:text-[#A7B0B7]">
+                    Hadith Citation (Book / Source / Collection) *
+                  </label>
+                  <input
+                    type="text"
+                    value={hadithSource}
+                    onChange={(e) => setHadithSource(e.target.value)}
+                    placeholder="e.g. Sahih al-Bukhari 6021, Kitab al-Adab"
+                    required
+                    className="w-full rounded-lg border border-[#E2DDD3] bg-white px-3 py-2 text-xs text-[#1F2421] placeholder:text-[#787F7A] focus:border-[#1B5E43] focus:outline-none dark:border-[#2A343D] dark:bg-[#182026] dark:text-[#F2EFE9]"
+                  />
+                </div>
+              </div>
+              <div className="mt-3">
+                <label className="font-ui block mb-1 text-xs font-medium text-[#5C635E] dark:text-[#A7B0B7]">
+                  English Translation (Required)
+                </label>
+                <input
+                  type="text"
+                  value={hadithTranslation}
+                  onChange={(e) => setHadithTranslation(e.target.value)}
+                  placeholder="e.g. Every act of goodness is charity..."
+                  required
+                  className="w-full rounded-lg border border-[#E2DDD3] bg-white px-3 py-2 text-xs text-[#1F2421] placeholder:text-[#787F7A] focus:border-[#1B5E43] focus:outline-none dark:border-[#2A343D] dark:bg-[#182026] dark:text-[#F2EFE9]"
+                />
+              </div>
+              <div className="mt-3">
+                <label className="font-ui block mb-1 text-xs font-medium text-[#5C635E] dark:text-[#A7B0B7]">
+                  Family Reflection / Lesson
+                </label>
+                <input
+                  type="text"
+                  value={hadithReflection}
+                  onChange={(e) => setHadithReflection(e.target.value)}
+                  placeholder="e.g. A warm smile brightens everyone's day."
+                  className="w-full rounded-lg border border-[#E2DDD3] bg-white px-3 py-2 text-xs text-[#1F2421] placeholder:text-[#787F7A] focus:border-[#1B5E43] focus:outline-none dark:border-[#2A343D] dark:bg-[#182026] dark:text-[#F2EFE9]"
+                />
+              </div>
+              <div className="mt-4 flex justify-end">
+                <button
+                  type="submit"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[#1B5E43] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#144834] dark:bg-[#4CA882] dark:text-[#11161B]"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>Publish Hadith to Garden</span>
+                </button>
+              </div>
+            </form>
+          )}
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {allHadiths.map((hadith) => (
+              <article
+                key={hadith.id}
+                className="flex flex-col justify-between rounded-xl border border-[#E2DDD3] bg-[#FAF9F6] p-5 dark:border-[#2A343D] dark:bg-[#11161B]"
+              >
+                <div>
+                  <p
+                    dir="rtl"
+                    lang="ar"
+                    className="font-prose text-right text-base leading-relaxed text-[#1B5E43] dark:text-[#4CA882]"
+                  >
+                    {hadith.arabic}
+                  </p>
+                  <p className="font-prose mt-3 text-sm leading-relaxed text-[#1F2421] dark:text-[#F2EFE9]">
+                    “{hadith.translation}”
+                  </p>
+                </div>
+
+                <div className="mt-4 border-t border-[#E2DDD3]/80 pt-3 dark:border-[#2A343D]/80">
+                  <p className="font-ui text-[11px] font-semibold text-[#5C635E] dark:text-[#A7B0B7]">
+                    {hadith.source}
+                  </p>
+                  <p className="font-prose mt-1.5 text-xs italic leading-relaxed text-[#5C635E] dark:text-[#A7B0B7]">
+                    {hadith.reflection}
+                  </p>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
       </div>
+
+      <ContactDeveloperModal
+        isOpen={isOrderModalOpen}
+        onClose={() => setIsOrderModalOpen(false)}
+      />
     </section>
   );
 }

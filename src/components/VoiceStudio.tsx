@@ -23,9 +23,9 @@ import {
   StoryAudioAttachment,
   StoryRecord,
   StoredVoiceRecord,
-} from '../types/story';
-import { AudioTrackPlayer } from './AudioTrackPlayer';
-import { uploadVoiceFile } from '../utils/voiceUpload';
+} from '@/types/story';
+import { AudioTrackPlayer } from '@/components/AudioTrackPlayer';
+import { uploadVoiceFile } from '@/utils/voiceUpload';
 
 interface VoiceStudioProps {
   stories: StoryRecord[];
@@ -98,10 +98,58 @@ export function VoiceStudio({
   const [assignTarget, setAssignTarget] = useState<
     Record<string, { storyId: string; chapterId: string }>
   >({});
+  const [coverageFilter, setCoverageFilter] = useState<'all' | 'vacant' | 'voiced'>('all');
+  const slotsSectionRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (initialStoryId) {
+      setUploadStoryId(initialStoryId);
+      setUploadChapterId('full');
+    }
+  }, [initialStoryId]);
 
   const activeStory =
     stories.find((s) => s.id === uploadStoryId) ?? stories[0];
   const activeAttachment = activeStory ? attachments[activeStory.id] : undefined;
+
+  const storyCoverage = stories.map((story) => {
+    const att = attachments[story.id];
+    const hasFull = Boolean(
+      att?.fullStoryVoiceId &&
+        savedVoices.some((v) => v.id === att.fullStoryVoiceId)
+    );
+    const voicedChapterCount = story.chapters.filter((ch) => {
+      const vId = att?.chapterVoiceIds?.[ch.id];
+      return Boolean(vId && savedVoices.some((v) => v.id === vId));
+    }).length;
+    const vacantChapterCount = hasFull
+      ? 0
+      : Math.max(0, story.chapters.length - voicedChapterCount);
+    const isVacant = !hasFull && voicedChapterCount === 0;
+    const isPartial = !hasFull && voicedChapterCount > 0 && vacantChapterCount > 0;
+    return {
+      story,
+      hasFull,
+      voicedChapterCount,
+      vacantChapterCount,
+      isVacant,
+      isPartial,
+      needsAudio: !hasFull && vacantChapterCount > 0,
+    };
+  });
+
+  const sortedCoverage = [...storyCoverage].sort((a, b) => {
+    const rank = (x: typeof a) => (x.isVacant ? 0 : x.isPartial ? 1 : 2);
+    return rank(a) - rank(b);
+  });
+
+  const vacantCount = storyCoverage.filter((item) => item.needsAudio).length;
+  const voicedCount = storyCoverage.filter((item) => !item.needsAudio).length;
+  const displayedCoverage = sortedCoverage.filter((item) => {
+    if (coverageFilter === 'vacant') return item.needsAudio;
+    if (coverageFilter === 'voiced') return !item.needsAudio;
+    return true;
+  });
 
   const uploadAudioFileToSlot = async ({
     file,
@@ -408,14 +456,216 @@ export function VoiceStudio({
         )}
       </div>
 
-      {/* Section 1: File Upload Trigger for Specific Story */}
+      {/* Section 1: Story Audio Coverage & Direct Upload for Vacant Stories */}
+      <section
+        aria-labelledby="story-coverage-heading"
+        className="mb-10 rounded-2xl border border-[#E2DDD3] bg-white p-6 sm:p-8 dark:border-[#2A343D] dark:bg-[#182026]"
+      >
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-[#E2DDD3] pb-5 dark:border-[#2A343D]">
+          <div>
+            <p className="font-ui text-xs font-semibold tracking-wider text-[#1B5E43] uppercase dark:text-[#4CA882]">
+              01. Story Audio Coverage
+            </p>
+            <h2
+              id="story-coverage-heading"
+              className="font-display mt-1 text-2xl font-normal text-[#1F2421] dark:text-[#F2EFE9]"
+            >
+              Stories Without Audio &amp; Vacant Slots
+            </h2>
+            <p className="font-prose mt-1.5 text-sm text-[#5C635E] dark:text-[#A7B0B7]">
+              Upload narration directly for any vacant story below, or open its chapter slots to record page by page.
+            </p>
+          </div>
+
+          <div
+            role="tablist"
+            aria-label="Filter story audio coverage"
+            className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-[#E2DDD3] bg-[#F4F1EA] p-1 dark:border-[#2A343D] dark:bg-[#11161B]"
+          >
+            {(
+              [
+                { id: 'all', label: `All (${stories.length})` },
+                { id: 'vacant', label: `Needs Audio (${vacantCount})` },
+                { id: 'voiced', label: `Complete (${voicedCount})` },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={coverageFilter === tab.id}
+                onClick={() => setCoverageFilter(tab.id)}
+                className={`min-h-[34px] rounded-md px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
+                  coverageFilter === tab.id
+                    ? 'bg-white text-[#1F2421] shadow-xs dark:bg-[#182026] dark:text-[#F2EFE9]'
+                    : 'text-[#5C635E] hover:text-[#1F2421] dark:text-[#A7B0B7] dark:hover:text-[#F2EFE9]'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {displayedCoverage.length === 0 ? (
+          <p className="font-prose rounded-xl border border-dashed border-[#E2DDD3] px-6 py-8 text-center text-sm text-[#5C635E] dark:border-[#2A343D] dark:text-[#A7B0B7]">
+            {coverageFilter === 'vacant'
+              ? 'Every story already has voice narration attached.'
+              : 'No stories in this filter yet.'}
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+            {displayedCoverage.map(
+              ({
+                story,
+                hasFull,
+                voicedChapterCount,
+                vacantChapterCount,
+                isVacant,
+                isPartial,
+              }) => {
+                const slotKey = `${story.id}:full`;
+                const isSlotUploading = slotUploadingKey === slotKey;
+
+                return (
+                  <div
+                    key={story.id}
+                    className={`flex flex-col justify-between gap-4 rounded-xl border p-4 transition-colors ${
+                      isVacant || isPartial
+                        ? 'border-[#D4CFC4] bg-[#FAF9F6] dark:border-[#2A343D] dark:bg-[#11161B]'
+                        : 'border-[#E2DDD3] bg-white dark:border-[#2A343D] dark:bg-[#11161B]/60'
+                    }`}
+                  >
+                    <div className="flex items-start gap-3.5">
+                      {story.coverImage ? (
+                        <img
+                          src={story.coverImage}
+                          alt=""
+                          referrerPolicy="no-referrer"
+                          className="h-14 w-18 shrink-0 rounded-lg border border-[#E2DDD3] object-cover dark:border-[#2A343D]"
+                        />
+                      ) : (
+                        <div className="flex h-14 w-18 shrink-0 items-center justify-center rounded-lg border border-[#E2DDD3] bg-[#EFECE6] text-[#1B5E43] dark:border-[#2A343D] dark:bg-[#182026] dark:text-[#4CA882]">
+                          <FileAudio className="h-5 w-5" aria-hidden="true" />
+                        </div>
+                      )}
+
+                      <div className="min-w-0 flex-1">
+                        <h3 className="font-display truncate text-base font-normal text-[#1F2421] dark:text-[#F2EFE9]">
+                          {story.title}
+                        </h3>
+                        <p className="font-ui mt-1 text-xs text-[#5C635E] dark:text-[#A7B0B7]">
+                          {hasFull ? (
+                            <span className="font-medium text-[#1B5E43] dark:text-[#4CA882]">
+                              Full story voice attached · {story.chapters.length} chapters
+                            </span>
+                          ) : isPartial ? (
+                            <span>
+                              {voicedChapterCount}/{story.chapters.length} chapters voiced ·{' '}
+                              <span className="font-medium text-[#9A3412] dark:text-[#FBBF24]">
+                                {vacantChapterCount} vacant
+                              </span>
+                            </span>
+                          ) : (
+                            <span className="font-medium text-[#9A3412] dark:text-[#FBBF24]">
+                              Vacant · No audio uploaded ({story.chapters.length} chapters)
+                            </span>
+                          )}
+                        </p>
+                      </div>
+                    </div>
+
+                    {uploadProgress && uploadProgress.targetKey === slotKey && (
+                      <div aria-live="polite">
+                        <div className="mb-1 flex items-center justify-between gap-2 text-[11px]">
+                          <span className="font-ui truncate font-medium text-[#1F2421] dark:text-[#F2EFE9]">
+                            {uploadProgress.phase}
+                          </span>
+                          <span className="font-ui font-semibold tabular-nums text-[#1B5E43] dark:text-[#4CA882]">
+                            {uploadProgress.percent}%
+                          </span>
+                        </div>
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#E2DDD3] dark:bg-[#2A343D]">
+                          <div
+                            className="h-full origin-left bg-[#1B5E43] transition-transform duration-150 ease-out dark:bg-[#4CA882]"
+                            style={{
+                              transform: `scaleX(${uploadProgress.percent / 100})`,
+                            }}
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#E2DDD3]/80 pt-3 dark:border-[#2A343D]/80">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setUploadStoryId(story.id);
+                          setUploadChapterId('full');
+                          slotsSectionRef.current?.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start',
+                          });
+                        }}
+                        className="font-ui inline-flex min-h-[34px] items-center rounded-lg border border-[#E2DDD3] bg-white px-3 py-1.5 text-xs font-medium text-[#1F2421] transition-colors hover:bg-[#EFECE6] dark:border-[#2A343D] dark:bg-[#182026] dark:text-[#F2EFE9] dark:hover:bg-[#1D2730]"
+                      >
+                        {vacantChapterCount > 0 && !hasFull
+                          ? `Chapter Slots (${vacantChapterCount} Vacant)`
+                          : 'Manage Chapters'}
+                      </button>
+
+                      {isVacant || isPartial ? (
+                        <label className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg bg-[#1B5E43] px-3.5 py-1.5 text-xs font-medium text-white whitespace-nowrap transition-colors hover:bg-[#144834] dark:bg-[#4CA882] dark:text-[#11161B] dark:hover:bg-[#3D9370]">
+                          {isSlotUploading ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                          ) : (
+                            <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                          )}
+                          <span>{isSlotUploading ? 'Uploading...' : 'Upload Audio'}</span>
+                          <input
+                            type="file"
+                            accept="audio/*,.wav,.mp3,.m4a,.ogg,.aac,.webm"
+                            onChange={(e) =>
+                              handleDirectSlotUpload(e, story, 'full', 'Full Story')
+                            }
+                            className="sr-only"
+                          />
+                        </label>
+                      ) : (
+                        <label className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg border border-[#E2DDD3] bg-white px-3 py-1.5 text-xs font-medium text-[#5C635E] whitespace-nowrap transition-colors hover:text-[#1F2421] dark:border-[#2A343D] dark:bg-[#182026] dark:text-[#A7B0B7]">
+                          {isSlotUploading ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                          ) : (
+                            <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                          )}
+                          <span>Replace Audio</span>
+                          <input
+                            type="file"
+                            accept="audio/*,.wav,.mp3,.m4a,.ogg,.aac,.webm"
+                            onChange={(e) =>
+                              handleDirectSlotUpload(e, story, 'full', 'Full Story')
+                            }
+                            className="sr-only"
+                          />
+                        </label>
+                      )}
+                    </div>
+                  </div>
+                );
+              }
+            )}
+          </div>
+        )}
+      </section>
+
+      {/* Section 2: File Upload Trigger for Specific Story */}
       <section
         aria-labelledby="upload-voice-heading"
         className="mb-10 rounded-2xl border border-[#E2DDD3] bg-white p-6 sm:p-8 dark:border-[#2A343D] dark:bg-[#182026]"
       >
         <div className="mb-6">
           <p className="font-ui text-xs font-semibold tracking-wider text-[#1B5E43] uppercase dark:text-[#4CA882]">
-            01. Upload Voice File
+            02. Upload Custom Voice File
           </p>
           <h2
             id="upload-voice-heading"
@@ -658,16 +908,17 @@ export function VoiceStudio({
         )}
       </section>
 
-      {/* Section 2: Per-Story & Per-Chapter Voice Slots */}
+      {/* Section 3: Per-Story & Per-Chapter Voice Slots */}
       {activeStory && (
         <section
+          ref={slotsSectionRef}
           aria-labelledby="story-slots-heading"
           className="mb-10 rounded-2xl border border-[#E2DDD3] bg-white p-6 sm:p-8 dark:border-[#2A343D] dark:bg-[#182026]"
         >
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-[#E2DDD3] pb-5 dark:border-[#2A343D]">
             <div>
               <p className="font-ui text-xs font-semibold tracking-wider text-[#1B5E43] uppercase dark:text-[#4CA882]">
-                02. Per-Story Audio Slots
+                03. Per-Story Audio Slots
               </p>
               <h2
                 id="story-slots-heading"
@@ -841,6 +1092,18 @@ export function VoiceStudio({
                     <div className="min-w-0 flex-1">
                       <p className="font-ui text-xs text-[#5C635E] dark:text-[#A7B0B7]">
                         Chapter 0{chapter.chapterNumber} · {chapter.timeOfDay}
+                        <span className="mx-1.5" aria-hidden="true">·</span>
+                        {chVoice ? (
+                          <span className="font-medium text-[#1B5E43] dark:text-[#4CA882]">
+                            Voice attached
+                          </span>
+                        ) : fullVoice ? (
+                          <span>Covered by Full Story track</span>
+                        ) : (
+                          <span className="font-medium text-[#9A3412] dark:text-[#FBBF24]">
+                            Vacant slot
+                          </span>
+                        )}
                       </p>
                       <h3 className="font-display text-base font-normal text-[#1F2421] dark:text-[#F2EFE9]">
                         {chapter.title}
@@ -871,14 +1134,20 @@ export function VoiceStudio({
                         )}
                       </button>
 
-                      <label className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg border border-[#1B5E43] bg-white px-3 py-1.5 text-xs font-medium text-[#1B5E43] whitespace-nowrap transition-colors hover:bg-[#1B5E43]/8 dark:border-[#4CA882] dark:bg-[#182026] dark:text-[#4CA882]">
+                      <label
+                        className={`inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
+                          chVoice
+                            ? 'border border-[#1B5E43] bg-white text-[#1B5E43] hover:bg-[#1B5E43]/8 dark:border-[#4CA882] dark:bg-[#182026] dark:text-[#4CA882]'
+                            : 'bg-[#1B5E43] text-white hover:bg-[#144834] dark:bg-[#4CA882] dark:text-[#11161B] dark:hover:bg-[#3D9370]'
+                        }`}
+                      >
                         {slotUploadingKey === slotKey ? (
                           <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
                         ) : (
                           <Upload className="h-3 w-3" aria-hidden="true" />
                         )}
                         <span>
-                          {chVoice ? 'Replace File' : 'Upload Voice File'}
+                          {chVoice ? 'Replace File' : 'Upload Voice'}
                         </span>
                         <input
                           type="file"
@@ -956,7 +1225,7 @@ export function VoiceStudio({
         </section>
       )}
 
-      {/* Section 3: Saved Voice Library */}
+      {/* Section 4: Saved Voice Library */}
       <section
         aria-labelledby="voice-vault-heading"
         className="rounded-2xl border border-[#E2DDD3] bg-white p-6 sm:p-8 dark:border-[#2A343D] dark:bg-[#182026]"
@@ -964,7 +1233,7 @@ export function VoiceStudio({
         <div className="mb-6 flex items-baseline justify-between gap-4 border-b border-[#E2DDD3] pb-4 dark:border-[#2A343D]">
           <div>
             <p className="font-ui text-xs font-semibold tracking-wider text-[#1B5E43] uppercase dark:text-[#4CA882]">
-              03. Uploaded Audio Library
+              04. Uploaded Audio Library
             </p>
             <h2
               id="voice-vault-heading"

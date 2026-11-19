@@ -1,0 +1,20 @@
+{
+  "entities": {
+    "Story": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string", "maxLength": 100 },
+        "authorName": { "type": "string", "maxLength": 50 },
+        "description": { "type": "string", "maxLength": 500 }
+      }
+    }
+  },
+  "firestore": {
+    "paths": {
+      "stories/{storyId}": {
+        "entity": "Story"
+      }
+    }
+  }
+}

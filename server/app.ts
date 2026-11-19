@@ -6,6 +6,8 @@ dotenv.config({ path: ['.env.local', '.env'], quiet: true });
 import { GoogleGenAI } from '@google/genai';
 import {
   assembleVoiceChunks,
+  createStoryComment,
+  deleteStoryComment,
   deleteVoiceRecord,
   getAudioBinary,
   getCoverAsset,
@@ -13,6 +15,7 @@ import {
   isNeonEnabled,
   listAttachments,
   listStories,
+  listStoryComments,
   listVoices,
   removeStory,
   saveCoverAsset,
@@ -630,6 +633,83 @@ export function createApiApp(): express.Express {
     } catch (err) {
       const message =
         err instanceof Error ? err.message : 'Failed to delete story.';
+      res.status(500).json({ error: message });
+    }
+  });
+
+  app.get('/api/comments', async (req, res) => {
+    try {
+      const storyId = String(req.query.storyId || '').trim();
+      if (!storyId) {
+        res.status(400).json({ error: 'storyId query parameter is required.' });
+        return;
+      }
+      const comments = await listStoryComments(storyId);
+      res.json({ comments });
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : 'Failed to load kind notes.';
+      res.status(500).json({ error: message });
+    }
+  });
+
+  app.post('/api/comments', async (req, res) => {
+    try {
+      const { storyId, displayName, body } = req.body as {
+        storyId?: string;
+        displayName?: string;
+        body?: string;
+      };
+      const cleanStoryId = (storyId || '').trim();
+      const cleanName = (displayName || '').trim().slice(0, 40);
+      const cleanBody = (body || '').trim().slice(0, 400);
+
+      if (!cleanStoryId) {
+        res.status(400).json({ error: 'storyId is required.' });
+        return;
+      }
+      if (cleanName.length < 2) {
+        res
+          .status(400)
+          .json({ error: 'Please add your name (at least 2 characters).' });
+        return;
+      }
+      if (cleanBody.length < 2) {
+        res
+          .status(400)
+          .json({ error: 'Please write a short kind note (at least 2 characters).' });
+        return;
+      }
+
+      const comment = await createStoryComment(
+        cleanStoryId,
+        cleanName,
+        cleanBody
+      );
+      res.json({ comment });
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : 'Failed to save kind note.';
+      res.status(500).json({ error: message });
+    }
+  });
+
+  app.delete('/api/comments/:id', async (req, res) => {
+    try {
+      const id = Number(req.params.id);
+      if (!Number.isInteger(id) || id < 1) {
+        res.status(400).json({ error: 'Invalid comment ID.' });
+        return;
+      }
+      const ok = await deleteStoryComment(id);
+      if (!ok) {
+        res.status(404).json({ error: 'Note not found.' });
+        return;
+      }
+      res.json({ ok: true });
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : 'Failed to delete kind note.';
       res.status(500).json({ error: message });
     }
   });

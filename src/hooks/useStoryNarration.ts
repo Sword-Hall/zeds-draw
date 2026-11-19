@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { StoryChapter } from '../types/story';
+import { StoryChapter } from '@/types/story';
 
 export type NarrationSpeed = 0.85 | 1 | 1.15;
 

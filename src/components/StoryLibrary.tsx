@@ -1,19 +1,36 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 import { useMemo, useState } from 'react';
 import {
   BookOpen,
   Check,
+  CheckCircle2,
   Mic,
   Plus,
   Search,
   Share2,
   Trash2,
   Volume2,
+  Clock,
 } from 'lucide-react';
 import {
   StoryAudioAttachment,
+  StoryHue,
   StoryRecord,
   StoredVoiceRecord,
-} from '../types/story';
+} from '@/types/story';
+
+const CARD_PLATE_BG: Record<StoryHue, string> = {
+  clay: 'from-[#F7ECE3] via-[#F1DEC9] to-[#E6C9B2] dark:from-[#261D19] dark:via-[#2E221D] dark:to-[#3A2B23]',
+  sage: 'from-[#EAF2EC] via-[#DDEBE0] to-[#CBE0D1] dark:from-[#17231D] dark:via-[#1B2B23] dark:to-[#21352B]',
+  sky: 'from-[#E9F0F6] via-[#DCE7F2] to-[#CBDAEE] dark:from-[#17212B] dark:via-[#1C2834] dark:to-[#223140]',
+  gold: 'from-[#F7F0DE] via-[#F2E5C8] to-[#E7D3AC] dark:from-[#262015] dark:via-[#2E2618] dark:to-[#392E1C]',
+  dusk: 'from-[#ECEAF4] via-[#DFDBF0] to-[#D1CAE8] dark:from-[#1D1C2B] dark:via-[#232134] dark:to-[#2B2840]',
+  rose: 'from-[#F6E9EB] via-[#F0DBDF] to-[#E6C7CE] dark:from-[#281A1D] dark:via-[#312024] dark:to-[#3B262B]',
+};
 
 interface StoryLibraryProps {
   stories: StoryRecord[];
@@ -25,7 +42,13 @@ interface StoryLibraryProps {
   onDeleteStory: (storyId: string) => void;
 }
 
-type LibraryFilter = 'all' | 'audio' | 'bedtime' | 'sadaqah';
+type LibraryFilter = 'all' | 'audio' | 'bedtime' | 'sadaqah' | 'storyboard' | 'finished';
+
+interface ReadStatusRecord {
+  progressPercent: number;
+  isFinished: boolean;
+  lastReadAt?: string;
+}
 
 export function StoryLibrary({
   stories,
@@ -40,6 +63,14 @@ export function StoryLibrary({
   const [searchQuery, setSearchQuery] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
+  const [readStatuses, setReadStatuses] = useState<Record<string, ReadStatusRecord>>(() => {
+    try {
+      const raw = localStorage.getItem('zayd_read_stories_v1');
+      if (raw) return JSON.parse(raw);
+    } catch {}
+    return {};
+  });
+
   const getAttachedVoicesCount = (story: StoryRecord): number => {
     const att = attachments[story.id];
     if (!att) return 0;
@@ -53,6 +84,26 @@ export function StoryLibrary({
     return chapterCount + hasFull;
   };
 
+  const toggleFinished = (storyId: string, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setReadStatuses((prev) => {
+      const current = prev[storyId] || { progressPercent: 0, isFinished: false };
+      const nextFinished = !current.isFinished;
+      const updated = {
+        ...prev,
+        [storyId]: {
+          progressPercent: nextFinished ? 100 : (current.progressPercent || 0),
+          isFinished: nextFinished,
+          lastReadAt: new Date().toISOString(),
+        },
+      };
+      try {
+        localStorage.setItem('zayd_read_stories_v1', JSON.stringify(updated));
+      } catch {}
+      return updated;
+    });
+  };
+
   const filteredStories = useMemo(() => {
     return stories.filter((story) => {
       const q = searchQuery.trim().toLowerCase();
@@ -64,6 +115,8 @@ export function StoryLibrary({
           story.tags.some((t) => t.toLowerCase().includes(q));
         if (!matchesText) return false;
       }
+
+      const status = readStatuses[story.id];
 
       if (filter === 'audio') {
         return getAttachedVoicesCount(story) > 0;
@@ -80,9 +133,15 @@ export function StoryLibrary({
           /sadaqah|kindness|sharing/i.test(story.title + story.description)
         );
       }
+      if (filter === 'storyboard') {
+        return story.tags.some((t) => /storyboard/i.test(t)) || !story.coverImage;
+      }
+      if (filter === 'finished') {
+        return Boolean(status?.isFinished || status?.progressPercent === 100);
+      }
       return true;
     });
-  }, [stories, searchQuery, filter, attachments, voices]);
+  }, [stories, searchQuery, filter, attachments, voices, readStatuses]);
 
   const handleCopyShareLink = async (story: StoryRecord) => {
     const url = new URL(window.location.href);
@@ -92,7 +151,6 @@ export function StoryLibrary({
       setCopiedId(story.id);
       window.setTimeout(() => setCopiedId(null), 2200);
     } catch {
-      // Fallback copy via prompt-free state
       setCopiedId(story.id);
       window.setTimeout(() => setCopiedId(null), 2200);
     }
@@ -119,7 +177,7 @@ export function StoryLibrary({
               Share Stories of Kindness &amp; Gentle Bedtime Voices
             </h1>
             <p className="font-prose mt-4 max-w-2xl text-base leading-relaxed text-[#5C635E] sm:text-lg dark:text-[#A7B0B7]">
-              Read illustrated stories with your children, upload custom voice
+              Read illustrated stories with your children, track reading progress, upload custom voice
               recordings from AI Studio per story or chapter, and share warm
               bedtime tales with families.
             </p>
@@ -147,18 +205,20 @@ export function StoryLibrary({
       </section>
 
       {/* Filter & Search Bar */}
-      <section aria-label="Filter stories" className="mt-8 flex flex-wrap items-center justify-between gap-4">
+      <section aria-label="Filter stories" className="mt-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div
           role="tablist"
           aria-label="Story collections"
-          className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-[#E2DDD3] bg-[#F4F1EA] p-1 dark:border-[#2A343D] dark:bg-[#182026]"
+          className="inline-flex w-full flex-wrap items-center gap-1 rounded-lg border border-[#E2DDD3] bg-[#F4F1EA] p-1 lg:w-auto dark:border-[#2A343D] dark:bg-[#182026]"
         >
           {(
             [
               { id: 'all', label: 'All Stories' },
+              { id: 'finished', label: 'Finished Reading' },
               { id: 'audio', label: 'With Voice Track' },
               { id: 'bedtime', label: 'Bedtime' },
               { id: 'sadaqah', label: 'Sadaqah & Kindness' },
+              { id: 'storyboard', label: 'Storyboards' },
             ] as const
           ).map((tab) => (
             <button
@@ -178,7 +238,7 @@ export function StoryLibrary({
           ))}
         </div>
 
-        <div className="relative w-full sm:w-72">
+        <div className="relative w-full lg:w-72 lg:shrink-0">
           <Search
             className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#5C635E] dark:text-[#A7B0B7]"
             aria-hidden="true"
@@ -222,40 +282,95 @@ export function StoryLibrary({
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
             {filteredStories.map((story) => {
               const attachedCount = getAttachedVoicesCount(story);
+              const readStatus = readStatuses[story.id] || { progressPercent: 0, isFinished: false };
+              const percent = readStatus.isFinished ? 100 : Math.min(100, readStatus.progressPercent || 0);
 
               return (
                 <article
                   key={story.id}
                   className="flex flex-col overflow-hidden rounded-2xl border border-[#E2DDD3] bg-white dark:border-[#2A343D] dark:bg-[#182026]"
                 >
-                  <div className="aspect-[16/10] w-full overflow-hidden border-b border-[#E2DDD3] bg-[#EFECE6] dark:border-[#2A343D] dark:bg-[#11161B]">
-                    <img
-                      src={story.coverImage}
-                      alt={`Cover illustration for ${story.title}`}
-                      referrerPolicy="no-referrer"
-                      className="h-full w-full object-cover transition-transform duration-500 ease-out hover:scale-[1.02]"
-                    />
+                  <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[#E2DDD3] bg-[#EFECE6] dark:border-[#2A343D] dark:bg-[#11161B]">
+                    {story.coverImage ? (
+                      <img
+                        src={story.coverImage}
+                        alt={`Cover illustration for ${story.title}`}
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full object-cover transition-transform duration-500 ease-out hover:scale-[1.02]"
+                      />
+                    ) : (
+                      <div
+                        className={`flex h-full w-full flex-col justify-between bg-gradient-to-br p-6 sm:p-7 ${
+                          CARD_PLATE_BG[story.hue ?? 'sage']
+                        }`}
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="font-ui text-[11px] font-semibold tracking-wider text-[#5C635E] uppercase dark:text-[#C5BEB3]">
+                            {story.vibe || 'Storyboard'}
+                          </span>
+                          <BookOpen
+                            className="h-4 w-4 text-[#1B5E43] dark:text-[#4CA882]"
+                            aria-hidden="true"
+                          />
+                        </div>
+                        <div>
+                          <p className="font-display text-2xl leading-tight text-[#1F2421] dark:text-[#F2EFE9]">
+                            {story.title}
+                          </p>
+                          <p className="font-prose mt-2 line-clamp-2 text-xs text-[#464D49] dark:text-[#C8C2B8]">
+                            {story.chapters[0]?.visualNote || story.subtitle}
+                          </p>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Read Status Badge Overlay */}
+                    <div className="absolute top-3 right-3">
+                      <button
+                        type="button"
+                        onClick={(e) => toggleFinished(story.id, e)}
+                        title={readStatus.isFinished ? 'Finished reading! Click to mark unread.' : 'Click to mark as finished'}
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold shadow-md backdrop-blur-md transition-colors ${
+                          readStatus.isFinished
+                            ? 'bg-[#1B5E43] text-white dark:bg-[#4CA882] dark:text-[#11161B]'
+                            : percent > 0
+                            ? 'bg-[#1B5E43]/85 text-white dark:bg-[#4CA882]/85 dark:text-[#11161B]'
+                            : 'bg-black/60 text-white hover:bg-black/80'
+                        }`}
+                      >
+                        {readStatus.isFinished ? (
+                          <>
+                            <CheckCircle2 className="h-3.5 w-3.5" />
+                            <span>Finished (100%)</span>
+                          </>
+                        ) : percent > 0 ? (
+                          <>
+                            <Clock className="h-3.5 w-3.5" />
+                            <span>{percent}% Read</span>
+                          </>
+                        ) : (
+                          <>
+                            <BookOpen className="h-3.5 w-3.5" />
+                            <span>Unread</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
                   </div>
 
                   <div className="flex flex-1 flex-col justify-between p-6 sm:p-7">
-                    <div>
-                      {/* Unboxed Metadata Line (Zero-Pill Discipline) */}
-                      <p className="font-ui text-xs text-[#5C635E] dark:text-[#A7B0B7]">
+                    <div className="flex flex-1 flex-col">
+                      {/* Unboxed Metadata Line */}
+                      <p className="font-ui flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#5C635E] dark:text-[#A7B0B7]">
                         <span>{story.authorName}</span>
-                        <span className="mx-2" aria-hidden="true">
-                          ·
-                        </span>
+                        <span aria-hidden="true">·</span>
                         <span className="tabular-nums">
                           {story.chapters.length}{' '}
                           {story.chapters.length === 1 ? 'Chapter' : 'Chapters'}
                         </span>
-                        <span className="mx-2" aria-hidden="true">
-                          ·
-                        </span>
+                        <span aria-hidden="true">·</span>
                         <span>{story.ageRange}</span>
-                        <span className="mx-2" aria-hidden="true">
-                          ·
-                        </span>
+                        <span aria-hidden="true">·</span>
                         <span
                           className={
                             attachedCount > 0
@@ -271,11 +386,25 @@ export function StoryLibrary({
                         </span>
                       </p>
 
-                      <h2 className="font-display mt-2.5 text-2xl font-normal text-[#1F2421] dark:text-[#F2EFE9]">
+                      <h2 className="font-display mt-2.5 text-2xl font-normal leading-snug text-[#1F2421] dark:text-[#F2EFE9]">
                         {story.title}
                       </h2>
 
-                      <p className="font-prose mt-3 line-clamp-3 text-sm leading-relaxed text-[#5C635E] dark:text-[#A7B0B7]">
+                      {/* Visual Progress Bar */}
+                      <div className="mt-3">
+                        <div className="flex items-center justify-between text-[11px] text-[#5C635E] dark:text-[#A7B0B7] mb-1">
+                          <span>Reading Progress</span>
+                          <span className="font-semibold tabular-nums">{percent}%</span>
+                        </div>
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EFECE6] dark:bg-[#2A343D]">
+                          <div
+                            className="h-full origin-left bg-[#1B5E43] transition-all duration-300 dark:bg-[#4CA882]"
+                            style={{ width: `${percent}%` }}
+                          />
+                        </div>
+                      </div>
+
+                      <p className="font-prose mt-3 line-clamp-3 flex-1 text-sm leading-relaxed text-[#5C635E] dark:text-[#A7B0B7]">
                         {story.description}
                       </p>
 
@@ -285,7 +414,7 @@ export function StoryLibrary({
                       </p>
                     </div>
 
-                    <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[#E2DDD3] pt-5 dark:border-[#2A343D]">
+                    <div className="mt-6 flex flex-wrap items-center justify-between gap-2.5 border-t border-[#E2DDD3] pt-5 dark:border-[#2A343D]">
                       <div className="flex flex-wrap items-center gap-2.5">
                         <button
                           type="button"

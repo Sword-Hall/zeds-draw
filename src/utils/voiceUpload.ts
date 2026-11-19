@@ -1,4 +1,4 @@
-import { StoredVoiceRecord } from '../types/story';
+import { StoredVoiceRecord } from '@/types/story';
 
 // Keep each JSON body safely under Vercel's 4.5MB serverless limit
 const SINGLE_UPLOAD_MAX_BASE64_CHARS = 2_400_000; // ~1.8MB binary

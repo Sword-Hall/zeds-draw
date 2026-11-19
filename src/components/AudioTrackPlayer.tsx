@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Download, Pause, Play, Volume2 } from 'lucide-react';
-import { StoredVoiceRecord } from '../types/story';
+import { StoredVoiceRecord } from '@/types/story';
 
 interface AudioTrackPlayerProps {
   voice: StoredVoiceRecord;

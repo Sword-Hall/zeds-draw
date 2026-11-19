@@ -4,22 +4,40 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
-import { Plus } from 'lucide-react';
-import { BUILT_IN_STORIES } from './data/storyData';
+import { Plus, ShieldCheck, BookOpenText } from 'lucide-react';
+import { BUILT_IN_STORIES } from '@/data/storyData';
 import {
   AppView,
   StoryAudioAttachment,
   StoryRecord,
   StoredVoiceRecord,
-} from './types/story';
-import { useStoryNarration } from './hooks/useStoryNarration';
-import { useAmbientSound } from './hooks/useAmbientSound';
-import { StoryLibrary } from './components/StoryLibrary';
-import { StoryReader } from './components/StoryReader';
-import { VoiceStudio } from './components/VoiceStudio';
-import { ShareStoryStudio } from './components/ShareStoryStudio';
-import { KindnessGarden } from './components/KindnessGarden';
-import { FamilyGuide } from './components/FamilyGuide';
+} from '@/types/story';
+import { useStoryNarration } from '@/hooks/useStoryNarration';
+import { useAmbientSound } from '@/hooks/useAmbientSound';
+import { StoryLibrary } from '@/components/StoryLibrary';
+import { StoryReader } from '@/components/StoryReader';
+import { VoiceStudio } from '@/components/VoiceStudio';
+import { ShareStoryStudio } from '@/components/ShareStoryStudio';
+import { KindnessGarden } from '@/components/KindnessGarden';
+import { FamilyGuide } from '@/components/FamilyGuide';
+import { AuthBar } from '@/components/AuthBar';
+import { ControlPanel } from '@/components/ControlPanel';
+import { WisdomArchive } from '@/components/WisdomArchive';
+
+const OWNER_EMAIL = 'izuku.midoriya.genzi@gmail.com';
+
+function checkIsAuthorized(user: import('firebase/auth').User | null): boolean {
+  if (!user || !user.email) return false;
+  if (user.email.toLowerCase() === OWNER_EMAIL.toLowerCase()) return true;
+  try {
+    const saved = localStorage.getItem('zayd_allowed_members_v1');
+    if (saved) {
+      const members = JSON.parse(saved) as string[];
+      return members.map((m) => m.toLowerCase()).includes(user.email.toLowerCase());
+    }
+  } catch {}
+  return false;
+}
 
 export default function App() {
   const [activeView, setActiveView] = useState<AppView>(() => {
@@ -37,6 +55,7 @@ export default function App() {
   const [attachments, setAttachments] = useState<
     Record<string, StoryAudioAttachment>
   >({});
+  const [authUser, setAuthUser] = useState<import('firebase/auth').User | null>(null);
 
   const [activeStoryId, setActiveStoryId] = useState<string>(() => {
     try {
@@ -150,6 +169,8 @@ export default function App() {
     }
   };
 
+  const isAuthorized = checkIsAuthorized(authUser);
+
   return (
     <div className="min-h-screen bg-[#FAF9F6] text-[#1F2421] transition-colors duration-200 dark:bg-[#11161B] dark:text-[#F2EFE9]">
       {/* Top Navigation Bar: Strict 3-Zone Contract */}
@@ -164,10 +185,10 @@ export default function App() {
             Zayd’s Storyhouse
           </button>
 
-          {/* Zone 2: 4 concise single-line navigation links */}
+          {/* Zone 2: Navigation links */}
           <nav
             aria-label="Primary"
-            className="hidden items-center gap-6 md:flex"
+            className="hidden items-center gap-5 md:flex"
           >
             <button
               type="button"
@@ -213,10 +234,37 @@ export default function App() {
             >
               Kindness Tree
             </button>
+            <button
+              type="button"
+              onClick={() => navigateToView('wisdom')}
+              className={`font-ui text-sm font-medium whitespace-nowrap shrink-0 transition-colors hover:underline hover:underline-offset-4 flex items-center gap-1 ${
+                activeView === 'wisdom'
+                  ? 'text-[#1B5E43] underline underline-offset-4 dark:text-[#4CA882]'
+                  : 'text-[#5C635E] hover:text-[#1F2421] dark:text-[#A7B0B7] dark:hover:text-[#F2EFE9]'
+              }`}
+            >
+              <BookOpenText className="h-3.5 w-3.5" />
+              <span>Ayats &amp; Hadiths</span>
+            </button>
+            {isAuthorized && (
+              <button
+                type="button"
+                onClick={() => navigateToView('control')}
+                className={`font-ui text-sm font-medium whitespace-nowrap shrink-0 transition-colors hover:underline hover:underline-offset-4 flex items-center gap-1 ${
+                  activeView === 'control'
+                    ? 'text-[#1B5E43] underline underline-offset-4 dark:text-[#4CA882]'
+                    : 'text-[#5C635E] hover:text-[#1F2421] dark:text-[#A7B0B7] dark:hover:text-[#F2EFE9]'
+                }`}
+              >
+                <ShieldCheck className="h-3.5 w-3.5" />
+                <span>Control Panel</span>
+              </button>
+            )}
           </nav>
 
-          {/* Zone 3: 1 primary CTA */}
-          <div className="shrink-0">
+          {/* Zone 3: 1 primary CTA & AuthBar */}
+          <div className="flex items-center gap-3 shrink-0">
+            <AuthBar onAuthChange={(u) => setAuthUser(u)} />
             <button
               type="button"
               onClick={() => navigateToView('share')}
@@ -227,6 +275,67 @@ export default function App() {
             </button>
           </div>
         </div>
+
+        <nav
+          aria-label="Mobile navigation"
+          className="grid grid-cols-5 border-t border-[#E2DDD3]/70 px-2 py-2 md:hidden dark:border-[#2A343D]/70"
+        >
+          <button
+            type="button"
+            onClick={() => navigateToView('library')}
+            className={`font-ui min-h-[34px] rounded-md text-center text-xs font-medium transition-colors ${
+              activeView === 'library'
+                ? 'text-[#1B5E43] underline underline-offset-4 dark:text-[#4CA882]'
+                : 'text-[#5C635E] dark:text-[#A7B0B7]'
+            }`}
+          >
+            Library
+          </button>
+          <button
+            type="button"
+            onClick={() => navigateToView('reader')}
+            className={`font-ui min-h-[34px] rounded-md text-center text-xs font-medium transition-colors ${
+              activeView === 'reader'
+                ? 'text-[#1B5E43] underline underline-offset-4 dark:text-[#4CA882]'
+                : 'text-[#5C635E] dark:text-[#A7B0B7]'
+            }`}
+          >
+            Read
+          </button>
+          <button
+            type="button"
+            onClick={() => handleOpenVoiceStudio()}
+            className={`font-ui min-h-[34px] rounded-md text-center text-xs font-medium transition-colors ${
+              activeView === 'voices'
+                ? 'text-[#1B5E43] underline underline-offset-4 dark:text-[#4CA882]'
+                : 'text-[#5C635E] dark:text-[#A7B0B7]'
+            }`}
+          >
+            Voices
+          </button>
+          <button
+            type="button"
+            onClick={() => navigateToView('kindness')}
+            className={`font-ui min-h-[34px] rounded-md text-center text-xs font-medium transition-colors ${
+              activeView === 'kindness'
+                ? 'text-[#1B5E43] underline underline-offset-4 dark:text-[#4CA882]'
+                : 'text-[#5C635E] dark:text-[#A7B0B7]'
+            }`}
+          >
+            Kindness
+          </button>
+          <button
+            type="button"
+            onClick={() => navigateToView('wisdom')}
+            className={`font-ui min-h-[34px] rounded-md text-center text-xs font-medium transition-colors ${
+              activeView === 'wisdom'
+                ? 'text-[#1B5E43] underline underline-offset-4 dark:text-[#4CA882]'
+                : 'text-[#5C635E] dark:text-[#A7B0B7]'
+            }`}
+          >
+            Wisdom
+          </button>
+        </nav>
       </header>
 
       <main id="top">
@@ -246,6 +355,8 @@ export default function App() {
           <>
             <StoryReader
               story={activeStory}
+              stories={allStories}
+              onSelectStory={handleOpenStory}
               activeChapterIndex={activeChapterIndex}
               onChapterChange={setActiveChapterIndex}
               isDark={isDark}
@@ -254,6 +365,7 @@ export default function App() {
               onToggleAmbient={toggleAmbient}
               savedVoices={savedVoices}
               attachment={attachments[activeStory.id]}
+              attachments={attachments}
               onOpenVoiceStudio={handleOpenVoiceStudio}
               onBackToLibrary={() => navigateToView('library')}
               narration={narration}
@@ -296,6 +408,21 @@ export default function App() {
             <FamilyGuide />
           </>
         )}
+
+        {activeView === 'wisdom' && (
+          <WisdomArchive
+            onBackToLibrary={() => navigateToView('library')}
+            onNavigateKindness={() => navigateToView('kindness')}
+          />
+        )}
+
+        {activeView === 'control' && (
+          <ControlPanel
+            customStories={customStories}
+            onRefreshData={fetchServerData}
+            onBackToLibrary={() => navigateToView('library')}
+          />
+        )}
       </main>
 
       <footer className="border-t border-[#E2DDD3] bg-[#FAF9F6] py-8 dark:border-[#2A343D] dark:bg-[#11161B]">
@@ -313,11 +440,28 @@ export default function App() {
             </button>
             <button
               type="button"
+              onClick={() => navigateToView('wisdom')}
+              className="font-ui font-medium text-[#1F2421] hover:underline hover:underline-offset-4 dark:text-[#F2EFE9]"
+            >
+              Ayats &amp; Hadiths
+            </button>
+            <button
+              type="button"
               onClick={() => handleOpenVoiceStudio()}
               className="font-ui font-medium text-[#1F2421] hover:underline hover:underline-offset-4 dark:text-[#F2EFE9]"
             >
               Voice Studio
             </button>
+            {isAuthorized && (
+              <button
+                type="button"
+                onClick={() => navigateToView('control')}
+                className="font-ui font-medium text-[#1F2421] hover:underline hover:underline-offset-4 dark:text-[#F2EFE9] flex items-center gap-1"
+              >
+                <ShieldCheck className="h-3 w-3" />
+                <span>Control Panel</span>
+              </button>
+            )}
           </div>
         </div>
       </footer>

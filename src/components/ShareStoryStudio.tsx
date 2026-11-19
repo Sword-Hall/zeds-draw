@@ -1,15 +1,18 @@
-import { ChangeEvent, FormEvent, useState } from 'react';
+import { ChangeEvent, FormEvent, useState, useEffect } from 'react';
 import {
   ArrowLeft,
   FileAudio,
   ImagePlus,
   Loader2,
+  Lock,
+  LogIn,
   Plus,
   Trash2,
 } from 'lucide-react';
-import { ARTWORK_GALLERY } from '../data/storyData';
-import { StoredVoiceRecord } from '../types/story';
-import { uploadVoiceFile } from '../utils/voiceUpload';
+import { ARTWORK_GALLERY } from '@/data/storyData';
+import { StoredVoiceRecord } from '@/types/story';
+import { uploadVoiceFile } from '@/utils/voiceUpload';
+import { auth, signInWithGoogle, onAuthStateChanged } from '@/utils/firebase';
 
 interface ShareStoryStudioProps {
   savedVoices: StoredVoiceRecord[];
@@ -32,6 +35,29 @@ export function ShareStoryStudio({
   onPublished,
   onCancel,
 }: ShareStoryStudioProps) {
+  const [user, setUser] = useState<import('firebase/auth').User | null>(null);
+  const [isAuthChecking, setIsAuthChecking] = useState(true);
+  const [isSigningIn, setIsSigningIn] = useState(false);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+      setUser(firebaseUser);
+      setIsAuthChecking(false);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  const handleSignIn = async () => {
+    setIsSigningIn(true);
+    try {
+      await signInWithGoogle();
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setIsSigningIn(false);
+    }
+  };
+
   const [title, setTitle] = useState('');
   const [authorName, setAuthorName] = useState('');
   const [ageRange, setAgeRange] = useState('Ages 4–9');
@@ -155,6 +181,11 @@ export function ShareStoryStudio({
     e.preventDefault();
     setErrorMessage(null);
 
+    if (!user) {
+      setErrorMessage('Please sign in with your Gmail account to publish a story.');
+      return;
+    }
+
     if (!title.trim()) {
       setErrorMessage('Please enter a story title.');
       return;
@@ -179,7 +210,7 @@ export function ShareStoryStudio({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           title: title.trim(),
-          authorName: authorName.trim() || 'Community Storyteller',
+          authorName: authorName.trim() || user.displayName || 'Verified Storyteller',
           ageRange: ageRange.trim() || 'Ages 4–9',
           description: description.trim(),
           coverImageUrl: coverUpload ? undefined : coverImageUrl,
@@ -199,12 +230,11 @@ export function ShareStoryStudio({
 
       const publishedId = storyPayload.story.id;
 
-      // Upload custom AI Studio voice file if provided (supports chunked upload)
       if (voiceFile) {
         await uploadVoiceFile({
           file: voiceFile,
           label: `${title.trim()} — Full Narration`,
-          narratorName: voiceNarratorName.trim() || 'AI Studio Voice',
+          narratorName: voiceNarratorName.trim() || user.displayName || 'AI Studio Voice',
           storyId: publishedId,
         });
       } else if (selectedExistingVoiceId) {
@@ -228,6 +258,59 @@ export function ShareStoryStudio({
     }
   };
 
+  if (isAuthChecking) {
+    return (
+      <div className="mx-auto flex max-w-[1000px] items-center justify-center px-4 py-24 text-center">
+        <p className="font-ui text-sm text-[#5C635E] dark:text-[#A7B0B7]">
+          Verifying session...
+        </p>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="mx-auto max-w-[700px] px-4 py-16 text-center sm:px-6 lg:px-8">
+        <div className="rounded-2xl border border-[#E2DDD3] bg-white p-8 sm:p-12 dark:border-[#2A343D] dark:bg-[#182026]">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-[#E2DDD3] bg-[#FAF9F6] text-[#1B5E43] dark:border-[#2A343D] dark:bg-[#11161B] dark:text-[#4CA882]">
+            <Lock className="h-6 w-6" aria-hidden="true" />
+          </div>
+
+          <h1 className="font-display mt-5 text-3xl font-normal text-[#1F2421] dark:text-[#F2EFE9]">
+            Gmail Verification Required to Add Stories
+          </h1>
+          <p className="font-prose mt-3 text-base leading-relaxed text-[#5C635E] dark:text-[#A7B0B7]">
+            To keep our children’s library safe, warm, and trusted, publishing new stories requires verifying your Gmail account.
+          </p>
+
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
+            <button
+              type="button"
+              disabled={isSigningIn}
+              onClick={handleSignIn}
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#1B5E43] px-6 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#144834] dark:bg-[#4CA882] dark:text-[#11161B] dark:hover:bg-[#3D9370]"
+            >
+              {isSigningIn ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <LogIn className="h-4 w-4" aria-hidden="true" />
+              )}
+              <span>{isSigningIn ? 'Signing in...' : 'Sign In with Gmail'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={onCancel}
+              className="inline-flex min-h-[44px] items-center rounded-lg border border-[#E2DDD3] bg-[#FAF9F6] px-5 py-2.5 text-sm font-medium text-[#1F2421] hover:bg-[#EFECE6] dark:border-[#2A343D] dark:bg-[#11161B] dark:text-[#F2EFE9]"
+            >
+              Back to Library
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="mx-auto max-w-[1000px] px-4 py-10 sm:px-6 lg:px-8">
       <div className="mb-8 border-b border-[#E2DDD3] pb-6 dark:border-[#2A343D]">
@@ -239,13 +322,16 @@ export function ShareStoryStudio({
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Back to Story Library</span>
         </button>
-        <h1 className="font-display text-3xl font-normal text-[#1F2421] sm:text-4xl dark:text-[#F2EFE9]">
-          Share a Story &amp; Voice
-        </h1>
-        <p className="font-prose mt-2 text-sm text-[#5C635E] sm:text-base dark:text-[#A7B0B7]">
-          Publish an illustrated Islamic children’s story to the library and
-          attach your voice recording from AI Studio.
-        </p>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h1 className="font-display text-3xl font-normal text-[#1F2421] sm:text-4xl dark:text-[#F2EFE9]">
+              Share a Story &amp; Voice
+            </h1>
+            <p className="font-prose mt-2 text-sm text-[#5C635E] sm:text-base dark:text-[#A7B0B7]">
+              Publishing as <span className="font-semibold text-[#1B5E43] dark:text-[#4CA882]">{user.displayName || user.email}</span> (Verified Gmail).
+            </p>
+          </div>
+        </div>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-8">
@@ -286,7 +372,7 @@ export function ShareStoryStudio({
                 type="text"
                 value={authorName}
                 onChange={(e) => setAuthorName(e.target.value)}
-                placeholder="e.g., Umm Yusuf"
+                placeholder={user.displayName || 'Umm Yusuf'}
                 className="min-h-[42px] w-full rounded-lg border border-[#E2DDD3] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#1F2421] dark:border-[#2A343D] dark:bg-[#11161B] dark:text-[#F2EFE9]"
               />
             </div>
@@ -498,7 +584,7 @@ export function ShareStoryStudio({
                 type="text"
                 value={voiceNarratorName}
                 onChange={(e) => setVoiceNarratorName(e.target.value)}
-                placeholder="e.g., AI Studio Sulafat"
+                placeholder={user.displayName || 'AI Studio Sulafat'}
                 className="min-h-[44px] w-full rounded-lg border border-[#E2DDD3] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#1F2421] dark:border-[#2A343D] dark:bg-[#11161B] dark:text-[#F2EFE9]"
               />
             </div>

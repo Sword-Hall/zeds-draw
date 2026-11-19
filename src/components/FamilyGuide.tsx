@@ -1,4 +1,4 @@
-import { FAMILY_DISCUSSION_PROMPTS, STORY_TAGS } from '../data/storyData';
+import { FAMILY_DISCUSSION_PROMPTS, STORY_TAGS } from '@/data/storyData';
 
 export function FamilyGuide() {
   return (

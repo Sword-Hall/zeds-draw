@@ -1,10 +1,14 @@
+/**
+ * @license
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 import { useEffect, useState } from 'react';
 import {
   ArrowLeft,
   BookOpen,
   ChevronLeft,
   ChevronRight,
-  Mic,
   Moon,
   Pause,
   Play,
@@ -12,21 +16,25 @@ import {
   ScrollText,
   Sun,
   Upload,
+  Volume2,
   Wind,
 } from 'lucide-react';
 import {
   StoryAudioAttachment,
+  StoryChapter,
   StoryRecord,
   StoredVoiceRecord,
-} from '../types/story';
-import { NarrationSpeed } from '../hooks/useStoryNarration';
-import { StoryIllustration } from './StoryIllustration';
-import { AudioTrackPlayer } from './AudioTrackPlayer';
+} from '@/types/story';
+import { StoryIllustration } from '@/components/StoryIllustration';
+import { AudioTrackPlayer } from '@/components/AudioTrackPlayer';
+import { KindNotesPanel } from '@/components/KindNotesPanel';
 
-export type ReadingMode = 'spread' | 'scroll';
+type ReadingMode = 'spread' | 'scroll';
 
 interface StoryReaderProps {
   story: StoryRecord;
+  stories: StoryRecord[];
+  onSelectStory: (storyId: string) => void;
   activeChapterIndex: number;
   onChapterChange: (index: number) => void;
   isDark: boolean;
@@ -35,20 +43,20 @@ interface StoryReaderProps {
   onToggleAmbient: () => void;
   savedVoices: StoredVoiceRecord[];
   attachment?: StoryAudioAttachment;
-  onOpenVoiceStudio: (storyId: string) => void;
+  attachments: Record<string, StoryAudioAttachment>;
+  onOpenVoiceStudio: (storyId?: string) => void;
   onBackToLibrary: () => void;
   narration: {
-    isSupported: boolean;
     isPlaying: boolean;
     isPaused: boolean;
     activeParagraphIndex: number | null;
-    rate: NarrationSpeed;
+    isSupported: boolean;
     autoAdvance: boolean;
     voices: SpeechSynthesisVoice[];
     selectedVoiceURI: string;
     setAutoAdvance: (value: boolean) => void;
     setSelectedVoiceURI: (uri: string) => void;
-    updateSpeed: (speed: NarrationSpeed) => void;
+    updateSpeed: (speed: import('@/hooks/useStoryNarration').NarrationSpeed) => void;
     playFrom: (chapterIdx: number, paragraphIdx?: number) => void;
     togglePlayPause: () => void;
     stop: () => void;
@@ -57,6 +65,8 @@ interface StoryReaderProps {
 
 export function StoryReader({
   story,
+  stories,
+  onSelectStory,
   activeChapterIndex,
   onChapterChange,
   isDark,
@@ -65,6 +75,7 @@ export function StoryReader({
   onToggleAmbient,
   savedVoices,
   attachment,
+  attachments = {},
   onOpenVoiceStudio,
   onBackToLibrary,
   narration,
@@ -74,6 +85,22 @@ export function StoryReader({
   const safeIndex = Math.min(activeChapterIndex, Math.max(0, chapters.length - 1));
   const currentChapter = chapters[safeIndex];
 
+  // Record reading progress in localStorage
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem('zayd_read_stories_v1');
+      const parsed = (raw ? JSON.parse(raw) : {}) as Record<string, { progressPercent: number; isFinished: boolean; lastReadAt: string }>;
+      const percent = Math.round(((safeIndex + 1) / chapters.length) * 100);
+      const isFinished = percent >= 100 || parsed[story.id]?.isFinished;
+      parsed[story.id] = {
+        progressPercent: Math.max(percent, parsed[story.id]?.progressPercent || 0),
+        isFinished: Boolean(isFinished),
+        lastReadAt: new Date().toISOString(),
+      };
+      localStorage.setItem('zayd_read_stories_v1', JSON.stringify(parsed));
+    } catch {}
+  }, [story.id, safeIndex, chapters.length]);
+
   const chapterVoiceId = currentChapter
     ? attachment?.chapterVoiceIds?.[currentChapter.id]
     : undefined;
@@ -81,121 +108,115 @@ export function StoryReader({
   const fullStoryVoice = savedVoices.find(
     (v) => v.id === attachment?.fullStoryVoiceId
   );
-  const activeStudioVoice = chapterVoice ?? fullStoryVoice;
 
-  useEffect(() => {
-    if (readingMode !== 'spread') return;
-    const handleKeyDown = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      if (
-        target &&
-        (target.tagName === 'INPUT' ||
-          target.tagName === 'TEXTAREA' ||
-          target.tagName === 'SELECT')
-      ) {
-        return;
-      }
-      if (e.key === 'ArrowRight' && safeIndex < chapters.length - 1) {
-        onChapterChange(safeIndex + 1);
-      } else if (e.key === 'ArrowLeft' && safeIndex > 0) {
-        onChapterChange(safeIndex - 1);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [chapters.length, onChapterChange, readingMode, safeIndex]);
+  const progressPercent = Math.round(((safeIndex + 1) / chapters.length) * 100);
 
-  if (!currentChapter) return null;
+  const chapterColsClass =
+    chapters.length === 1
+      ? 'grid-cols-1'
+      : chapters.length === 2
+      ? 'grid-cols-2'
+      : chapters.length === 3
+      ? 'grid-cols-3'
+      : chapters.length === 4
+      ? 'grid-cols-4'
+      : 'grid-cols-5';
 
-  const progressPercent = ((safeIndex + 1) / chapters.length) * 100;
+  const promptColsClass =
+    (story.prompts?.length ?? 0) === 1
+      ? 'grid-cols-1'
+      : (story.prompts?.length ?? 0) === 2
+      ? 'grid-cols-1 md:grid-cols-2'
+      : 'grid-cols-1 md:grid-cols-3';
 
   return (
     <section
-      id="storybook"
-      aria-label="Interactive Storybook Reader"
+      aria-label={`Reading ${story.title}`}
       className="mx-auto max-w-[1200px] px-4 py-8 sm:px-6 lg:px-8"
     >
-      {/* Breadcrumb & Title */}
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <button
-            type="button"
-            onClick={onBackToLibrary}
-            className="font-ui mb-3 inline-flex items-center gap-1.5 text-xs font-medium text-[#5C635E] hover:text-[#1F2421] dark:text-[#A7B0B7] dark:hover:text-[#F2EFE9]"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>All Stories in Library</span>
-          </button>
-          <p className="font-ui text-xs font-medium tracking-wide text-[#5C635E] dark:text-[#A7B0B7]">
-            {story.authorName}
-            <span className="mx-2" aria-hidden="true">
-              ·
-            </span>
-            {chapters.length} {chapters.length === 1 ? 'Chapter' : 'Chapters'}
-            <span className="mx-2" aria-hidden="true">
-              ·
-            </span>
-            {story.ageRange}
-          </p>
-          <h1 className="font-display mt-2 text-3xl font-normal tracking-tight text-balance text-[#1F2421] sm:text-4xl dark:text-[#F2EFE9]">
-            {story.title}
-          </h1>
-        </div>
-
+      {/* Top Navigation & Story Switcher Bar */}
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-[#E2DDD3] pb-5 dark:border-[#2A343D]">
         <button
           type="button"
-          onClick={() => onOpenVoiceStudio(story.id)}
-          className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[#E2DDD3] bg-white px-4 py-2 text-xs font-medium text-[#1F2421] whitespace-nowrap shrink-0 transition-colors hover:bg-[#EFECE6] dark:border-[#2A343D] dark:bg-[#182026] dark:text-[#F2EFE9] dark:hover:bg-[#1D2730]"
+          onClick={onBackToLibrary}
+          className="font-ui inline-flex items-center gap-1.5 text-xs font-medium text-[#5C635E] transition-colors hover:text-[#1F2421] dark:text-[#A7B0B7] dark:hover:text-[#F2EFE9]"
         >
-          <Upload className="h-3.5 w-3.5 text-[#1B5E43] dark:text-[#4CA882]" aria-hidden="true" />
-          <span>
-            {activeStudioVoice
-              ? 'Change / Upload AI Studio Voice'
-              : 'Upload AI Studio Voice'}
-          </span>
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          <span>Back to Story Library</span>
         </button>
+
+        {stories.length > 1 && (
+          <div className="flex items-center gap-2">
+            <span className="font-ui text-xs text-[#5C635E] dark:text-[#A7B0B7]">
+              Switch Story:
+            </span>
+            <select
+              value={story.id}
+              onChange={(e) => onSelectStory(e.target.value)}
+              className="min-h-[38px] rounded-lg border border-[#E2DDD3] bg-white px-3 py-1.5 text-xs font-medium text-[#1F2421] focus:border-[#1B5E43] focus:outline-none dark:border-[#2A343D] dark:bg-[#182026] dark:text-[#F2EFE9]"
+            >
+              {stories.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.title}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
       </div>
 
-      {/* Studio / Uploaded Voice Player OR Upload Prompt */}
-      <div id="audio-story" className="mb-6">
-        {activeStudioVoice ? (
-          <AudioTrackPlayer
-            voice={activeStudioVoice}
-            scopeLabel={
-              chapterVoice
-                ? `Chapter 0${currentChapter.chapterNumber}`
-                : 'Full Story'
-            }
-            onEnded={() => {
-              if (
-                chapterVoice &&
-                safeIndex + 1 < chapters.length
-              ) {
-                onChapterChange(safeIndex + 1);
-              }
-            }}
-          />
-        ) : (
-          <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#E2DDD3] bg-[#F4F1EA] p-4 dark:border-[#2A343D] dark:bg-[#182026]">
-            <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#E2DDD3] bg-white text-[#1B5E43] dark:border-[#2A343D] dark:bg-[#11161B] dark:text-[#4CA882]">
-                <Mic className="h-4 w-4" aria-hidden="true" />
-              </div>
-              <div>
-                <p className="font-ui text-sm font-medium text-[#1F2421] dark:text-[#F2EFE9]">
-                  Attach Your Custom Voice Recording
-                </p>
-                <p className="font-ui text-xs text-[#5C635E] dark:text-[#A7B0B7]">
-                  Upload an `.mp3` or `.wav` voice file from AI Studio in Voice Studio to replace the default narration.
-                </p>
-              </div>
-            </div>
+      {/* Story Header & Voice Track Player */}
+      <div className="mb-6 rounded-2xl border border-[#E2DDD3] bg-white p-6 sm:p-8 dark:border-[#2A343D] dark:bg-[#182026]">
+        <div className="flex flex-wrap items-start justify-between gap-6">
+          <div>
+            <p className="font-ui text-xs font-medium text-[#1B5E43] uppercase dark:text-[#4CA882]">
+              {story.authorName} &middot; {story.ageRange}
+            </p>
+            <h1 className="font-display mt-2 text-3xl font-normal text-[#1F2421] sm:text-4xl dark:text-[#F2EFE9]">
+              {story.title}
+            </h1>
+            <p className="font-prose mt-2 max-w-2xl text-sm leading-relaxed text-[#5C635E] sm:text-base dark:text-[#A7B0B7]">
+              {story.subtitle || story.description}
+            </p>
+          </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {story.tags.slice(0, 3).map((tag) => (
+              <span
+                key={tag}
+                className="font-ui rounded-full border border-[#E2DDD3] bg-[#FAF9F6] px-3 py-1 text-[11px] font-medium text-[#5C635E] dark:border-[#2A343D] dark:bg-[#11161B] dark:text-[#A7B0B7]"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {/* Audio Track Players */}
+        {(fullStoryVoice || chapterVoice || narration.isSupported) && (
+          <div className="mt-6 border-t border-[#E2DDD3] pt-5 dark:border-[#2A343D]">
+            {fullStoryVoice && (
+              <div className="mb-3">
+                <AudioTrackPlayer
+                  voice={fullStoryVoice}
+                  scopeLabel="Full Story Narration"
+                />
+              </div>
+            )}
+            {!fullStoryVoice && chapterVoice && (
+              <div className="mb-3">
+                <AudioTrackPlayer
+                  voice={chapterVoice}
+                  scopeLabel={`Chapter 0${currentChapter.chapterNumber} Narration`}
+                />
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={() => onOpenVoiceStudio(story.id)}
-                className="inline-flex min-h-[38px] items-center gap-2 rounded-lg bg-[#1B5E43] px-4 py-1.5 text-xs font-medium text-white whitespace-nowrap shrink-0 hover:bg-[#144834] dark:bg-[#4CA882] dark:text-[#11161B]"
+                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#E2DDD3] bg-white px-3.5 py-1.5 text-xs font-medium text-[#1F2421] whitespace-nowrap shrink-0 hover:bg-[#EFECE6] dark:border-[#2A343D] dark:bg-[#182026] dark:text-[#F2EFE9]"
               >
                 <Upload className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Open Voice Studio</span>
@@ -305,7 +326,7 @@ export function StoryReader({
         </div>
 
         <p className="font-ui text-xs tabular-nums text-[#5C635E] dark:text-[#A7B0B7]">
-          Chapter 0{currentChapter.chapterNumber} of 0{chapters.length}
+          Chapter 0{currentChapter.chapterNumber} of 0{chapters.length} ({progressPercent}%)
         </p>
       </div>
 
@@ -322,7 +343,7 @@ export function StoryReader({
                 {currentChapter.timeOfDay}
               </span>
               <span className="tabular-nums">
-                Page {currentChapter.chapterNumber} / {chapters.length}
+                Page {currentChapter.chapterNumber} / {chapters.length} ({progressPercent}%)
               </span>
             </div>
             <div className="h-1 w-full overflow-hidden rounded-full bg-[#EFECE6] dark:bg-[#2A343D]">
@@ -334,20 +355,20 @@ export function StoryReader({
           </div>
 
           <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12 lg:gap-12">
-            <div className="flex flex-col justify-between lg:col-span-6">
+            <div className="flex flex-col lg:col-span-6">
               <StoryIllustration
                 src={currentChapter.imageSrc}
                 alt={currentChapter.imageAlt}
                 caption={currentChapter.caption}
                 chapterTitle={currentChapter.title}
                 chapterNumber={currentChapter.chapterNumber}
+                visualNote={currentChapter.visualNote}
+                hue={story.hue}
               />
 
               {chapters.length > 1 && (
                 <div
-                  className={`mt-6 grid grid-cols-2 gap-2 border-t border-[#E2DDD3] pt-5 dark:border-[#2A343D] ${
-                    chapters.length > 5 ? 'sm:grid-cols-4' : 'sm:grid-cols-5'
-                  }`}
+                  className={`mt-6 grid gap-2 border-t border-[#E2DDD3] pt-5 dark:border-[#2A343D] ${chapterColsClass}`}
                   role="tablist"
                   aria-label="Story chapters"
                 >
@@ -379,8 +400,8 @@ export function StoryReader({
               )}
             </div>
 
-            <div className="flex flex-col justify-between lg:col-span-6">
-              <div>
+            <div className="flex flex-col lg:col-span-6">
+              <div className="flex-1">
                 <h2 className="font-display text-2xl font-normal tracking-tight text-[#1F2421] sm:text-3xl dark:text-[#F2EFE9]">
                   {currentChapter.chapterNumber}. {currentChapter.title}
                 </h2>
@@ -441,7 +462,7 @@ export function StoryReader({
                 )}
               </div>
 
-              <div className="mt-8 flex items-center justify-between gap-4 border-t border-[#E2DDD3] pt-6 dark:border-[#2A343D]">
+              <div className="mt-8 flex items-center justify-between gap-4 border-t border-[#E2DDD3] pt-5 dark:border-[#2A343D]">
                 <button
                   type="button"
                   onClick={() => onChapterChange(safeIndex - 1)}
@@ -511,6 +532,8 @@ export function StoryReader({
                   caption={chapter.caption}
                   chapterTitle={chapter.title}
                   chapterNumber={chapter.chapterNumber}
+                  visualNote={chapter.visualNote}
+                  hue={story.hue}
                   className="mb-7"
                 />
 
@@ -536,6 +559,40 @@ export function StoryReader({
           })}
         </div>
       )}
+
+      {story.prompts && story.prompts.length > 0 && (
+        <section
+          aria-label="Talk about it"
+          className="mt-10 rounded-2xl border border-[#E2DDD3] bg-[#F4F1EA] p-6 sm:p-8 dark:border-[#2A343D] dark:bg-[#182026]"
+        >
+          <p className="font-ui text-xs font-semibold tracking-wide text-[#1B5E43] uppercase dark:text-[#4CA882]">
+            Family Reflection
+          </p>
+          <h2 className="font-display mt-1 text-2xl font-normal text-[#1F2421] dark:text-[#F2EFE9]">
+            Talk About It
+          </h2>
+          <div className={`mt-5 grid grid-cols-1 gap-4 ${promptColsClass}`}>
+            {story.prompts.map((prompt, pIdx) => (
+              <div
+                key={prompt.title}
+                className="rounded-xl border border-[#E2DDD3] bg-white p-5 dark:border-[#2A343D] dark:bg-[#11161B]"
+              >
+                <span className="font-ui text-xs font-semibold tabular-nums text-[#1B5E43] dark:text-[#4CA882]">
+                  0{pIdx + 1}
+                </span>
+                <h3 className="font-display mt-1.5 text-lg text-[#1F2421] dark:text-[#F2EFE9]">
+                  {prompt.title}
+                </h3>
+                <p className="font-prose mt-2 text-sm leading-relaxed text-[#5C635E] dark:text-[#A7B0B7]">
+                  {prompt.question}
+                </p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <KindNotesPanel storyId={story.id} storyTitle={story.title} />
     </section>
   );
 }
