@@ -8,6 +8,7 @@ import { Plus, ShieldCheck, BookOpenText } from 'lucide-react';
 import { BUILT_IN_STORIES } from '@/data/storyData';
 import {
   AppView,
+  CommunityWisdomItem,
   StoryAudioAttachment,
   StoryRecord,
   StoredVoiceRecord,
@@ -45,6 +46,8 @@ export default function App() {
   const [authUser, setAuthUser] = useState<import('firebase/auth').User | null>(null);
   const [canPublishStories, setCanPublishStories] = useState(false);
   const [canManageContent, setCanManageContent] = useState(false);
+  const [communityWisdom, setCommunityWisdom] = useState<CommunityWisdomItem[]>([]);
+  const [pinnedHadithId, setPinnedHadithId] = useState('every-good-deed');
 
   const [activeStoryId, setActiveStoryId] = useState<string>(() => {
     try {
@@ -83,10 +86,11 @@ export default function App() {
 
   const fetchServerData = useCallback(async () => {
     try {
-      const [storiesRes, voicesRes, attachRes] = await Promise.all([
+      const [storiesRes, voicesRes, attachRes, wisdomRes] = await Promise.all([
         fetch('/api/stories'),
         fetch('/api/voices'),
         fetch('/api/attachments'),
+        fetch('/api/wisdom'),
       ]);
 
       if (storiesRes.ok) {
@@ -104,6 +108,14 @@ export default function App() {
           attachments?: Record<string, StoryAudioAttachment>;
         };
         setAttachments(a.attachments ?? {});
+      }
+      if (wisdomRes.ok) {
+        const wisdom = (await wisdomRes.json()) as {
+          items?: CommunityWisdomItem[];
+          pinnedHadithId?: string;
+        };
+        setCommunityWisdom(wisdom.items ?? []);
+        setPinnedHadithId(wisdom.pinnedHadithId || 'every-good-deed');
       }
     } catch {
       // Keep built-in stories accessible even during transient network issues
@@ -413,7 +425,13 @@ export default function App() {
             />
             {activeStory.id === 'zayd-little-seed' && (
               <>
-                <KindnessGarden />
+                <KindnessGarden
+                  communityWisdom={communityWisdom}
+                  pinnedHadithId={pinnedHadithId}
+                  isAuthorizedAdmin={canManageContent}
+                  onRefreshWisdom={fetchServerData}
+                  onPinnedChange={setPinnedHadithId}
+                />
                 <FamilyGuide />
               </>
             )}
@@ -445,7 +463,13 @@ export default function App() {
 
         {activeView === 'kindness' && (
           <>
-            <KindnessGarden />
+            <KindnessGarden
+                  communityWisdom={communityWisdom}
+                  pinnedHadithId={pinnedHadithId}
+                  isAuthorizedAdmin={canManageContent}
+                  onRefreshWisdom={fetchServerData}
+                  onPinnedChange={setPinnedHadithId}
+                />
             <FamilyGuide />
           </>
         )}
