@@ -25,20 +25,6 @@ import { ControlPanel } from '@/components/ControlPanel';
 import { WisdomArchive } from '@/components/WisdomArchive';
 import { getAuthHeaders } from '@/utils/firebase';
 
-const OWNER_EMAIL = 'izuku.midoriya.genzi@gmail.com';
-
-function checkIsAuthorized(user: import('firebase/auth').User | null): boolean {
-  if (!user || !user.email) return false;
-  if (user.email.toLowerCase() === OWNER_EMAIL.toLowerCase()) return true;
-  try {
-    const saved = localStorage.getItem('zayd_allowed_members_v1');
-    if (saved) {
-      const members = JSON.parse(saved) as string[];
-      return members.map((m) => m.toLowerCase()).includes(user.email.toLowerCase());
-    }
-  } catch {}
-  return false;
-}
 
 export default function App() {
   const [activeView, setActiveView] = useState<AppView>(() => {
@@ -57,6 +43,8 @@ export default function App() {
     Record<string, StoryAudioAttachment>
   >({});
   const [authUser, setAuthUser] = useState<import('firebase/auth').User | null>(null);
+  const [canPublishStories, setCanPublishStories] = useState(false);
+  const [canManageContent, setCanManageContent] = useState(false);
 
   const [activeStoryId, setActiveStoryId] = useState<string>(() => {
     try {
@@ -126,6 +114,34 @@ export default function App() {
     fetchServerData();
   }, [fetchServerData]);
 
+  useEffect(() => {
+    let cancelled = false;
+    if (!authUser) {
+      setCanPublishStories(false);
+      setCanManageContent(false);
+      return;
+    }
+    getAuthHeaders()
+      .then((headers) => fetch('/api/access', { headers }))
+      .then(async (response) => {
+        if (!response.ok) throw new Error('Could not verify account permissions.');
+        return response.json() as Promise<{ canPublishStories?: boolean; canManageContent?: boolean }>;
+      })
+      .then((access) => {
+        if (!cancelled) {
+          setCanPublishStories(Boolean(access.canPublishStories));
+          setCanManageContent(Boolean(access.canManageContent));
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          setCanPublishStories(false);
+          setCanManageContent(false);
+        }
+      });
+    return () => { cancelled = true; };
+  }, [authUser]);
+
   const allStories: StoryRecord[] = [...customStories, ...BUILT_IN_STORIES];
   const activeStory =
     allStories.find((s) => s.id === activeStoryId) ?? BUILT_IN_STORIES[0];
@@ -139,7 +155,11 @@ export default function App() {
   const { isAmbientOn, toggleAmbient } = useAmbientSound();
 
   const navigateToView = (view: AppView) => {
-    if ((view === 'voices' || view === 'share' || view === 'control') && !checkIsAuthorized(authUser)) {
+    if (view === 'share' && !canPublishStories) {
+      setActiveView('library');
+      return;
+    }
+    if ((view === 'voices' || view === 'control') && !canManageContent) {
       setActiveView('library');
       return;
     }
@@ -160,7 +180,7 @@ export default function App() {
   };
 
   const handleOpenVoiceStudio = (storyId?: string) => {
-    if (!checkIsAuthorized(authUser)) {
+    if (!canManageContent) {
       setActiveView('library');
       return;
     }
@@ -182,13 +202,10 @@ export default function App() {
     }
   };
 
-  const isAuthorized = checkIsAuthorized(authUser);
-
   useEffect(() => {
-    if (!isAuthorized && ['voices', 'share', 'control'].includes(activeView)) {
-      setActiveView('library');
-    }
-  }, [isAuthorized, activeView]);
+    if (!canPublishStories && activeView === 'share') setActiveView('library');
+    if (!canManageContent && ['voices', 'control'].includes(activeView)) setActiveView('library');
+  }, [canPublishStories, canManageContent, activeView]);
 
   return (
     <div className="min-h-screen bg-[#FAF9F6] text-[#1F2421] transition-colors duration-200 dark:bg-[#11161B] dark:text-[#F2EFE9]">
@@ -231,7 +248,7 @@ export default function App() {
             >
               Read Story
             </button>
-            {isAuthorized && <button
+            {canManageContent && <button
               type="button"
               onClick={() => handleOpenVoiceStudio()}
               className={`font-ui text-sm font-medium whitespace-nowrap shrink-0 transition-colors hover:underline hover:underline-offset-4 ${
@@ -265,7 +282,7 @@ export default function App() {
               <BookOpenText className="h-3.5 w-3.5" />
               <span>Ayats &amp; Hadiths</span>
             </button>
-            {isAuthorized && (
+            {canManageContent && (
               <button
                 type="button"
                 onClick={() => navigateToView('control')}
@@ -284,7 +301,7 @@ export default function App() {
           {/* Zone 3: 1 primary CTA & AuthBar */}
           <div className="flex items-center gap-3 shrink-0">
             <AuthBar onAuthChange={(u) => setAuthUser(u)} />
-            {isAuthorized && <button
+            {canManageContent && <button
               type="button"
               onClick={() => navigateToView('share')}
               className="inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-[#1B5E43] px-4 py-2 text-xs font-medium text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#144834] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B5E43] dark:bg-[#4CA882] dark:text-[#11161B] dark:hover:bg-[#3D9370]"
@@ -321,7 +338,7 @@ export default function App() {
           >
             Read
           </button>
-          <button
+          {canManageContent && (          <button
             type="button"
             onClick={() => handleOpenVoiceStudio()}
             className={`font-ui min-h-[34px] rounded-md text-center text-xs font-medium transition-colors ${
@@ -331,7 +348,7 @@ export default function App() {
             }`}
           >
             Voices
-          </button>}
+          </button>)}}
           <button
             type="button"
             onClick={() => navigateToView('kindness')}
@@ -366,7 +383,8 @@ export default function App() {
             onOpenStory={handleOpenStory}
             onOpenVoiceStudio={handleOpenVoiceStudio}
             onOpenShareStory={() => navigateToView('share')}
-            canManageContent={isAuthorized}
+            canManageContent={canManageContent}
+            canPublishStories={canPublishStories}
             onDeleteStory={handleDeleteStory}
           />
         )}
@@ -400,7 +418,7 @@ export default function App() {
           </>
         )}
 
-        {activeView === 'voices' && isAuthorized && (
+        {activeView === 'voices' && canManageContent && (
           <VoiceStudio
             stories={allStories}
             initialStoryId={voiceTargetStoryId ?? activeStoryId}
@@ -412,7 +430,7 @@ export default function App() {
           />
         )}
 
-        {activeView === 'share' && isAuthorized && (
+        {activeView === 'share' && canPublishStories && (
           <ShareStoryStudio
             savedVoices={savedVoices}
             onPublished={async (newStoryId) => {
@@ -466,14 +484,14 @@ export default function App() {
             >
               Ayats &amp; Hadiths
             </button>
-            {isAuthorized && <button
+            {canManageContent && <button
               type="button"
               onClick={() => handleOpenVoiceStudio()}
               className="font-ui font-medium text-[#1F2421] hover:underline hover:underline-offset-4 dark:text-[#F2EFE9]"
             >
               Voice Studio
             </button>}
-            {isAuthorized && (
+            {canManageContent && (
               <button
                 type="button"
                 onClick={() => navigateToView('control')}
