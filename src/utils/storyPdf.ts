@@ -312,7 +312,12 @@ function encodePdf(pages: HTMLCanvasElement[]): Blob {
     `${xref}trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`
   );
   chunks.push(trailer);
-  return new Blob(chunks, { type: 'application/pdf' });
+  const blobParts: ArrayBuffer[] = chunks.map((chunk) => {
+    const buffer = new ArrayBuffer(chunk.byteLength);
+    new Uint8Array(buffer).set(chunk);
+    return buffer;
+  });
+  return new Blob(blobParts, { type: 'application/pdf' });
 }
 
 function safeFileName(title: string): string {
