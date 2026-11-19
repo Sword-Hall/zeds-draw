@@ -112,7 +112,7 @@ export async function uploadVoiceFile({
       '/api/upload-voice',
       {
         fileName: file.name,
-        mimeType: file.type || 'audio/wav',
+        mimeType: file.type || '',
         dataBase64: cleanBase64,
         label: resolvedLabel,
         narratorName: resolvedNarrator,
@@ -174,7 +174,7 @@ export async function uploadVoiceFile({
       uploadId,
       totalChunks,
       fileName: file.name,
-      mimeType: file.type || 'audio/wav',
+      mimeType: file.type || '',
       label: resolvedLabel,
       narratorName: resolvedNarrator,
       notes: (notes || '').trim(),
