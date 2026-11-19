@@ -9,6 +9,8 @@ import {
   BookOpen,
   ChevronLeft,
   ChevronRight,
+  FileDown,
+  Loader2,
   Moon,
   Pause,
   Play,
@@ -28,6 +30,7 @@ import {
 import { StoryIllustration } from '@/components/StoryIllustration';
 import { AudioTrackPlayer } from '@/components/AudioTrackPlayer';
 import { PostEngagementPanel } from '@/components/PostEngagementPanel';
+import { downloadStoryAsPdf } from '@/utils/storyPdf';
 
 type ReadingMode = 'spread' | 'scroll';
 
@@ -83,6 +86,20 @@ export function StoryReader({
   narration,
 }: StoryReaderProps) {
   const [readingMode, setReadingMode] = useState<ReadingMode>('spread');
+  const [isExportingPdf, setIsExportingPdf] = useState(false);
+  const [pdfError, setPdfError] = useState<string | null>(null);
+
+  const handleDownloadPdf = async () => {
+    setIsExportingPdf(true);
+    setPdfError(null);
+    try {
+      await downloadStoryAsPdf(story);
+    } catch (error) {
+      setPdfError(error instanceof Error ? error.message : 'Could not create the PDF. Please try again.');
+    } finally {
+      setIsExportingPdf(false);
+    }
+  };
   const chapters = story.chapters;
   const safeIndex = Math.min(activeChapterIndex, Math.max(0, chapters.length - 1));
   const currentChapter = chapters[safeIndex];
@@ -297,6 +314,21 @@ export function StoryReader({
 
           <button
             type="button"
+            onClick={() => void handleDownloadPdf()}
+            disabled={isExportingPdf}
+            aria-label={`Download ${story.title} as PDF`}
+            className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[#1B5E43]/30 bg-white px-3.5 py-2 text-xs font-semibold text-[#1B5E43] whitespace-nowrap shrink-0 transition-colors hover:bg-[#1B5E43]/5 disabled:cursor-wait disabled:opacity-60 dark:border-[#4CA882]/40 dark:bg-[#11161B] dark:text-[#4CA882]"
+          >
+            {isExportingPdf ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+            ) : (
+              <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
+            <span>{isExportingPdf ? 'Preparing PDF…' : 'Download as PDF'}</span>
+          </button>
+
+          <button
+            type="button"
             onClick={onToggleDark}
             aria-pressed={isDark}
             className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[#E2DDD3] bg-[#FAF9F6] px-3.5 py-2 text-xs font-medium text-[#1F2421] whitespace-nowrap shrink-0 transition-colors hover:bg-white dark:border-[#2A343D] dark:bg-[#11161B] dark:text-[#F2EFE9]"
@@ -333,6 +365,12 @@ export function StoryReader({
           Chapter 0{currentChapter.chapterNumber} of 0{chapters.length} ({progressPercent}%)
         </p>
       </div>
+
+      {pdfError && (
+        <p role="alert" className="mb-4 rounded-lg border border-[#9A3412]/20 bg-[#9A3412]/5 px-3 py-2 text-xs text-[#9A3412] dark:text-[#FBBF24]">
+          {pdfError}
+        </p>
+      )}
 
       {/* Mode 1: Illustrated Two-Column Page Spread */}
       {readingMode === 'spread' ? (
