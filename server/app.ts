@@ -20,11 +20,14 @@ import {
   getStoryById,
   isNeonEnabled,
   listAttachments,
+  listAllStoryComments,
   listBookOrders,
   listStories,
   listStoryComments,
   listVoices,
   listWisdomItems,
+  getPostReactionSummary,
+  setPostReaction,
   removeStory,
   saveCoverAsset,
   saveStory,
@@ -36,10 +39,12 @@ import {
   type StoredBookOrderImage,
   type StoredVoiceRecord,
   type StoredWisdomItem,
+  type PostReactionKind,
 } from './storage.ts';
 import {
   type AuthenticatedRequest,
   requireAuth,
+  requirePublisher,
   requireOwnerOrAdmin,
   optionalAuth,
   addAllowedMember,
@@ -48,8 +53,12 @@ import {
   OWNER_EMAIL,
 } from './middleware/auth.ts';
 
-const MAX_AUDIO_BYTES = 15 * 1024 * 1024; // 15 MB audio upload cap
-const MAX_COVER_BYTES = 2.5 * 1024 * 1024; // 2.5 MB cover image cap
+const MAX_AUDIO_BYTES = 8 * 1024 * 1024;
+const MAX_COVER_BYTES = 1 * 1024 * 1024;
+const MAX_STORED_AUDIO_BYTES = 50 * 1024 * 1024;
+const MAX_STORED_VOICE_COUNT = 50;
+const MAX_UPLOAD_CHUNKS = 16;
+const MAX_CHUNK_BASE64_CHARS = 750_000;
 const PINNED_HADITH_SETTING_KEY = 'pinned_hadith_id';
 const DEFAULT_PINNED_HADITH_ID = 'every-good-deed';
 
@@ -73,17 +82,62 @@ function checkRateLimit(
   return true;
 }
 
-function isAllowedAudioUpload(fileName: string, mimeType: string): boolean {
-  const ext = path.extname(fileName || '').toLowerCase();
-  const allowedExts = ['.wav', '.mp3', '.m4a', '.ogg', '.aac', '.webm'];
-  if (ext && allowedExts.includes(ext)) return true;
-  if (
-    mimeType &&
-    /^audio\/(wav|x-wav|mpeg|mp3|mp4|x-m4a|ogg|aac|webm)/i.test(mimeType)
-  ) {
-    return true;
+function decodeBase64Payload(value: string): Buffer {
+  const clean = value.includes(',') ? value.slice(value.indexOf(',') + 1) : value;
+  if (!clean || clean.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(clean)) {
+    throw new Error('The uploaded file data is invalid. Please choose the file again.');
   }
-  return false;
+  const buffer = Buffer.from(clean, 'base64');
+  if (!buffer.length) throw new Error('The uploaded file is empty.');
+  return buffer;
+}
+
+function validateAudioUpload(fileName: string, mimeType: string, buffer: Buffer): string {
+  const ext = path.extname(fileName || '').toLowerCase();
+  const allowedExts = new Set(['.wav', '.mp3', '.m4a', '.ogg', '.aac', '.webm']);
+  if (!allowedExts.has(ext)) {
+    throw new Error('Unsupported audio format. Use WAV, MP3, M4A, OGG, AAC, or WebM.');
+  }
+  if (buffer.length > MAX_AUDIO_BYTES) {
+    throw new Error('Audio files must be 8 MB or smaller.');
+  }
+  const mime = (mimeType || '').toLowerCase().split(';')[0].trim();
+  const acceptedMime: Record<string, string[]> = {
+    '.wav': ['audio/wav', 'audio/x-wav', 'audio/wave'],
+    '.mp3': ['audio/mpeg', 'audio/mp3', 'audio/x-mp3'],
+    '.m4a': ['audio/mp4', 'audio/x-m4a', 'audio/m4a'],
+    '.ogg': ['audio/ogg', 'application/ogg'],
+    '.aac': ['audio/aac', 'audio/aacp', 'audio/x-aac'],
+    '.webm': ['audio/webm', 'video/webm'],
+  };
+  if (mime && mime !== 'application/octet-stream' && !acceptedMime[ext].includes(mime)) {
+    throw new Error('The selected file type does not match its filename.');
+  }
+  const starts = (value: string, offset = 0) =>
+    buffer.length >= offset + value.length &&
+    buffer.subarray(offset, offset + value.length).toString('ascii') === value;
+  const validSignature =
+    (ext === '.wav' && starts('RIFF') && starts('WAVE', 8)) ||
+    (ext === '.mp3' && (starts('ID3') || (buffer[0] === 0xff && (buffer[1] & 0xe0) === 0xe0))) ||
+    (ext === '.m4a' && starts('ftyp', 4)) ||
+    (ext === '.ogg' && starts('OggS')) ||
+    (ext === '.aac' && buffer[0] === 0xff && (buffer[1] & 0xf6) === 0xf0) ||
+    (ext === '.webm' && buffer.length >= 4 && buffer[0] === 0x1a && buffer[1] === 0x45 && buffer[2] === 0xdf && buffer[3] === 0xa3);
+  if (!validSignature) {
+    throw new Error('The uploaded file does not appear to be a valid audio file.');
+  }
+  return ext;
+}
+
+async function assertVoiceStorageCapacity(incomingBytes: number): Promise<void> {
+  const existing = await listVoices();
+  const usedBytes = existing.reduce((total, voice) => total + Math.max(0, voice.fileSize || 0), 0);
+  if (existing.length >= MAX_STORED_VOICE_COUNT) {
+    throw new Error('Voice library is full (maximum 50 recordings). Delete an old recording first.');
+  }
+  if (usedBytes + incomingBytes > MAX_STORED_AUDIO_BYTES) {
+    throw new Error('Voice storage limit reached (50 MB). Delete an old recording before uploading more audio.');
+  }
 }
 
 function sanitizeExtension(fileName: string, mimeType: string): string {
@@ -126,7 +180,25 @@ function getGeminiClient(): GoogleGenAI {
 
 export function createApiApp(): express.Express {
   const app = express();
+  app.set('trust proxy', 1);
+  app.use('/api', (req, res, next) => {
+    const key = `global:${req.ip || req.socket.remoteAddress || 'unknown'}`;
+    if (!checkRateLimit(key, 300, 15 * 60 * 1000)) {
+      res.status(429).json({ error: 'Too many requests. Please wait and try again later.' });
+      return;
+    }
+    next();
+  });
   app.use(express.json({ limit: '4mb' }));
+  const requirePersistentStorage: express.RequestHandler = (_req, res, next) => {
+    if (process.env.VERCEL && !isNeonEnabled()) {
+      res.status(503).json({
+        error: 'Persistent storage is not configured. Add DATABASE_URL to Vercel before publishing or uploading.',
+      });
+      return;
+    }
+    next();
+  };
 
   app.get('/api/health', (_req, res) => {
     res.json({
@@ -153,6 +225,16 @@ export function createApiApp(): express.Express {
       name: req.user.name ?? null,
       isOwner: req.user.isOwner,
       isAdmin: req.user.isAdmin,
+      isPublisher: req.user.isPublisher,
+    });
+  });
+
+  app.get('/api/access', requireAuth, (req: AuthenticatedRequest, res) => {
+    res.json({
+      email: req.user?.email ?? null,
+      isOwner: Boolean(req.user?.isOwner),
+      canPublishStories: Boolean(req.user?.isPublisher),
+      canManageContent: Boolean(req.user?.isAdmin),
     });
   });
 
@@ -178,7 +260,7 @@ export function createApiApp(): express.Express {
     }
   });
 
-  app.post('/api/attachments', requireAuth, async (req: AuthenticatedRequest, res) => {
+  app.post('/api/attachments', requirePublisher, requirePersistentStorage, async (req: AuthenticatedRequest, res) => {
     try {
       const { storyId, chapterId, voiceId } = req.body as {
         storyId?: string;
@@ -200,7 +282,7 @@ export function createApiApp(): express.Express {
   });
 
   // Single-request upload (works cleanly within Vercel 4.5MB payload cap)
-  app.post('/api/upload-voice', requireAuth, async (req: AuthenticatedRequest, res) => {
+  app.post('/api/upload-voice', requirePublisher, requirePersistentStorage, async (req: AuthenticatedRequest, res) => {
     try {
       const {
         fileName,
@@ -223,37 +305,17 @@ export function createApiApp(): express.Express {
       };
 
       if (!dataBase64 || !fileName) {
-        res
-          .status(400)
-          .json({ error: 'Audio file data and fileName are required.' });
+        res.status(400).json({ error: 'Audio file data and fileName are required.' });
         return;
       }
-
-      if (!isAllowedAudioUpload(fileName, mimeType || '')) {
-        res.status(400).json({
-          error: 'Unsupported audio format. Please upload .wav, .mp3, .m4a, .ogg, .aac, or .webm.',
-        });
+      const buffer = decodeBase64Payload(dataBase64);
+      const ext = validateAudioUpload(fileName, mimeType || '', buffer);
+      const uploadRateKey = `voice-upload:${req.user?.uid || req.ip}`;
+      if (!checkRateLimit(uploadRateKey, 5, 60 * 60 * 1000)) {
+        res.status(429).json({ error: 'Hourly upload limit reached (5 uploads). Please try again later.' });
         return;
       }
-
-      const cleanBase64 = dataBase64.includes(',')
-        ? dataBase64.split(',')[1]
-        : dataBase64;
-      const buffer = Buffer.from(cleanBase64, 'base64');
-
-      if (buffer.length === 0) {
-        res.status(400).json({ error: 'Uploaded audio file is empty.' });
-        return;
-      }
-
-      if (buffer.length > MAX_AUDIO_BYTES) {
-        res.status(413).json({
-          error: 'Audio file exceeds the 15 MB upload limit.',
-        });
-        return;
-      }
-
-      const ext = sanitizeExtension(fileName, mimeType || '');
+      await assertVoiceStorageCapacity(buffer.length);
       const id = `voice-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
       const savedFileName = `${id}${ext}`;
 
@@ -288,20 +350,29 @@ export function createApiApp(): express.Express {
   });
 
   // Chunked upload endpoints for larger audio files on serverless platforms (Vercel 4.5MB cap)
-  app.post('/api/upload-voice-chunk', requireAuth, async (req: AuthenticatedRequest, res) => {
+  app.post('/api/upload-voice-chunk', requirePublisher, requirePersistentStorage, async (req: AuthenticatedRequest, res) => {
     try {
       const { uploadId, chunkIndex, dataBase64 } = req.body as {
         uploadId?: string;
         chunkIndex?: number;
         dataBase64?: string;
       };
-      if (!uploadId || chunkIndex === undefined || !dataBase64) {
-        res.status(400).json({
-          error: 'uploadId, chunkIndex, and dataBase64 are required.',
-        });
+      if (
+        !uploadId || !/^up-[a-zA-Z0-9-]{8,80}$/.test(uploadId) ||
+        !Number.isInteger(chunkIndex) || (chunkIndex as number) < 0 ||
+        (chunkIndex as number) >= MAX_UPLOAD_CHUNKS ||
+        !dataBase64 || dataBase64.length > MAX_CHUNK_BASE64_CHARS ||
+        dataBase64.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(dataBase64)
+      ) {
+        res.status(400).json({ error: 'Invalid upload chunk. Restart the upload and try again.' });
         return;
       }
-      await saveVoiceChunk(uploadId, chunkIndex, dataBase64);
+      const chunkRateKey = `voice-chunk:${req.user?.uid || req.ip}`;
+      if (!checkRateLimit(chunkRateKey, 40, 60 * 60 * 1000)) {
+        res.status(429).json({ error: 'Hourly audio chunk limit reached. Please restart later.' });
+        return;
+      }
+      await saveVoiceChunk(uploadId, chunkIndex as number, dataBase64);
       res.json({ ok: true });
     } catch (err) {
       const message =
@@ -310,7 +381,7 @@ export function createApiApp(): express.Express {
     }
   });
 
-  app.post('/api/upload-voice-complete', requireAuth, async (req: AuthenticatedRequest, res) => {
+  app.post('/api/upload-voice-complete', requirePublisher, requirePersistentStorage, async (req: AuthenticatedRequest, res) => {
     try {
       const {
         uploadId,
@@ -334,28 +405,22 @@ export function createApiApp(): express.Express {
         chapterId?: string;
       };
 
-      if (!uploadId || !totalChunks || !fileName) {
-        res.status(400).json({
-          error: 'uploadId, totalChunks, and fileName are required.',
-        });
+      if (
+        !uploadId || !/^up-[a-zA-Z0-9-]{8,80}$/.test(uploadId) ||
+        !Number.isInteger(totalChunks) || (totalChunks as number) < 1 ||
+        (totalChunks as number) > MAX_UPLOAD_CHUNKS || !fileName
+      ) {
+        res.status(400).json({ error: 'Invalid upload details. Please restart the upload.' });
         return;
       }
-
-      if (!isAllowedAudioUpload(fileName, mimeType || '')) {
-        res.status(400).json({
-          error: 'Unsupported audio format. Please upload .wav, .mp3, .m4a, .ogg, .aac, or .webm.',
-        });
+      const buffer = await assembleVoiceChunks(uploadId, totalChunks as number);
+      const ext = validateAudioUpload(fileName, mimeType || '', buffer);
+      const uploadRateKey = `voice-upload:${req.user?.uid || req.ip}`;
+      if (!checkRateLimit(uploadRateKey, 5, 60 * 60 * 1000)) {
+        res.status(429).json({ error: 'Hourly upload limit reached (5 uploads). Please try again later.' });
         return;
       }
-
-      const buffer = await assembleVoiceChunks(uploadId, totalChunks);
-      if (buffer.length > MAX_AUDIO_BYTES) {
-        res.status(413).json({
-          error: 'Assembled audio file exceeds the 15 MB upload limit.',
-        });
-        return;
-      }
-      const ext = sanitizeExtension(fileName, mimeType || '');
+      await assertVoiceStorageCapacity(buffer.length);
       const id = `voice-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
       const savedFileName = `${id}${ext}`;
 
@@ -389,12 +454,12 @@ export function createApiApp(): express.Express {
     }
   });
 
-  app.post('/api/tts', requireAuth, async (req: AuthenticatedRequest, res) => {
+  app.post('/api/tts', requireOwnerOrAdmin, requirePersistentStorage, async (req: AuthenticatedRequest, res) => {
     try {
       const rateKey = `tts:${req.user?.uid || req.ip}`;
-      if (!checkRateLimit(rateKey, 15, 60 * 60 * 1000)) {
+      if (!checkRateLimit(rateKey, 5, 60 * 60 * 1000)) {
         res.status(429).json({
-          error: 'Hourly AI narration quota reached (15/hr). Please upload an audio recording or try again shortly.',
+          error: 'Hourly AI narration quota reached (5/hr). Please upload an audio recording or try again shortly.',
         });
         return;
       }
@@ -486,6 +551,7 @@ export function createApiApp(): express.Express {
       };
 
       if (saveToVault !== false) {
+        await assertVoiceStorageCapacity(wavBuffer.length);
         await saveVoiceRecord(record, wavBuffer);
       }
 
@@ -503,7 +569,7 @@ export function createApiApp(): express.Express {
     }
   });
 
-  app.delete('/api/voices/:id', requireOwnerOrAdmin, async (req: AuthenticatedRequest, res) => {
+  app.delete('/api/voices/:id', requireOwnerOrAdmin, requirePersistentStorage, async (req: AuthenticatedRequest, res) => {
     try {
       const ok = await deleteVoiceRecord(req.params.id);
       if (!ok) {
@@ -610,8 +676,13 @@ export function createApiApp(): express.Express {
     }
   });
 
-  app.post('/api/stories', requireAuth, async (req: AuthenticatedRequest, res) => {
+  app.post('/api/stories', requirePublisher, requirePersistentStorage, async (req: AuthenticatedRequest, res) => {
     try {
+      const storyRateKey = `stories:${req.user?.uid || req.ip}`;
+      if (!checkRateLimit(storyRateKey, 10, 60 * 60 * 1000)) {
+        res.status(429).json({ error: 'Hourly story publishing limit reached (10 per hour).' });
+        return;
+      }
       const incoming = req.body as {
         id?: string;
         title?: string;
@@ -646,9 +717,28 @@ export function createApiApp(): express.Express {
       }
 
       if (!incoming.chapters || incoming.chapters.length === 0) {
-        res
-          .status(400)
-          .json({ error: 'At least one story chapter is required.' });
+        res.status(400).json({ error: 'At least one story chapter is required.' });
+        return;
+      }
+      if (incoming.chapters.length > 30) {
+        res.status(400).json({ error: 'Stories may contain at most 30 chapters.' });
+        return;
+      }
+      if (incoming.title.trim().length > 120) {
+        res.status(400).json({ error: 'Story titles must be 120 characters or fewer.' });
+        return;
+      }
+      const totalStoryChars = incoming.chapters.reduce(
+        (total, chapter) => total + (typeof chapter.text === 'string' ? chapter.text.length : 0),
+        0
+      );
+      if (totalStoryChars > 100_000) {
+        res.status(400).json({ error: 'Story text exceeds the 100,000 character limit.' });
+        return;
+      }
+      const existingStories = await listStories();
+      if (!incoming.id && existingStories.length >= 100) {
+        res.status(429).json({ error: 'The library has reached its 100 custom-story limit.' });
         return;
       }
 
@@ -657,10 +747,7 @@ export function createApiApp(): express.Express {
         '/src/assets/images/scene_1_courtyard_garden_1795078342910.jpg';
 
       if (incoming.coverUpload?.dataBase64) {
-        const cleanBase64 = incoming.coverUpload.dataBase64.includes(',')
-          ? incoming.coverUpload.dataBase64.split(',')[1]
-          : incoming.coverUpload.dataBase64;
-        const imgBuffer = Buffer.from(cleanBase64, 'base64');
+        const imgBuffer = decodeBase64Payload(incoming.coverUpload.dataBase64);
         if (imgBuffer.length > MAX_COVER_BYTES) {
           res.status(413).json({
             error: 'Cover image exceeds the 2.5 MB limit. Please upload a smaller image.',
@@ -671,6 +758,14 @@ export function createApiApp(): express.Express {
           incoming.coverUpload.fileName,
           incoming.coverUpload.mimeType
         );
+        const validImage =
+          (ext === '.png' && imgBuffer.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))) ||
+          ((ext === '.jpg' || ext === '.jpeg') && imgBuffer[0] === 0xff && imgBuffer[1] === 0xd8 && imgBuffer[2] === 0xff) ||
+          (ext === '.webp' && imgBuffer.subarray(0, 4).toString('ascii') === 'RIFF' && imgBuffer.subarray(8, 12).toString('ascii') === 'WEBP');
+        if (!validImage) {
+          res.status(400).json({ error: 'The cover upload is not a valid JPG, PNG, or WebP image.' });
+          return;
+        }
         const coverFileName = `cover-${Date.now()}-${Math.random()
           .toString(36)
           .slice(2, 6)}${ext}`;
@@ -758,7 +853,7 @@ export function createApiApp(): express.Express {
     }
   });
 
-  app.delete('/api/stories/:id', requireAuth, async (req: AuthenticatedRequest, res) => {
+  app.delete('/api/stories/:id', requireAuth, requirePersistentStorage, async (req: AuthenticatedRequest, res) => {
     try {
       const existing = await getStoryById(req.params.id);
       if (!existing) {
@@ -786,7 +881,7 @@ export function createApiApp(): express.Express {
     }
   });
 
-  app.get('/api/comments', async (req, res) => {
+  app.get('/api/comments', optionalAuth, async (req: AuthenticatedRequest, res) => {
     try {
       const storyId = String(req.query.storyId || '').trim();
       if (!storyId) {
@@ -794,7 +889,17 @@ export function createApiApp(): express.Express {
         return;
       }
       const comments = await listStoryComments(storyId);
-      res.json({ comments });
+      res.json({
+        comments: comments.map((comment) => ({
+          id: comment.id,
+          storyId: comment.storyId,
+          displayName: comment.displayName,
+          body: comment.body,
+          createdAt: comment.createdAt,
+          parentId: comment.parentId,
+          isMine: Boolean(req.user?.uid && comment.authorUid === req.user.uid),
+        })),
+      });
     } catch (err) {
       const message =
         err instanceof Error ? err.message : 'Failed to load kind notes.';
@@ -802,17 +907,23 @@ export function createApiApp(): express.Express {
     }
   });
 
-  app.post('/api/comments', requireAuth, async (req: AuthenticatedRequest, res) => {
+  app.post('/api/comments', requireAuth, requirePersistentStorage, async (req: AuthenticatedRequest, res) => {
     try {
-      const { storyId, displayName, body } = req.body as {
+      const commentRateKey = `comments:${req.user?.uid || req.ip}`;
+      if (!checkRateLimit(commentRateKey, 20, 60 * 60 * 1000)) {
+        res.status(429).json({ error: 'Hourly discussion limit reached (20 comments or replies).' });
+        return;
+      }
+      const { storyId, parentId, body } = req.body as {
         storyId?: string;
-        displayName?: string;
+        parentId?: number;
         body?: string;
       };
-      const cleanStoryId = (storyId || '').trim();
+      const cleanStoryId = (storyId || '').trim().slice(0, 120);
       const userDefaultName = req.user?.name || req.user?.email?.split('@')[0] || 'Reader';
-      const cleanName = (displayName || userDefaultName).trim().slice(0, 40);
+      const cleanName = userDefaultName.trim().slice(0, 40);
       const cleanBody = (body || '').trim().slice(0, 400);
+      const cleanParentId = parentId === undefined || parentId === null ? undefined : Number(parentId);
 
       if (!cleanStoryId) {
         res.status(400).json({ error: 'storyId is required.' });
@@ -825,18 +936,42 @@ export function createApiApp(): express.Express {
         return;
       }
       if (cleanBody.length < 2) {
-        res
-          .status(400)
-          .json({ error: 'Please write a short kind note (at least 2 characters).' });
+        res.status(400).json({ error: 'Comments and replies must contain at least 2 characters.' });
         return;
       }
-
+      if (parentId !== undefined && (!Number.isInteger(cleanParentId) || cleanParentId! < 1)) {
+        res.status(400).json({ error: 'Invalid reply target.' });
+        return;
+      }
+      const existingComments = await listStoryComments(cleanStoryId);
+      if (existingComments.length >= 100) {
+        res.status(429).json({ error: 'This post has reached its 100-comment limit.' });
+        return;
+      }
+      if (cleanParentId !== undefined) {
+        const parent = existingComments.find((comment) => comment.id === cleanParentId);
+        if (!parent || parent.parentId) {
+          res.status(400).json({ error: 'Replies must be attached to an existing top-level comment.' });
+          return;
+        }
+      }
       const comment = await createStoryComment(
         cleanStoryId,
         cleanName,
-        cleanBody
+        cleanBody,
+        cleanParentId,
+        req.user!.uid,
+        req.user?.email
       );
-      res.json({ comment });
+      res.status(201).json({ comment: {
+        id: comment.id,
+        storyId: comment.storyId,
+        displayName: comment.displayName,
+        body: comment.body,
+        createdAt: comment.createdAt,
+        parentId: comment.parentId,
+        isMine: true,
+      } });
     } catch (err) {
       const message =
         err instanceof Error ? err.message : 'Failed to save kind note.';
@@ -844,14 +979,14 @@ export function createApiApp(): express.Express {
     }
   });
 
-  app.delete('/api/comments/:id', requireOwnerOrAdmin, async (req: AuthenticatedRequest, res) => {
+  app.delete('/api/comments/:id', requireAuth, requirePersistentStorage, async (req: AuthenticatedRequest, res) => {
     try {
       const id = Number(req.params.id);
       if (!Number.isInteger(id) || id < 1) {
         res.status(400).json({ error: 'Invalid comment ID.' });
         return;
       }
-      const ok = await deleteStoryComment(id);
+      const ok = await deleteStoryComment(id, req.user!.uid, Boolean(req.user?.isAdmin));
       if (!ok) {
         res.status(404).json({ error: 'Note not found.' });
         return;
@@ -872,7 +1007,10 @@ export function createApiApp(): express.Express {
         listWisdomItems(),
         getAppSetting(PINNED_HADITH_SETTING_KEY, DEFAULT_PINNED_HADITH_ID),
       ]);
-      res.json({ items, pinnedHadithId });
+      res.json({
+        items: items.map(({ authorUid: _authorUid, authorEmail: _authorEmail, ...item }) => item),
+        pinnedHadithId,
+      });
     } catch (err) {
       const message =
         err instanceof Error ? err.message : 'Failed to load wisdom library.';
@@ -880,7 +1018,7 @@ export function createApiApp(): express.Express {
     }
   });
 
-  app.post('/api/wisdom', requireAuth, async (req: AuthenticatedRequest, res) => {
+  app.post('/api/wisdom', requireAuth, requirePersistentStorage, async (req: AuthenticatedRequest, res) => {
     try {
       const rateKey = `wisdom:${req.user?.uid || req.ip}`;
       if (!checkRateLimit(rateKey, 20, 60 * 60 * 1000)) {
@@ -913,11 +1051,29 @@ export function createApiApp(): express.Express {
         return;
       }
 
-      const cleanType = type === 'ayat' ? 'ayat' : 'hadith';
+      if (type !== 'ayat' && type !== 'hadith') {
+        res.status(400).json({ error: 'Choose either a Quranic ayat or a Hadith.' });
+        return;
+      }
+      const validCategories = new Set([
+        'Kindness', 'Charity (Sadaqah)', 'Patience (Sabr)',
+        'Gratitude (Shukr)', 'Character & Truth', 'Knowledge & Wisdom',
+      ]);
+      const cleanCategory = (category || 'Kindness').trim().slice(0, 60);
+      if (!validCategories.has(cleanCategory)) {
+        res.status(400).json({ error: 'Choose a valid wisdom category.' });
+        return;
+      }
+      const existingItems = await listWisdomItems();
+      if (existingItems.length >= 300 || existingItems.filter((item) => item.authorUid === req.user?.uid).length >= 50) {
+        res.status(429).json({ error: 'The community wisdom posting limit has been reached.' });
+        return;
+      }
+      const cleanType = type;
       const item: StoredWisdomItem = {
         id: `comm-wisdom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         type: cleanType,
-        category: (category || 'Kindness').trim().slice(0, 60),
+        category: cleanCategory,
         arabic:
           cleanArabic ||
           (cleanType === 'ayat'
@@ -931,6 +1087,7 @@ export function createApiApp(): express.Express {
         showInGarden: showInGarden !== undefined ? Boolean(showInGarden) : cleanType === 'hadith',
         authorName: req.user?.name || undefined,
         authorEmail: req.user?.email || undefined,
+        authorUid: req.user?.uid,
         createdAt: new Date().toISOString(),
       };
 
@@ -943,7 +1100,7 @@ export function createApiApp(): express.Express {
     }
   });
 
-  app.delete('/api/wisdom/:id', requireOwnerOrAdmin, async (req: AuthenticatedRequest, res) => {
+  app.delete('/api/wisdom/:id', requireOwnerOrAdmin, requirePersistentStorage, async (req: AuthenticatedRequest, res) => {
     try {
       const ok = await deleteWisdomItem(req.params.id);
       if (!ok) {
@@ -958,7 +1115,7 @@ export function createApiApp(): express.Express {
     }
   });
 
-  app.post('/api/wisdom/pin', requireOwnerOrAdmin, async (req: AuthenticatedRequest, res) => {
+  app.post('/api/wisdom/pin', requireOwnerOrAdmin, requirePersistentStorage, async (req: AuthenticatedRequest, res) => {
     try {
       const { hadithId } = req.body as { hadithId?: string };
       const cleanId = (hadithId || '').trim();
@@ -977,7 +1134,7 @@ export function createApiApp(): express.Express {
 
   // ---------- Custom Storybook Orders ----------
 
-  app.post('/api/orders', requireAuth, async (req: AuthenticatedRequest, res) => {
+  app.post('/api/orders', requireAuth, requirePersistentStorage, async (req: AuthenticatedRequest, res) => {
     try {
       const rateKey = `orders:${req.user?.uid || req.ip}`;
       if (!checkRateLimit(rateKey, 10, 60 * 60 * 1000)) {
@@ -1045,6 +1202,68 @@ export function createApiApp(): express.Express {
     }
   });
 
+  app.get('/api/admin/overview', requireOwnerOrAdmin, async (_req: AuthenticatedRequest, res) => {
+    try {
+      const [stories, wisdom, comments, voices, orders, stats] = await Promise.all([
+        listStories(), listWisdomItems(), listAllStoryComments(), listVoices(), listBookOrders(), getStorageStats(),
+      ]);
+      res.json({
+        counts: {
+          stories: stats.storiesCount,
+          wisdomPosts: stats.wisdomCount,
+          comments: stats.commentsCount,
+          voices: stats.voicesCount,
+          orders: stats.ordersCount,
+        },
+        stats,
+        recentWisdom: wisdom.slice(0, 50).map(({ authorUid: _authorUid, ...item }) => item),
+        recentComments: comments.slice(0, 100).map(({ authorUid: _authorUid, authorEmail: _authorEmail, ...comment }) => comment),
+        recentOrders: orders.slice(0, 50),
+      });
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to load admin overview.' });
+    }
+  });
+
+  app.get('/api/admin/comments', requireOwnerOrAdmin, async (_req: AuthenticatedRequest, res) => {
+    try {
+      res.json({ comments: await listAllStoryComments() });
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to load comments.' });
+    }
+  });
+
+  app.delete('/api/admin/comments/:id', requireOwnerOrAdmin, requirePersistentStorage, async (req: AuthenticatedRequest, res) => {
+    try {
+      const id = Number(req.params.id);
+      if (!Number.isInteger(id) || id < 1) {
+        res.status(400).json({ error: 'Invalid comment ID.' });
+        return;
+      }
+      const ok = await deleteStoryComment(id, req.user!.uid, true);
+      if (!ok) {
+        res.status(404).json({ error: 'Comment not found.' });
+        return;
+      }
+      res.json({ ok: true });
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to moderate comment.' });
+    }
+  });
+
+  app.delete('/api/admin/wisdom/:id', requireOwnerOrAdmin, requirePersistentStorage, async (req, res) => {
+    try {
+      const ok = await deleteWisdomItem(req.params.id);
+      if (!ok) {
+        res.status(404).json({ error: 'Community post not found.' });
+        return;
+      }
+      res.json({ ok: true });
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to remove community post.' });
+    }
+  });
+
   app.get('/api/orders', requireOwnerOrAdmin, async (_req: AuthenticatedRequest, res) => {
     try {
       const orders = await listBookOrders();
@@ -1056,7 +1275,7 @@ export function createApiApp(): express.Express {
     }
   });
 
-  app.delete('/api/orders/:id', requireOwnerOrAdmin, async (req: AuthenticatedRequest, res) => {
+  app.delete('/api/orders/:id', requireOwnerOrAdmin, requirePersistentStorage, async (req: AuthenticatedRequest, res) => {
     try {
       const ok = await deleteBookOrder(req.params.id);
       if (!ok) {
@@ -1095,12 +1314,21 @@ export function createApiApp(): express.Express {
     }
   });
 
-  app.post('/api/admin/members', requireOwnerOrAdmin, async (req: AuthenticatedRequest, res) => {
+  app.post('/api/admin/members', requireOwnerOrAdmin, requirePersistentStorage, async (req: AuthenticatedRequest, res) => {
     try {
       const { email } = req.body as { email?: string };
       const clean = (email || '').trim().toLowerCase();
-      if (!clean || !clean.includes('@')) {
-        res.status(400).json({ error: 'A valid email address is required.' });
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean) || clean === OWNER_EMAIL.toLowerCase()) {
+        res.status(400).json({ error: 'Enter a valid email address other than the owner account.' });
+        return;
+      }
+      const currentMembers = await getAllowedMembers();
+      if (currentMembers.some((member) => member.toLowerCase() === clean)) {
+        res.status(409).json({ error: 'This publisher is already accepted.' });
+        return;
+      }
+      if (currentMembers.filter((member) => member.toLowerCase() !== OWNER_EMAIL.toLowerCase()).length >= 10) {
+        res.status(429).json({ error: 'A maximum of 10 additional accepted publishers is allowed.' });
         return;
       }
       const members = await addAllowedMember(clean);
@@ -1112,7 +1340,7 @@ export function createApiApp(): express.Express {
     }
   });
 
-  app.delete('/api/admin/members', requireOwnerOrAdmin, async (req: AuthenticatedRequest, res) => {
+  app.delete('/api/admin/members', requireOwnerOrAdmin, requirePersistentStorage, async (req: AuthenticatedRequest, res) => {
     try {
       const { email } = req.body as { email?: string };
       const clean = (email || '').trim().toLowerCase();
@@ -1126,6 +1354,39 @@ export function createApiApp(): express.Express {
       const message =
         err instanceof Error ? err.message : 'Failed to remove member.';
       res.status(500).json({ error: message });
+    }
+  });
+
+  app.get('/api/reactions', optionalAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const postId = String(req.query.postId || '').trim().slice(0, 120);
+      if (!postId) {
+        res.status(400).json({ error: 'postId query parameter is required.' });
+        return;
+      }
+      res.json({ summary: await getPostReactionSummary(postId, req.user?.uid || '') });
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to load reactions.' });
+    }
+  });
+
+  app.post('/api/reactions', requireAuth, requirePersistentStorage, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { postId, reaction } = req.body as { postId?: string; reaction?: string | null };
+      const cleanPostId = (postId || '').trim().slice(0, 120);
+      const allowed = new Set(['like', 'love', 'insightful']);
+      if (!cleanPostId || (reaction !== null && !allowed.has(reaction || ''))) {
+        res.status(400).json({ error: 'Choose a valid post and reaction.' });
+        return;
+      }
+      const summary = await setPostReaction(
+        cleanPostId,
+        req.user!.uid,
+        (reaction || null) as PostReactionKind | null
+      );
+      res.json({ summary });
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to save reaction.' });
     }
   });
 
