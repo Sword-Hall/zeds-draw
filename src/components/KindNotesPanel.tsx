@@ -6,7 +6,7 @@
 import { FormEvent, useCallback, useEffect, useState } from 'react';
 import { Loader2, MessageSquareHeart, Trash2, ShieldCheck, LogIn } from 'lucide-react';
 import { StoryCommentRecord } from '@/types/story';
-import { auth, signInWithGoogle, onAuthStateChanged } from '@/utils/firebase';
+import { auth, signInWithGoogle, onAuthStateChanged, getAuthHeaders } from '@/utils/firebase';
 
 interface KindNotesPanelProps {
   storyId: string;
@@ -74,10 +74,17 @@ export function KindNotesPanel({ storyId, storyTitle }: KindNotesPanelProps) {
     setIsSubmitting(true);
 
     try {
+      const authHeaders = await getAuthHeaders();
+      if (!authHeaders.Authorization) {
+        throw new Error('Please sign in with Google above before sharing a reflection.');
+      }
       const activeName = user?.displayName || user?.email || displayName.trim() || 'Family Reader';
       const res = await fetch('/api/comments', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...authHeaders,
+        },
         body: JSON.stringify({
           storyId,
           displayName: activeName,
@@ -105,9 +112,18 @@ export function KindNotesPanel({ storyId, storyTitle }: KindNotesPanelProps) {
   const handleDelete = async (id: number) => {
     setError(null);
     try {
-      const res = await fetch(`/api/comments/${id}`, { method: 'DELETE' });
+      const authHeaders = await getAuthHeaders();
+      const res = await fetch(`/api/comments/${id}`, {
+        method: 'DELETE',
+        headers: {
+          ...authHeaders,
+        },
+      });
       if (res.ok) {
         setNotes((prev) => prev.filter((item) => item.id !== id));
+      } else {
+        const payload = await res.json().catch(() => ({}));
+        setError(payload.error || 'Could not remove note.');
       }
     } catch {
       setError('Could not remove note right now.');

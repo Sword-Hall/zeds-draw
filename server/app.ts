@@ -6,24 +6,36 @@ dotenv.config({ path: ['.env.local', '.env'], quiet: true });
 import { GoogleGenAI } from '@google/genai';
 import {
   assembleVoiceChunks,
+  createBookOrder,
   createStoryComment,
+  deleteBookOrder,
   deleteStoryComment,
   deleteVoiceRecord,
+  deleteWisdomItem,
+  getAppSetting,
   getAudioBinary,
   getCoverAsset,
   getMimeTypeForFilename,
+  getStorageStats,
+  getStoryById,
   isNeonEnabled,
   listAttachments,
+  listBookOrders,
   listStories,
   listStoryComments,
   listVoices,
+  listWisdomItems,
   removeStory,
   saveCoverAsset,
   saveStory,
   saveVoiceChunk,
   saveVoiceRecord,
+  saveWisdomItem,
+  setAppSetting,
   setStoryAttachment,
+  type StoredBookOrderImage,
   type StoredVoiceRecord,
+  type StoredWisdomItem,
 } from './storage.ts';
 import {
   type AuthenticatedRequest,
@@ -35,6 +47,44 @@ import {
   getAllowedMembers,
   OWNER_EMAIL,
 } from './middleware/auth.ts';
+
+const MAX_AUDIO_BYTES = 15 * 1024 * 1024; // 15 MB audio upload cap
+const MAX_COVER_BYTES = 2.5 * 1024 * 1024; // 2.5 MB cover image cap
+const PINNED_HADITH_SETTING_KEY = 'pinned_hadith_id';
+const DEFAULT_PINNED_HADITH_ID = 'every-good-deed';
+
+const rateBuckets = new Map<string, { count: number; resetAt: number }>();
+
+function checkRateLimit(
+  key: string,
+  maxRequests: number,
+  windowMs: number
+): boolean {
+  const now = Date.now();
+  const bucket = rateBuckets.get(key);
+  if (!bucket || now > bucket.resetAt) {
+    rateBuckets.set(key, { count: 1, resetAt: now + windowMs });
+    return true;
+  }
+  if (bucket.count >= maxRequests) {
+    return false;
+  }
+  bucket.count += 1;
+  return true;
+}
+
+function isAllowedAudioUpload(fileName: string, mimeType: string): boolean {
+  const ext = path.extname(fileName || '').toLowerCase();
+  const allowedExts = ['.wav', '.mp3', '.m4a', '.ogg', '.aac', '.webm'];
+  if (ext && allowedExts.includes(ext)) return true;
+  if (
+    mimeType &&
+    /^audio\/(wav|x-wav|mpeg|mp3|mp4|x-m4a|ogg|aac|webm)/i.test(mimeType)
+  ) {
+    return true;
+  }
+  return false;
+}
 
 function sanitizeExtension(fileName: string, mimeType: string): string {
   const ext = path.extname(fileName || '').toLowerCase();
@@ -83,6 +133,26 @@ export function createApiApp(): express.Express {
       ok: true,
       storage: isNeonEnabled() ? 'neon' : 'local',
       hasGeminiKey: Boolean(process.env.GEMINI_API_KEY),
+    });
+  });
+
+  app.get('/api/auth/me', optionalAuth, (req: AuthenticatedRequest, res) => {
+    if (!req.user) {
+      res.json({
+        authenticated: false,
+        email: null,
+        name: null,
+        isOwner: false,
+        isAdmin: false,
+      });
+      return;
+    }
+    res.json({
+      authenticated: true,
+      email: req.user.email ?? null,
+      name: req.user.name ?? null,
+      isOwner: req.user.isOwner,
+      isAdmin: req.user.isAdmin,
     });
   });
 
@@ -159,6 +229,13 @@ export function createApiApp(): express.Express {
         return;
       }
 
+      if (!isAllowedAudioUpload(fileName, mimeType || '')) {
+        res.status(400).json({
+          error: 'Unsupported audio format. Please upload .wav, .mp3, .m4a, .ogg, .aac, or .webm.',
+        });
+        return;
+      }
+
       const cleanBase64 = dataBase64.includes(',')
         ? dataBase64.split(',')[1]
         : dataBase64;
@@ -166,6 +243,13 @@ export function createApiApp(): express.Express {
 
       if (buffer.length === 0) {
         res.status(400).json({ error: 'Uploaded audio file is empty.' });
+        return;
+      }
+
+      if (buffer.length > MAX_AUDIO_BYTES) {
+        res.status(413).json({
+          error: 'Audio file exceeds the 15 MB upload limit.',
+        });
         return;
       }
 
@@ -257,7 +341,20 @@ export function createApiApp(): express.Express {
         return;
       }
 
+      if (!isAllowedAudioUpload(fileName, mimeType || '')) {
+        res.status(400).json({
+          error: 'Unsupported audio format. Please upload .wav, .mp3, .m4a, .ogg, .aac, or .webm.',
+        });
+        return;
+      }
+
       const buffer = await assembleVoiceChunks(uploadId, totalChunks);
+      if (buffer.length > MAX_AUDIO_BYTES) {
+        res.status(413).json({
+          error: 'Assembled audio file exceeds the 15 MB upload limit.',
+        });
+        return;
+      }
       const ext = sanitizeExtension(fileName, mimeType || '');
       const id = `voice-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
       const savedFileName = `${id}${ext}`;
@@ -294,6 +391,14 @@ export function createApiApp(): express.Express {
 
   app.post('/api/tts', requireAuth, async (req: AuthenticatedRequest, res) => {
     try {
+      const rateKey = `tts:${req.user?.uid || req.ip}`;
+      if (!checkRateLimit(rateKey, 15, 60 * 60 * 1000)) {
+        res.status(429).json({
+          error: 'Hourly AI narration quota reached (15/hr). Please upload an audio recording or try again shortly.',
+        });
+        return;
+      }
+
       const { text, voiceName, style, label, saveToVault, storyId, chapterId } =
         req.body as {
           text?: string;
@@ -556,6 +661,12 @@ export function createApiApp(): express.Express {
           ? incoming.coverUpload.dataBase64.split(',')[1]
           : incoming.coverUpload.dataBase64;
         const imgBuffer = Buffer.from(cleanBase64, 'base64');
+        if (imgBuffer.length > MAX_COVER_BYTES) {
+          res.status(413).json({
+            error: 'Cover image exceeds the 2.5 MB limit. Please upload a smaller image.',
+          });
+          return;
+        }
         const ext = sanitizeImageExt(
           incoming.coverUpload.fileName,
           incoming.coverUpload.mimeType
@@ -614,20 +725,24 @@ export function createApiApp(): express.Express {
 
       const storyRecord = {
         id: storyId,
-        title: incoming.title.trim(),
+        title: incoming.title.trim().slice(0, 120),
         subtitle:
           incoming.subtitle?.trim() ||
-          `Shared by ${incoming.authorName?.trim() || 'Community Storyteller'}`,
-        authorName: incoming.authorName?.trim() || 'Community Storyteller',
+          `Shared by ${incoming.authorName?.trim() || req.user?.name || 'Community Storyteller'}`,
+        authorName:
+          incoming.authorName?.trim() ||
+          req.user?.name ||
+          'Community Storyteller',
+        authorEmail: req.user?.email,
         ageRange: incoming.ageRange?.trim() || 'Ages 4–9',
         description:
-          incoming.description?.trim() ||
+          incoming.description?.trim().slice(0, 500) ||
           formattedChapters[0]?.paragraphs[0]?.text.slice(0, 160) ||
           'A gentle children’s bedtime story.',
         coverImage: resolvedCoverUrl,
         tags:
           incoming.tags && incoming.tags.length > 0
-            ? incoming.tags
+            ? incoming.tags.slice(0, 8)
             : ['Children audio story', 'Family storytime'],
         chapters: formattedChapters,
         createdAt: new Date().toISOString(),
@@ -643,8 +758,25 @@ export function createApiApp(): express.Express {
     }
   });
 
-  app.delete('/api/stories/:id', requireOwnerOrAdmin, async (req: AuthenticatedRequest, res) => {
+  app.delete('/api/stories/:id', requireAuth, async (req: AuthenticatedRequest, res) => {
     try {
+      const existing = await getStoryById(req.params.id);
+      if (!existing) {
+        res.status(404).json({ error: 'Story not found.' });
+        return;
+      }
+      const isAuthor = Boolean(
+        req.user?.email &&
+          existing.authorEmail &&
+          existing.authorEmail.toLowerCase() === req.user.email.toLowerCase()
+      );
+      if (!req.user?.isAdmin && !isAuthor) {
+        res.status(403).json({
+          error: 'Forbidden: Only the story author or an administrator can delete this story.',
+        });
+        return;
+      }
+
       await removeStory(req.params.id);
       res.json({ ok: true });
     } catch (err) {
@@ -670,7 +802,7 @@ export function createApiApp(): express.Express {
     }
   });
 
-  app.post('/api/comments', async (req, res) => {
+  app.post('/api/comments', requireAuth, async (req: AuthenticatedRequest, res) => {
     try {
       const { storyId, displayName, body } = req.body as {
         storyId?: string;
@@ -678,7 +810,8 @@ export function createApiApp(): express.Express {
         body?: string;
       };
       const cleanStoryId = (storyId || '').trim();
-      const cleanName = (displayName || '').trim().slice(0, 40);
+      const userDefaultName = req.user?.name || req.user?.email?.split('@')[0] || 'Reader';
+      const cleanName = (displayName || userDefaultName).trim().slice(0, 40);
       const cleanBody = (body || '').trim().slice(0, 400);
 
       if (!cleanStoryId) {
@@ -731,29 +864,269 @@ export function createApiApp(): express.Express {
     }
   });
 
-  // Admin member management endpoints (server-authoritative)
-  app.get('/api/admin/members', requireOwnerOrAdmin, (_req: AuthenticatedRequest, res) => {
-    res.json({ owner: OWNER_EMAIL, members: getAllowedMembers() });
+  // ---------- Community Wisdom & Pinned Daily Hadith ----------
+
+  app.get('/api/wisdom', async (_req, res) => {
+    try {
+      const [items, pinnedHadithId] = await Promise.all([
+        listWisdomItems(),
+        getAppSetting(PINNED_HADITH_SETTING_KEY, DEFAULT_PINNED_HADITH_ID),
+      ]);
+      res.json({ items, pinnedHadithId });
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : 'Failed to load wisdom library.';
+      res.status(500).json({ error: message });
+    }
   });
 
-  app.post('/api/admin/members', requireOwnerOrAdmin, (req: AuthenticatedRequest, res) => {
-    const { email } = req.body as { email?: string };
-    if (!email || !email.trim()) {
-      res.status(400).json({ error: 'A valid email address is required.' });
-      return;
+  app.post('/api/wisdom', requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const rateKey = `wisdom:${req.user?.uid || req.ip}`;
+      if (!checkRateLimit(rateKey, 20, 60 * 60 * 1000)) {
+        res.status(429).json({
+          error: 'Contribution limit reached for this hour. Please try again later.',
+        });
+        return;
+      }
+
+      const { type, category, arabic, translation, source, reflection, showInGarden } =
+        req.body as {
+          type?: 'ayat' | 'hadith';
+          category?: string;
+          arabic?: string;
+          translation?: string;
+          source?: string;
+          reflection?: string;
+          showInGarden?: boolean;
+        };
+
+      const cleanTranslation = (translation || '').trim().slice(0, 800);
+      const cleanSource = (source || '').trim().slice(0, 160);
+      const cleanArabic = (arabic || '').trim().slice(0, 800);
+      const cleanReflection = (reflection || '').trim().slice(0, 400);
+
+      if (cleanTranslation.length < 4 || cleanSource.length < 2) {
+        res.status(400).json({
+          error: 'Please enter both the English translation and citation source.',
+        });
+        return;
+      }
+
+      const cleanType = type === 'ayat' ? 'ayat' : 'hadith';
+      const item: StoredWisdomItem = {
+        id: `comm-wisdom-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        type: cleanType,
+        category: (category || 'Kindness').trim().slice(0, 60),
+        arabic:
+          cleanArabic ||
+          (cleanType === 'ayat'
+            ? 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ'
+            : 'كُلُّ مَعْرُوفٍ صَدَقَةٌ'),
+        translation: cleanTranslation,
+        source: cleanSource,
+        reflection:
+          cleanReflection ||
+          `Contributed by ${req.user?.name || req.user?.email || 'Community Member'}`,
+        showInGarden: showInGarden !== undefined ? Boolean(showInGarden) : cleanType === 'hadith',
+        authorName: req.user?.name || undefined,
+        authorEmail: req.user?.email || undefined,
+        createdAt: new Date().toISOString(),
+      };
+
+      await saveWisdomItem(item);
+      res.json({ item });
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : 'Failed to save wisdom contribution.';
+      res.status(500).json({ error: message });
     }
-    addAllowedMember(email);
-    res.json({ ok: true, email: email.trim().toLowerCase() });
   });
 
-  app.delete('/api/admin/members', requireOwnerOrAdmin, (req: AuthenticatedRequest, res) => {
-    const { email } = req.body as { email?: string };
-    if (!email || !email.trim()) {
-      res.status(400).json({ error: 'A valid email address is required.' });
-      return;
+  app.delete('/api/wisdom/:id', requireOwnerOrAdmin, async (req: AuthenticatedRequest, res) => {
+    try {
+      const ok = await deleteWisdomItem(req.params.id);
+      if (!ok) {
+        res.status(404).json({ error: 'Wisdom item not found.' });
+        return;
+      }
+      res.json({ ok: true });
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : 'Failed to delete wisdom item.';
+      res.status(500).json({ error: message });
     }
-    removeAllowedMember(email);
-    res.json({ ok: true, email: email.trim().toLowerCase() });
+  });
+
+  app.post('/api/wisdom/pin', requireOwnerOrAdmin, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { hadithId } = req.body as { hadithId?: string };
+      const cleanId = (hadithId || '').trim();
+      if (!cleanId) {
+        res.status(400).json({ error: 'hadithId is required.' });
+        return;
+      }
+      await setAppSetting(PINNED_HADITH_SETTING_KEY, cleanId);
+      res.json({ ok: true, pinnedHadithId: cleanId });
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : 'Failed to pin Hadith.';
+      res.status(500).json({ error: message });
+    }
+  });
+
+  // ---------- Custom Storybook Orders ----------
+
+  app.post('/api/orders', requireAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const rateKey = `orders:${req.user?.uid || req.ip}`;
+      if (!checkRateLimit(rateKey, 10, 60 * 60 * 1000)) {
+        res.status(429).json({
+          error: 'Too many order submissions this hour. Please try again later.',
+        });
+        return;
+      }
+
+      const { parentName, childName, storyTheme, specialNotes, childImages } =
+        req.body as {
+          parentName?: string;
+          childName?: string;
+          storyTheme?: string;
+          specialNotes?: string;
+          childImages?: StoredBookOrderImage[];
+        };
+
+      const cleanParent = (parentName || '').trim().slice(0, 80);
+      const cleanChild = (childName || '').trim().slice(0, 80);
+      const cleanTheme = (storyTheme || '').trim().slice(0, 160);
+      const cleanNotes = (specialNotes || '').trim().slice(0, 1000);
+
+      if (cleanParent.length < 2 || cleanChild.length < 1 || cleanTheme.length < 3) {
+        res.status(400).json({
+          error: 'Parent name, child name, and story theme are required.',
+        });
+        return;
+      }
+
+      const safeImages: StoredBookOrderImage[] = Array.isArray(childImages)
+        ? childImages
+            .slice(0, 2)
+            .filter(
+              (img) =>
+                img &&
+                typeof img.dataUrl === 'string' &&
+                img.dataUrl.startsWith('data:image/') &&
+                img.dataUrl.length <= 1_600_000
+            )
+            .map((img) => ({
+              fileName: String(img.fileName || 'photo.jpg').slice(0, 80),
+              mimeType: String(img.mimeType || 'image/jpeg').slice(0, 40),
+              dataUrl: img.dataUrl,
+            }))
+        : [];
+
+      const order = {
+        id: `order-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        parentName: cleanParent,
+        childName: cleanChild,
+        storyTheme: cleanTheme,
+        specialNotes: cleanNotes,
+        customerEmail: req.user?.email || 'verified-user@gmail.com',
+        childImages: safeImages,
+        createdAt: new Date().toISOString(),
+      };
+
+      await createBookOrder(order);
+      res.json({ order });
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : 'Failed to submit storybook order.';
+      res.status(500).json({ error: message });
+    }
+  });
+
+  app.get('/api/orders', requireOwnerOrAdmin, async (_req: AuthenticatedRequest, res) => {
+    try {
+      const orders = await listBookOrders();
+      res.json({ orders });
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : 'Failed to load orders.';
+      res.status(500).json({ error: message });
+    }
+  });
+
+  app.delete('/api/orders/:id', requireOwnerOrAdmin, async (req: AuthenticatedRequest, res) => {
+    try {
+      const ok = await deleteBookOrder(req.params.id);
+      if (!ok) {
+        res.status(404).json({ error: 'Order not found.' });
+        return;
+      }
+      res.json({ ok: true });
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : 'Failed to delete order.';
+      res.status(500).json({ error: message });
+    }
+  });
+
+  // ---------- Admin Management & Authoritative Stats ----------
+
+  app.get('/api/admin/stats', requireOwnerOrAdmin, async (_req: AuthenticatedRequest, res) => {
+    try {
+      const stats = await getStorageStats();
+      res.json({ stats });
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : 'Failed to load storage stats.';
+      res.status(500).json({ error: message });
+    }
+  });
+
+  app.get('/api/admin/members', requireOwnerOrAdmin, async (_req: AuthenticatedRequest, res) => {
+    try {
+      const members = await getAllowedMembers();
+      res.json({ owner: OWNER_EMAIL, members });
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : 'Failed to load allowed members.';
+      res.status(500).json({ error: message });
+    }
+  });
+
+  app.post('/api/admin/members', requireOwnerOrAdmin, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { email } = req.body as { email?: string };
+      const clean = (email || '').trim().toLowerCase();
+      if (!clean || !clean.includes('@')) {
+        res.status(400).json({ error: 'A valid email address is required.' });
+        return;
+      }
+      const members = await addAllowedMember(clean);
+      res.json({ ok: true, email: clean, members });
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : 'Failed to add member.';
+      res.status(500).json({ error: message });
+    }
+  });
+
+  app.delete('/api/admin/members', requireOwnerOrAdmin, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { email } = req.body as { email?: string };
+      const clean = (email || '').trim().toLowerCase();
+      if (!clean) {
+        res.status(400).json({ error: 'A valid email address is required.' });
+        return;
+      }
+      const members = await removeAllowedMember(clean);
+      res.json({ ok: true, email: clean, members });
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : 'Failed to remove member.';
+      res.status(500).json({ error: message });
+    }
   });
 
   return app;

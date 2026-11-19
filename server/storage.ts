@@ -18,6 +18,12 @@ const STORIES_FILE = path.join(DATA_DIR, 'stories.json');
 const VOICES_FILE = path.join(DATA_DIR, 'voices.json');
 const ATTACHMENTS_FILE = path.join(DATA_DIR, 'attachments.json');
 const COMMENTS_FILE = path.join(DATA_DIR, 'comments.json');
+const MEMBERS_FILE = path.join(DATA_DIR, 'allowed_members.json');
+const WISDOM_FILE = path.join(DATA_DIR, 'wisdom.json');
+const SETTINGS_FILE = path.join(DATA_DIR, 'settings.json');
+const ORDERS_FILE = path.join(DATA_DIR, 'orders.json');
+
+export const DEFAULT_OWNER_EMAIL = 'izuku.midoriya.genzi@gmail.com';
 
 export interface StoryCommentRecord {
   id: number;
@@ -53,6 +59,7 @@ export interface StoredStoryRecord {
   title: string;
   subtitle: string;
   authorName: string;
+  authorEmail?: string;
   ageRange: string;
   description: string;
   coverImage: string;
@@ -60,6 +67,49 @@ export interface StoredStoryRecord {
   chapters: unknown[];
   createdAt: string;
   isBuiltIn?: boolean;
+}
+
+export interface StoredWisdomItem {
+  id: string;
+  type: 'ayat' | 'hadith';
+  category: string;
+  arabic: string;
+  translation: string;
+  source: string;
+  reflection: string;
+  showInGarden: boolean;
+  authorName?: string;
+  authorEmail?: string;
+  createdAt: string;
+}
+
+export interface StoredBookOrderImage {
+  fileName: string;
+  mimeType: string;
+  dataUrl: string;
+}
+
+export interface StoredBookOrder {
+  id: string;
+  parentName: string;
+  childName: string;
+  storyTheme: string;
+  specialNotes: string;
+  customerEmail: string;
+  childImages: StoredBookOrderImage[];
+  createdAt: string;
+}
+
+export interface StorageStats {
+  storageMode: 'neon' | 'local';
+  storiesCount: number;
+  voicesCount: number;
+  commentsCount: number;
+  wisdomCount: number;
+  ordersCount: number;
+  membersCount: number;
+  estimatedBytes: number;
+  quotaBytes: number;
 }
 
 export function isNeonEnabled(): boolean {
@@ -84,6 +134,7 @@ export async function ensureNeonSchema(): Promise<void> {
           title TEXT NOT NULL,
           subtitle TEXT NOT NULL,
           author_name TEXT NOT NULL,
+          author_email TEXT,
           age_range TEXT NOT NULL,
           description TEXT NOT NULL,
           cover_image TEXT NOT NULL,
@@ -91,6 +142,9 @@ export async function ensureNeonSchema(): Promise<void> {
           chapters JSONB NOT NULL DEFAULT '[]'::jsonb,
           created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         )
+      `;
+      await sql`
+        ALTER TABLE stories ADD COLUMN IF NOT EXISTS author_email TEXT
       `;
       await sql`
         CREATE TABLE IF NOT EXISTS voices (
@@ -146,6 +200,51 @@ export async function ensureNeonSchema(): Promise<void> {
         CREATE INDEX IF NOT EXISTS story_comments_story_idx
         ON story_comments (story_id, created_at)
       `;
+      await sql`
+        CREATE TABLE IF NOT EXISTS allowed_members (
+          email TEXT PRIMARY KEY,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `;
+      await sql`
+        INSERT INTO allowed_members (email)
+        VALUES (${DEFAULT_OWNER_EMAIL.toLowerCase()})
+        ON CONFLICT (email) DO NOTHING
+      `;
+      await sql`
+        CREATE TABLE IF NOT EXISTS wisdom_items (
+          id TEXT PRIMARY KEY,
+          type TEXT NOT NULL,
+          category TEXT NOT NULL,
+          arabic TEXT NOT NULL,
+          translation TEXT NOT NULL,
+          source TEXT NOT NULL,
+          reflection TEXT NOT NULL,
+          show_in_garden BOOLEAN NOT NULL DEFAULT TRUE,
+          author_name TEXT,
+          author_email TEXT,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `;
+      await sql`
+        CREATE TABLE IF NOT EXISTS app_settings (
+          key TEXT PRIMARY KEY,
+          value TEXT NOT NULL,
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `;
+      await sql`
+        CREATE TABLE IF NOT EXISTS book_orders (
+          id TEXT PRIMARY KEY,
+          parent_name TEXT NOT NULL,
+          child_name TEXT NOT NULL,
+          story_theme TEXT NOT NULL,
+          special_notes TEXT NOT NULL DEFAULT '',
+          customer_email TEXT NOT NULL,
+          child_images JSONB NOT NULL DEFAULT '[]'::jsonb,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `;
     })().catch((err) => {
       schemaReadyPromise = null;
       throw err;
@@ -181,7 +280,7 @@ export async function listStories(): Promise<StoredStoryRecord[]> {
     await ensureNeonSchema();
     const sql = getSql();
     const rows = await sql`
-      SELECT id, title, subtitle, author_name, age_range, description, cover_image, tags, chapters, created_at
+      SELECT id, title, subtitle, author_name, author_email, age_range, description, cover_image, tags, chapters, created_at
       FROM stories
       ORDER BY created_at DESC
       LIMIT 200
@@ -191,6 +290,7 @@ export async function listStories(): Promise<StoredStoryRecord[]> {
       title: String(r.title),
       subtitle: String(r.subtitle),
       authorName: String(r.author_name),
+      authorEmail: r.author_email ? String(r.author_email) : undefined,
       ageRange: String(r.age_range),
       description: String(r.description),
       coverImage: String(r.cover_image),
@@ -204,17 +304,50 @@ export async function listStories(): Promise<StoredStoryRecord[]> {
   return readLocalJson<StoredStoryRecord[]>(STORIES_FILE, []);
 }
 
+export async function getStoryById(id: string): Promise<StoredStoryRecord | null> {
+  if (isNeonEnabled()) {
+    await ensureNeonSchema();
+    const sql = getSql();
+    const rows = await sql`
+      SELECT id, title, subtitle, author_name, author_email, age_range, description, cover_image, tags, chapters, created_at
+      FROM stories
+      WHERE id = ${id}
+      LIMIT 1
+    `;
+    if (rows.length === 0) return null;
+    const r = rows[0];
+    return {
+      id: String(r.id),
+      title: String(r.title),
+      subtitle: String(r.subtitle),
+      authorName: String(r.author_name),
+      authorEmail: r.author_email ? String(r.author_email) : undefined,
+      ageRange: String(r.age_range),
+      description: String(r.description),
+      coverImage: String(r.cover_image),
+      tags: Array.isArray(r.tags) ? (r.tags as string[]) : [],
+      chapters: Array.isArray(r.chapters) ? (r.chapters as unknown[]) : [],
+      createdAt: new Date(String(r.created_at)).toISOString(),
+      isBuiltIn: false,
+    };
+  }
+
+  const stories = readLocalJson<StoredStoryRecord[]>(STORIES_FILE, []);
+  return stories.find((s) => s.id === id) ?? null;
+}
+
 export async function saveStory(story: StoredStoryRecord): Promise<void> {
   if (isNeonEnabled()) {
     await ensureNeonSchema();
     const sql = getSql();
     await sql`
-      INSERT INTO stories (id, title, subtitle, author_name, age_range, description, cover_image, tags, chapters, created_at)
+      INSERT INTO stories (id, title, subtitle, author_name, author_email, age_range, description, cover_image, tags, chapters, created_at)
       VALUES (
         ${story.id},
         ${story.title},
         ${story.subtitle},
         ${story.authorName},
+        ${story.authorEmail ?? null},
         ${story.ageRange},
         ${story.description},
         ${story.coverImage},
@@ -226,6 +359,7 @@ export async function saveStory(story: StoredStoryRecord): Promise<void> {
         title = EXCLUDED.title,
         subtitle = EXCLUDED.subtitle,
         author_name = EXCLUDED.author_name,
+        author_email = COALESCE(EXCLUDED.author_email, stories.author_email),
         age_range = EXCLUDED.age_range,
         description = EXCLUDED.description,
         cover_image = EXCLUDED.cover_image,
@@ -751,4 +885,317 @@ export function getMimeTypeForFilename(filename: string): string {
   if (ext === '.jpg' || ext === '.jpeg') return 'image/jpeg';
   if (ext === '.webp') return 'image/webp';
   return 'application/octet-stream';
+}
+
+// ---------- Allowed Members ----------
+
+export async function listAllowedMembers(): Promise<string[]> {
+  const ownerLower = DEFAULT_OWNER_EMAIL.toLowerCase();
+  if (isNeonEnabled()) {
+    await ensureNeonSchema();
+    const sql = getSql();
+    const rows = await sql`
+      SELECT email FROM allowed_members ORDER BY created_at ASC
+    `;
+    const set = new Set<string>([ownerLower]);
+    for (const r of rows) {
+      if (r.email) set.add(String(r.email).trim().toLowerCase());
+    }
+    return Array.from(set);
+  }
+
+  const saved = readLocalJson<string[]>(MEMBERS_FILE, [ownerLower]);
+  const set = new Set<string>([ownerLower]);
+  for (const m of saved) {
+    if (m && m.trim()) set.add(m.trim().toLowerCase());
+  }
+  return Array.from(set);
+}
+
+export async function addAllowedMemberRecord(email: string): Promise<string[]> {
+  const clean = email.trim().toLowerCase();
+  if (!clean) return listAllowedMembers();
+
+  if (isNeonEnabled()) {
+    await ensureNeonSchema();
+    const sql = getSql();
+    await sql`
+      INSERT INTO allowed_members (email)
+      VALUES (${clean})
+      ON CONFLICT (email) DO NOTHING
+    `;
+    return listAllowedMembers();
+  }
+
+  const current = await listAllowedMembers();
+  if (!current.includes(clean)) {
+    current.push(clean);
+    writeLocalJson(MEMBERS_FILE, current);
+  }
+  return current;
+}
+
+export async function removeAllowedMemberRecord(email: string): Promise<string[]> {
+  const clean = email.trim().toLowerCase();
+  if (clean === DEFAULT_OWNER_EMAIL.toLowerCase()) {
+    return listAllowedMembers();
+  }
+
+  if (isNeonEnabled()) {
+    await ensureNeonSchema();
+    const sql = getSql();
+    await sql`DELETE FROM allowed_members WHERE email = ${clean}`;
+    return listAllowedMembers();
+  }
+
+  const current = await listAllowedMembers();
+  const next = current.filter((m) => m !== clean);
+  writeLocalJson(MEMBERS_FILE, next);
+  return next;
+}
+
+// ---------- Community Wisdom & Pinned Daily Hadith ----------
+
+export async function listWisdomItems(): Promise<StoredWisdomItem[]> {
+  if (isNeonEnabled()) {
+    await ensureNeonSchema();
+    const sql = getSql();
+    const rows = await sql`
+      SELECT id, type, category, arabic, translation, source, reflection, show_in_garden, author_name, author_email, created_at
+      FROM wisdom_items
+      ORDER BY created_at DESC
+      LIMIT 300
+    `;
+    return rows.map((r) => ({
+      id: String(r.id),
+      type: r.type === 'ayat' ? 'ayat' : 'hadith',
+      category: String(r.category),
+      arabic: String(r.arabic),
+      translation: String(r.translation),
+      source: String(r.source),
+      reflection: String(r.reflection),
+      showInGarden: Boolean(r.show_in_garden),
+      authorName: r.author_name ? String(r.author_name) : undefined,
+      authorEmail: r.author_email ? String(r.author_email) : undefined,
+      createdAt: new Date(String(r.created_at)).toISOString(),
+    }));
+  }
+
+  return readLocalJson<StoredWisdomItem[]>(WISDOM_FILE, []);
+}
+
+export async function saveWisdomItem(item: StoredWisdomItem): Promise<void> {
+  if (isNeonEnabled()) {
+    await ensureNeonSchema();
+    const sql = getSql();
+    await sql`
+      INSERT INTO wisdom_items (
+        id, type, category, arabic, translation, source, reflection, show_in_garden, author_name, author_email, created_at
+      )
+      VALUES (
+        ${item.id},
+        ${item.type},
+        ${item.category},
+        ${item.arabic},
+        ${item.translation},
+        ${item.source},
+        ${item.reflection},
+        ${item.showInGarden},
+        ${item.authorName ?? null},
+        ${item.authorEmail ?? null},
+        ${item.createdAt}
+      )
+    `;
+    return;
+  }
+
+  const items = readLocalJson<StoredWisdomItem[]>(WISDOM_FILE, []);
+  items.unshift(item);
+  writeLocalJson(WISDOM_FILE, items.slice(0, 300));
+}
+
+export async function deleteWisdomItem(id: string): Promise<boolean> {
+  if (isNeonEnabled()) {
+    await ensureNeonSchema();
+    const sql = getSql();
+    const deleted = await sql`
+      DELETE FROM wisdom_items WHERE id = ${id} RETURNING id
+    `;
+    return deleted.length > 0;
+  }
+
+  const items = readLocalJson<StoredWisdomItem[]>(WISDOM_FILE, []);
+  const next = items.filter((i) => i.id !== id);
+  if (next.length === items.length) return false;
+  writeLocalJson(WISDOM_FILE, next);
+  return true;
+}
+
+export async function getAppSetting(key: string, fallback: string): Promise<string> {
+  if (isNeonEnabled()) {
+    await ensureNeonSchema();
+    const sql = getSql();
+    const rows = await sql`
+      SELECT value FROM app_settings WHERE key = ${key} LIMIT 1
+    `;
+    if (rows.length > 0 && rows[0].value) {
+      return String(rows[0].value);
+    }
+    return fallback;
+  }
+
+  const settings = readLocalJson<Record<string, string>>(SETTINGS_FILE, {});
+  return settings[key] || fallback;
+}
+
+export async function setAppSetting(key: string, value: string): Promise<void> {
+  if (isNeonEnabled()) {
+    await ensureNeonSchema();
+    const sql = getSql();
+    await sql`
+      INSERT INTO app_settings (key, value, updated_at)
+      VALUES (${key}, ${value}, NOW())
+      ON CONFLICT (key) DO UPDATE SET
+        value = EXCLUDED.value,
+        updated_at = NOW()
+    `;
+    return;
+  }
+
+  const settings = readLocalJson<Record<string, string>>(SETTINGS_FILE, {});
+  settings[key] = value;
+  writeLocalJson(SETTINGS_FILE, settings);
+}
+
+// ---------- Custom Storybook Orders ----------
+
+export async function listBookOrders(): Promise<StoredBookOrder[]> {
+  if (isNeonEnabled()) {
+    await ensureNeonSchema();
+    const sql = getSql();
+    const rows = await sql`
+      SELECT id, parent_name, child_name, story_theme, special_notes, customer_email, child_images, created_at
+      FROM book_orders
+      ORDER BY created_at DESC
+      LIMIT 100
+    `;
+    return rows.map((r) => ({
+      id: String(r.id),
+      parentName: String(r.parent_name),
+      childName: String(r.child_name),
+      storyTheme: String(r.story_theme),
+      specialNotes: String(r.special_notes || ''),
+      customerEmail: String(r.customer_email),
+      childImages: Array.isArray(r.child_images)
+        ? (r.child_images as StoredBookOrderImage[])
+        : [],
+      createdAt: new Date(String(r.created_at)).toISOString(),
+    }));
+  }
+
+  return readLocalJson<StoredBookOrder[]>(ORDERS_FILE, []);
+}
+
+export async function createBookOrder(order: StoredBookOrder): Promise<void> {
+  if (isNeonEnabled()) {
+    await ensureNeonSchema();
+    const sql = getSql();
+    await sql`
+      INSERT INTO book_orders (
+        id, parent_name, child_name, story_theme, special_notes, customer_email, child_images, created_at
+      )
+      VALUES (
+        ${order.id},
+        ${order.parentName},
+        ${order.childName},
+        ${order.storyTheme},
+        ${order.specialNotes},
+        ${order.customerEmail},
+        ${JSON.stringify(order.childImages)}::jsonb,
+        ${order.createdAt}
+      )
+    `;
+    return;
+  }
+
+  const orders = readLocalJson<StoredBookOrder[]>(ORDERS_FILE, []);
+  orders.unshift(order);
+  writeLocalJson(ORDERS_FILE, orders.slice(0, 100));
+}
+
+export async function deleteBookOrder(id: string): Promise<boolean> {
+  if (isNeonEnabled()) {
+    await ensureNeonSchema();
+    const sql = getSql();
+    const deleted = await sql`
+      DELETE FROM book_orders WHERE id = ${id} RETURNING id
+    `;
+    return deleted.length > 0;
+  }
+
+  const orders = readLocalJson<StoredBookOrder[]>(ORDERS_FILE, []);
+  const next = orders.filter((o) => o.id !== id);
+  if (next.length === orders.length) return false;
+  writeLocalJson(ORDERS_FILE, next);
+  return true;
+}
+
+// ---------- Authoritative Storage & Quota Stats ----------
+
+export async function getStorageStats(): Promise<StorageStats> {
+  const [stories, voices, wisdom, orders, members] = await Promise.all([
+    listStories(),
+    listVoices(),
+    listWisdomItems(),
+    listBookOrders(),
+    listAllowedMembers(),
+  ]);
+
+  let commentsCount = 0;
+  let estimatedBytes = 0;
+
+  if (isNeonEnabled()) {
+    await ensureNeonSchema();
+    const sql = getSql();
+    const [commentsRow, sizeRow] = await Promise.all([
+      sql`SELECT COUNT(*)::int AS cnt FROM story_comments`,
+      sql`SELECT pg_database_size(current_database())::bigint AS db_bytes`,
+    ]);
+    commentsCount = Number(commentsRow[0]?.cnt ?? 0);
+    estimatedBytes = Number(sizeRow[0]?.db_bytes ?? 0);
+    return {
+      storageMode: 'neon',
+      storiesCount: stories.length,
+      voicesCount: voices.length,
+      commentsCount,
+      wisdomCount: wisdom.length,
+      ordersCount: orders.length,
+      membersCount: members.length,
+      estimatedBytes,
+      quotaBytes: 512 * 1024 * 1024, // Neon 512MB free tier reference
+    };
+  }
+
+  const comments = readLocalJson<StoryCommentRecord[]>(COMMENTS_FILE, []);
+  commentsCount = comments.length;
+
+  const voiceBytes = voices.reduce((sum, v) => sum + (v.fileSize || 0), 0);
+  const jsonBytes =
+    Buffer.byteLength(JSON.stringify(stories), 'utf8') +
+    Buffer.byteLength(JSON.stringify(wisdom), 'utf8') +
+    Buffer.byteLength(JSON.stringify(orders), 'utf8') +
+    Buffer.byteLength(JSON.stringify(comments), 'utf8');
+  estimatedBytes = voiceBytes + jsonBytes;
+
+  return {
+    storageMode: 'local',
+    storiesCount: stories.length,
+    voicesCount: voices.length,
+    commentsCount,
+    wisdomCount: wisdom.length,
+    ordersCount: orders.length,
+    membersCount: members.length,
+    estimatedBytes,
+    quotaBytes: 100 * 1024 * 1024, // 100MB local app budget reference
+  };
 }

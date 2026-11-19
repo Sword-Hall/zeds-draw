@@ -4,12 +4,18 @@
  */
 
 import type { NextFunction, Request, Response } from 'express';
-import { getApp, getApps, initializeApp } from 'firebase-admin/app';
+import { getApp, getApps, initializeApp, cert, applicationDefault } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import fs from 'fs';
 import path from 'path';
+import {
+  DEFAULT_OWNER_EMAIL,
+  listAllowedMembers,
+  addAllowedMemberRecord,
+  removeAllowedMemberRecord,
+} from '../storage.ts';
 
-export const OWNER_EMAIL = 'izuku.midoriya.genzi@gmail.com';
+export const OWNER_EMAIL = DEFAULT_OWNER_EMAIL;
 
 // Resolve project ID from firebase-applet-config.json or environment
 let projectId = process.env.FIREBASE_PROJECT_ID;
@@ -26,10 +32,54 @@ try {
   // Ignore filesystem read errors and fall back to env
 }
 
-// Initialize Firebase Admin SDK for token verification (needs no IAM)
-const adminApp =
-  getApps().length > 0 ? getApp() : initializeApp(projectId ? { projectId } : {});
+/**
+ * Initializes Firebase Admin SDK with service account credentials if configured,
+ * or falls back to Application Default Credentials / Project ID.
+ */
+function initFirebaseAdmin() {
+  if (getApps().length > 0) {
+    return getApp();
+  }
 
+  // 1. Check for explicit GOOGLE_APPLICATION_CREDENTIALS service account key file
+  const serviceAccountFile = process.env.GOOGLE_APPLICATION_CREDENTIALS;
+  if (serviceAccountFile) {
+    const resolvedPath = path.isAbsolute(serviceAccountFile)
+      ? serviceAccountFile
+      : path.resolve(process.cwd(), serviceAccountFile);
+
+    if (fs.existsSync(resolvedPath)) {
+      try {
+        return initializeApp({
+          credential: cert(resolvedPath),
+          projectId,
+        });
+      } catch (err) {
+        console.warn(
+          '[auth.ts] Error loading service account from GOOGLE_APPLICATION_CREDENTIALS:',
+          err
+        );
+      }
+    } else {
+      console.warn(
+        `[auth.ts] GOOGLE_APPLICATION_CREDENTIALS was set to "${serviceAccountFile}", but file was not found.`
+      );
+    }
+  }
+
+  // 2. Application Default Credentials (when deployed on GCP / Cloud Run)
+  try {
+    return initializeApp({
+      credential: applicationDefault(),
+      projectId,
+    });
+  } catch {
+    // 3. Fallback: Initialize with projectId for public key ID token verification
+    return initializeApp(projectId ? { projectId } : {});
+  }
+}
+
+const adminApp = initFirebaseAdmin();
 export const adminAuth = getAuth(adminApp);
 
 export interface AuthenticatedUser {
@@ -45,31 +95,28 @@ export interface AuthenticatedRequest extends Request {
   user?: AuthenticatedUser;
 }
 
-// In-memory / server-side allowed member emails (starts with owner)
-const serverAllowedMembers = new Set<string>([OWNER_EMAIL.toLowerCase()]);
-
-export function addAllowedMember(email: string) {
-  if (email && email.trim()) {
-    serverAllowedMembers.add(email.trim().toLowerCase());
-  }
+export async function addAllowedMember(email: string): Promise<string[]> {
+  return addAllowedMemberRecord(email);
 }
 
-export function removeAllowedMember(email: string) {
-  const lower = email.trim().toLowerCase();
-  if (lower !== OWNER_EMAIL.toLowerCase()) {
-    serverAllowedMembers.delete(lower);
-  }
+export async function removeAllowedMember(email: string): Promise<string[]> {
+  return removeAllowedMemberRecord(email);
 }
 
-export function getAllowedMembers(): string[] {
-  return Array.from(serverAllowedMembers);
+export async function getAllowedMembers(): Promise<string[]> {
+  return listAllowedMembers();
 }
 
-export function isAllowedMember(email?: string): boolean {
+export async function isAllowedMember(email?: string): Promise<boolean> {
   if (!email) return false;
   const lower = email.trim().toLowerCase();
   if (lower === OWNER_EMAIL.toLowerCase()) return true;
-  return serverAllowedMembers.has(lower);
+  try {
+    const members = await listAllowedMembers();
+    return members.some((m) => m.toLowerCase() === lower);
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -92,7 +139,7 @@ export async function verifyTokenFromRequest(
     const isOwner = Boolean(
       email && email.toLowerCase() === OWNER_EMAIL.toLowerCase()
     );
-    const isAdmin = isOwner || isAllowedMember(email);
+    const isAdmin = isOwner || (await isAllowedMember(email));
 
     return {
       uid: decoded.uid,
