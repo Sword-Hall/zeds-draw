@@ -1,28 +1,20 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Stories collection: Public read, writes restricted to owner or authenticated author
+    // Public story reading is served by the application API.
+    // Do not allow client-side Firestore writes from visitors or signed-in users.
     match /stories/{storyId} {
       allow read: if true;
-      allow create: if request.auth != null 
-                    && (request.resource.data.authorEmail == request.auth.token.email
-                        || request.auth.token.email == 'izuku.midoriya.genzi@gmail.com');
-      allow update, delete: if request.auth != null 
-                            && (resource.data.authorEmail == request.auth.token.email 
-                                || request.auth.token.email == 'izuku.midoriya.genzi@gmail.com');
+      allow create, update, delete: if false;
     }
 
-    // Community contributions / kind notes: readable by all, writable only by authenticated users for their own records
+    // Community notes are also managed by the trusted application API.
     match /contributions/{docId} {
       allow read: if true;
-      allow create: if request.auth != null;
-      allow update, delete: if request.auth != null && (
-        resource.data.authorEmail == request.auth.token.email ||
-        request.auth.token.email == 'izuku.midoriya.genzi@gmail.com'
-      );
+      allow create, update, delete: if false;
     }
 
-    // User private profiles
+    // A signed-in user may access only their own private profile.
     match /users/{userId} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }
