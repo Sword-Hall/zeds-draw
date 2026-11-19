@@ -70,7 +70,7 @@ export function WisdomArchive({
 
   const categories = ['All', 'Kindness', 'Charity (Sadaqah)', 'Patience (Sabr)', 'Gratitude (Shukr)', 'Character & Truth', 'Knowledge & Wisdom'];
 
-  const allWisdomItems = [...communityItems, ...WISDOM_ITEMS];
+  const allWisdomItems = useMemo(() => [...communityItems, ...WISDOM_ITEMS], [communityItems]);
 
   const filteredItems = useMemo(() => {
     return allWisdomItems.filter((item) => {
@@ -431,7 +431,7 @@ export function WisdomArchive({
                   <p className="font-ui text-xs font-semibold text-[#1F2421] dark:text-[#F2EFE9]">
                     {item.source}
                   </p>
-                  {'authorName' in item && item.authorName && (
+                  {item.authorName && (
                     <p className="font-ui mt-1 text-[11px] text-[#787F7A] dark:text-[#88929A]">
                       Shared by {item.authorName}
                     </p>
