@@ -1,0 +1,563 @@
+import { ChangeEvent, FormEvent, useState } from 'react';
+import {
+  ArrowLeft,
+  FileAudio,
+  ImagePlus,
+  Loader2,
+  Plus,
+  Trash2,
+} from 'lucide-react';
+import { ARTWORK_GALLERY } from '../data/storyData';
+import { StoredVoiceRecord } from '../types/story';
+import { uploadVoiceFile } from '../utils/voiceUpload';
+
+interface ShareStoryStudioProps {
+  savedVoices: StoredVoiceRecord[];
+  onPublished: (storyId: string) => Promise<void>;
+  onCancel: () => void;
+}
+
+interface DraftChapter {
+  title: string;
+  timeOfDay: string;
+  text: string;
+  imageSrc: string;
+  glossaryTerm: string;
+  glossaryArabic: string;
+  glossaryMeaning: string;
+}
+
+export function ShareStoryStudio({
+  savedVoices,
+  onPublished,
+  onCancel,
+}: ShareStoryStudioProps) {
+  const [title, setTitle] = useState('');
+  const [authorName, setAuthorName] = useState('');
+  const [ageRange, setAgeRange] = useState('Ages 4–9');
+  const [description, setDescription] = useState('');
+  const [tagsText, setTagsText] = useState(
+    'Islamic stories for kids, Kids bedtime story, Kindness in Islam, Family storytime'
+  );
+  const [coverImageUrl, setCoverImageUrl] = useState(ARTWORK_GALLERY[0].url);
+  const [coverUpload, setCoverUpload] = useState<{
+    fileName: string;
+    mimeType: string;
+    dataBase64: string;
+  } | null>(null);
+
+  const [chapters, setChapters] = useState<DraftChapter[]>([
+    {
+      title: 'The Morning Intention',
+      timeOfDay: 'Warm Morning',
+      text: '',
+      imageSrc: ARTWORK_GALLERY[0].url,
+      glossaryTerm: '',
+      glossaryArabic: '',
+      glossaryMeaning: '',
+    },
+  ]);
+
+  const [selectedExistingVoiceId, setSelectedExistingVoiceId] = useState('');
+  const [voiceFile, setVoiceFile] = useState<File | null>(null);
+  const [voiceNarratorName, setVoiceNarratorName] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+  const handleCoverUpload = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const rawDataUrl = String(reader.result || '');
+      if (file.size <= 1_800_000) {
+        setCoverUpload({
+          fileName: file.name,
+          mimeType: file.type || 'image/jpeg',
+          dataBase64: rawDataUrl,
+        });
+        setCoverImageUrl(rawDataUrl);
+        return;
+      }
+
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 1600;
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          setCoverUpload({
+            fileName: file.name,
+            mimeType: file.type || 'image/jpeg',
+            dataBase64: rawDataUrl,
+          });
+          setCoverImageUrl(rawDataUrl);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+        setCoverUpload({
+          fileName: file.name.replace(/\.[^.]+$/, '.jpg'),
+          mimeType: 'image/jpeg',
+          dataBase64: compressedDataUrl,
+        });
+        setCoverImageUrl(compressedDataUrl);
+      };
+      img.onerror = () => {
+        setCoverUpload({
+          fileName: file.name,
+          mimeType: file.type || 'image/jpeg',
+          dataBase64: rawDataUrl,
+        });
+        setCoverImageUrl(rawDataUrl);
+      };
+      img.src = rawDataUrl;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const addChapter = () => {
+    const nextArt =
+      ARTWORK_GALLERY[chapters.length % ARTWORK_GALLERY.length].url;
+    setChapters((prev) => [
+      ...prev,
+      {
+        title: `Chapter ${prev.length + 1}`,
+        timeOfDay: 'Afternoon',
+        text: '',
+        imageSrc: nextArt,
+        glossaryTerm: '',
+        glossaryArabic: '',
+        glossaryMeaning: '',
+      },
+    ]);
+  };
+
+  const updateChapter = (
+    idx: number,
+    field: keyof DraftChapter,
+    value: string
+  ) => {
+    setChapters((prev) =>
+      prev.map((ch, i) => (i === idx ? { ...ch, [field]: value } : ch))
+    );
+  };
+
+  const removeChapter = (idx: number) => {
+    if (chapters.length <= 1) return;
+    setChapters((prev) => prev.filter((_, i) => i !== idx));
+  };
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setErrorMessage(null);
+
+    if (!title.trim()) {
+      setErrorMessage('Please enter a story title.');
+      return;
+    }
+
+    const validChapters = chapters.filter((ch) => ch.text.trim().length > 0);
+    if (validChapters.length === 0) {
+      setErrorMessage('Please write story text for at least one chapter.');
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      const tags = tagsText
+        .split(',')
+        .map((t) => t.trim())
+        .filter(Boolean);
+
+      const storyRes = await fetch('/api/stories', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: title.trim(),
+          authorName: authorName.trim() || 'Community Storyteller',
+          ageRange: ageRange.trim() || 'Ages 4–9',
+          description: description.trim(),
+          coverImageUrl: coverUpload ? undefined : coverImageUrl,
+          coverUpload: coverUpload ?? undefined,
+          tags,
+          chapters: validChapters,
+        }),
+      });
+
+      const storyPayload = (await storyRes.json()) as {
+        story?: { id: string };
+        error?: string;
+      };
+      if (!storyRes.ok || !storyPayload.story) {
+        throw new Error(storyPayload.error || 'Could not publish story.');
+      }
+
+      const publishedId = storyPayload.story.id;
+
+      // Upload custom AI Studio voice file if provided (supports chunked upload)
+      if (voiceFile) {
+        await uploadVoiceFile({
+          file: voiceFile,
+          label: `${title.trim()} — Full Narration`,
+          narratorName: voiceNarratorName.trim() || 'AI Studio Voice',
+          storyId: publishedId,
+        });
+      } else if (selectedExistingVoiceId) {
+        await fetch('/api/attachments', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            storyId: publishedId,
+            voiceId: selectedExistingVoiceId,
+          }),
+        });
+      }
+
+      await onPublished(publishedId);
+    } catch (err) {
+      setErrorMessage(
+        err instanceof Error ? err.message : 'Unable to publish story.'
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="mx-auto max-w-[1000px] px-4 py-10 sm:px-6 lg:px-8">
+      <div className="mb-8 border-b border-[#E2DDD3] pb-6 dark:border-[#2A343D]">
+        <button
+          type="button"
+          onClick={onCancel}
+          className="font-ui mb-3 inline-flex items-center gap-1.5 text-xs font-medium text-[#5C635E] hover:text-[#1F2421] dark:text-[#A7B0B7] dark:hover:text-[#F2EFE9]"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Back to Story Library</span>
+        </button>
+        <h1 className="font-display text-3xl font-normal text-[#1F2421] sm:text-4xl dark:text-[#F2EFE9]">
+          Share a Story &amp; Voice
+        </h1>
+        <p className="font-prose mt-2 text-sm text-[#5C635E] sm:text-base dark:text-[#A7B0B7]">
+          Publish an illustrated Islamic children’s story to the library and
+          attach your voice recording from AI Studio.
+        </p>
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-8">
+        {/* Story Details */}
+        <section className="rounded-2xl border border-[#E2DDD3] bg-white p-6 sm:p-8 dark:border-[#2A343D] dark:bg-[#182026]">
+          <h2 className="font-display text-xl font-normal text-[#1F2421] dark:text-[#F2EFE9]">
+            01. Story Details &amp; Cover Art
+          </h2>
+
+          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="sm:col-span-2">
+              <label
+                htmlFor="story-title"
+                className="font-ui mb-1.5 block text-xs font-medium text-[#5C635E] dark:text-[#A7B0B7]"
+              >
+                Story Title
+              </label>
+              <input
+                id="story-title"
+                type="text"
+                required
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="e.g., Amina’s Basket of Dates"
+                className="min-h-[42px] w-full rounded-lg border border-[#E2DDD3] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#1F2421] dark:border-[#2A343D] dark:bg-[#11161B] dark:text-[#F2EFE9]"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="story-author"
+                className="font-ui mb-1.5 block text-xs font-medium text-[#5C635E] dark:text-[#A7B0B7]"
+              >
+                Author / Storyteller Name
+              </label>
+              <input
+                id="story-author"
+                type="text"
+                value={authorName}
+                onChange={(e) => setAuthorName(e.target.value)}
+                placeholder="e.g., Umm Yusuf"
+                className="min-h-[42px] w-full rounded-lg border border-[#E2DDD3] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#1F2421] dark:border-[#2A343D] dark:bg-[#11161B] dark:text-[#F2EFE9]"
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="story-age"
+                className="font-ui mb-1.5 block text-xs font-medium text-[#5C635E] dark:text-[#A7B0B7]"
+              >
+                Age Range
+              </label>
+              <input
+                id="story-age"
+                type="text"
+                value={ageRange}
+                onChange={(e) => setAgeRange(e.target.value)}
+                placeholder="Ages 4–9"
+                className="min-h-[42px] w-full rounded-lg border border-[#E2DDD3] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#1F2421] dark:border-[#2A343D] dark:bg-[#11161B] dark:text-[#F2EFE9]"
+              />
+            </div>
+
+            <div className="sm:col-span-2">
+              <label
+                htmlFor="story-desc"
+                className="font-ui mb-1.5 block text-xs font-medium text-[#5C635E] dark:text-[#A7B0B7]"
+              >
+                Short Description
+              </label>
+              <textarea
+                id="story-desc"
+                rows={2}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="A gentle bedtime story about kindness, sharing, and gratitude..."
+                className="w-full rounded-lg border border-[#E2DDD3] bg-[#FAF9F6] p-3.5 text-sm text-[#1F2421] dark:border-[#2A343D] dark:bg-[#11161B] dark:text-[#F2EFE9]"
+              />
+            </div>
+
+            <div className="sm:col-span-2">
+              <label
+                htmlFor="story-tags"
+                className="font-ui mb-1.5 block text-xs font-medium text-[#5C635E] dark:text-[#A7B0B7]"
+              >
+                Tags (comma separated)
+              </label>
+              <input
+                id="story-tags"
+                type="text"
+                value={tagsText}
+                onChange={(e) => setTagsText(e.target.value)}
+                className="min-h-[42px] w-full rounded-lg border border-[#E2DDD3] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#1F2421] dark:border-[#2A343D] dark:bg-[#11161B] dark:text-[#F2EFE9]"
+              />
+            </div>
+
+            <div className="sm:col-span-2">
+              <p className="font-ui mb-2 text-xs font-medium text-[#5C635E] dark:text-[#A7B0B7]">
+                Choose Cover Illustration or Upload Custom Artwork
+              </p>
+              <div className="grid grid-cols-3 gap-2.5 sm:grid-cols-6">
+                {ARTWORK_GALLERY.map((art) => (
+                  <button
+                    key={art.url}
+                    type="button"
+                    onClick={() => {
+                      setCoverUpload(null);
+                      setCoverImageUrl(art.url);
+                    }}
+                    className={`overflow-hidden rounded-lg border-2 transition-opacity ${
+                      !coverUpload && coverImageUrl === art.url
+                        ? 'border-[#1B5E43] dark:border-[#4CA882]'
+                        : 'border-transparent opacity-75 hover:opacity-100'
+                    }`}
+                  >
+                    <img
+                      src={art.url}
+                      alt={art.label}
+                      className="aspect-[4/3] w-full object-cover"
+                    />
+                  </button>
+                ))}
+                <label className="flex aspect-[4/3] cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-[#D4CFC4] bg-[#FAF9F6] p-2 text-center text-[11px] font-medium text-[#5C635E] hover:border-[#1B5E43] dark:border-[#2A343D] dark:bg-[#11161B] dark:text-[#A7B0B7]">
+                  <ImagePlus className="mb-1 h-4 w-4" aria-hidden="true" />
+                  <span>{coverUpload ? 'Uploaded' : 'Upload'}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleCoverUpload}
+                    className="sr-only"
+                  />
+                </label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Chapters */}
+        <section className="rounded-2xl border border-[#E2DDD3] bg-white p-6 sm:p-8 dark:border-[#2A343D] dark:bg-[#182026]">
+          <div className="flex items-center justify-between gap-4">
+            <h2 className="font-display text-xl font-normal text-[#1F2421] dark:text-[#F2EFE9]">
+              02. Story Chapters
+            </h2>
+            <button
+              type="button"
+              onClick={addChapter}
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#E2DDD3] bg-[#FAF9F6] px-3.5 py-1.5 text-xs font-medium text-[#1F2421] hover:bg-[#EFECE6] dark:border-[#2A343D] dark:bg-[#11161B] dark:text-[#F2EFE9]"
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Add Chapter</span>
+            </button>
+          </div>
+
+          <div className="mt-5 space-y-6">
+            {chapters.map((ch, idx) => (
+              <div
+                key={idx}
+                className="rounded-xl border border-[#E2DDD3] bg-[#FAF9F6] p-5 dark:border-[#2A343D] dark:bg-[#11161B]"
+              >
+                <div className="mb-4 flex items-center justify-between">
+                  <span className="font-ui text-xs font-semibold text-[#1B5E43] uppercase dark:text-[#4CA882]">
+                    Chapter 0{idx + 1}
+                  </span>
+                  {chapters.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => removeChapter(idx)}
+                      className="inline-flex items-center gap-1 text-xs text-[#5C635E] hover:text-[#9A3412] dark:text-[#A7B0B7]"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Remove</span>
+                    </button>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <input
+                    type="text"
+                    value={ch.title}
+                    onChange={(e) => updateChapter(idx, 'title', e.target.value)}
+                    placeholder="Chapter title"
+                    className="min-h-[40px] rounded-lg border border-[#E2DDD3] bg-white px-3 py-2 text-sm text-[#1F2421] dark:border-[#2A343D] dark:bg-[#182026] dark:text-[#F2EFE9]"
+                  />
+                  <input
+                    type="text"
+                    value={ch.timeOfDay}
+                    onChange={(e) =>
+                      updateChapter(idx, 'timeOfDay', e.target.value)
+                    }
+                    placeholder="Setting / time of day (e.g., Golden Sunset)"
+                    className="min-h-[40px] rounded-lg border border-[#E2DDD3] bg-white px-3 py-2 text-sm text-[#1F2421] dark:border-[#2A343D] dark:bg-[#182026] dark:text-[#F2EFE9]"
+                  />
+                  <textarea
+                    rows={5}
+                    value={ch.text}
+                    onChange={(e) => updateChapter(idx, 'text', e.target.value)}
+                    placeholder="Write or paste the story paragraphs for this chapter..."
+                    className="sm:col-span-2 rounded-lg border border-[#E2DDD3] bg-white p-3.5 text-sm leading-relaxed text-[#1F2421] dark:border-[#2A343D] dark:bg-[#182026] dark:text-[#F2EFE9]"
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Voice Attachment */}
+        <section className="rounded-2xl border border-[#E2DDD3] bg-white p-6 sm:p-8 dark:border-[#2A343D] dark:bg-[#182026]">
+          <h2 className="font-display text-xl font-normal text-[#1F2421] dark:text-[#F2EFE9]">
+            03. Attach Voice Recording (Optional)
+          </h2>
+          <p className="font-prose mt-1 text-sm text-[#5C635E] dark:text-[#A7B0B7]">
+            Upload your voice file from AI Studio now, or attach a voice later in
+            Voice Studio.
+          </p>
+
+          <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label
+                htmlFor="share-voice-file"
+                className="font-ui mb-1.5 block text-xs font-medium text-[#5C635E] dark:text-[#A7B0B7]"
+              >
+                Upload Voice File (.wav, .mp3, .m4a)
+              </label>
+              <label className="flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-lg border border-[#E2DDD3] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#1F2421] hover:border-[#1B5E43] dark:border-[#2A343D] dark:bg-[#11161B] dark:text-[#F2EFE9]">
+                <FileAudio
+                  className="h-4 w-4 shrink-0 text-[#1B5E43] dark:text-[#4CA882]"
+                  aria-hidden="true"
+                />
+                <span className="truncate">
+                  {voiceFile ? voiceFile.name : 'Choose AI Studio audio file...'}
+                </span>
+                <input
+                  id="share-voice-file"
+                  type="file"
+                  accept="audio/*,.wav,.mp3,.m4a,.ogg,.aac,.webm"
+                  onChange={(e) => setVoiceFile(e.target.files?.[0] ?? null)}
+                  className="sr-only"
+                />
+              </label>
+            </div>
+
+            <div>
+              <label
+                htmlFor="share-narrator-name"
+                className="font-ui mb-1.5 block text-xs font-medium text-[#5C635E] dark:text-[#A7B0B7]"
+              >
+                Voice / Narrator Name
+              </label>
+              <input
+                id="share-narrator-name"
+                type="text"
+                value={voiceNarratorName}
+                onChange={(e) => setVoiceNarratorName(e.target.value)}
+                placeholder="e.g., AI Studio Sulafat"
+                className="min-h-[44px] w-full rounded-lg border border-[#E2DDD3] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#1F2421] dark:border-[#2A343D] dark:bg-[#11161B] dark:text-[#F2EFE9]"
+              />
+            </div>
+
+            {savedVoices.length > 0 && !voiceFile && (
+              <div className="sm:col-span-2">
+                <label
+                  htmlFor="share-existing-voice"
+                  className="font-ui mb-1.5 block text-xs font-medium text-[#5C635E] dark:text-[#A7B0B7]"
+                >
+                  Or pick an already saved voice from your Voice Vault
+                </label>
+                <select
+                  id="share-existing-voice"
+                  value={selectedExistingVoiceId}
+                  onChange={(e) => setSelectedExistingVoiceId(e.target.value)}
+                  className="min-h-[42px] w-full rounded-lg border border-[#E2DDD3] bg-[#FAF9F6] px-3 py-2 text-sm text-[#1F2421] dark:border-[#2A343D] dark:bg-[#11161B] dark:text-[#F2EFE9]"
+                >
+                  <option value="">None (attach later)</option>
+                  {savedVoices.map((v) => (
+                    <option key={v.id} value={v.id}>
+                      {v.label} ({v.narratorName})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+          </div>
+        </section>
+
+        {errorMessage && (
+          <p
+            role="alert"
+            className="font-ui rounded-lg border border-[#9A3412]/30 bg-[#9A3412]/8 px-4 py-3 text-xs font-medium text-[#9A3412] dark:border-[#F59E0B]/40 dark:bg-[#F59E0B]/10 dark:text-[#FBBF24]"
+          >
+            {errorMessage}
+          </p>
+        )}
+
+        <div className="flex flex-wrap items-center justify-end gap-3">
+          <button
+            type="button"
+            onClick={onCancel}
+            className="inline-flex min-h-[44px] items-center rounded-lg border border-[#E2DDD3] bg-white px-5 py-2 text-sm font-medium text-[#1F2421] hover:bg-[#EFECE6] dark:border-[#2A343D] dark:bg-[#182026] dark:text-[#F2EFE9]"
+          >
+            Cancel
+          </button>
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#1B5E43] px-6 py-2 text-sm font-medium text-white transition-colors hover:bg-[#144834] disabled:opacity-50 dark:bg-[#4CA882] dark:text-[#11161B] dark:hover:bg-[#3D9370]"
+          >
+            {isSubmitting && (
+              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+            )}
+            <span>{isSubmitting ? 'Publishing...' : 'Publish to Story Library'}</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}

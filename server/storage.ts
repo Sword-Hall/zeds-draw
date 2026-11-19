@@ -1,0 +1,646 @@
+import dotenv from 'dotenv';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import { neon } from '@neondatabase/serverless';
+import { parseEnv } from '@neon/env';
+import neonConfig from '../neon.ts';
+
+dotenv.config({ path: ['.env.local', '.env'], quiet: true });
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const ROOT_DIR = path.resolve(__dirname, '..');
+const DATA_DIR = path.join(ROOT_DIR, 'data');
+const AUDIO_DIR = path.join(DATA_DIR, 'audio');
+const COVERS_DIR = path.join(DATA_DIR, 'covers');
+const STORIES_FILE = path.join(DATA_DIR, 'stories.json');
+const VOICES_FILE = path.join(DATA_DIR, 'voices.json');
+const ATTACHMENTS_FILE = path.join(DATA_DIR, 'attachments.json');
+
+export interface StoredVoiceRecord {
+  id: string;
+  label: string;
+  narratorName: string;
+  source: 'uploaded' | 'gemini-tts';
+  voiceName?: string;
+  stylePrompt?: string;
+  fileName: string;
+  url: string;
+  mimeType: string;
+  fileSize: number;
+  notes?: string;
+  createdAt: string;
+}
+
+export interface StoryAudioAttachment {
+  storyId: string;
+  fullStoryVoiceId?: string;
+  chapterVoiceIds: Record<string, string>;
+}
+
+export interface StoredStoryRecord {
+  id: string;
+  title: string;
+  subtitle: string;
+  authorName: string;
+  ageRange: string;
+  description: string;
+  coverImage: string;
+  tags: string[];
+  chapters: unknown[];
+  createdAt: string;
+  isBuiltIn?: boolean;
+}
+
+export function isNeonEnabled(): boolean {
+  return Boolean(process.env.DATABASE_URL && process.env.DATABASE_URL.trim());
+}
+
+function getSql() {
+  const { postgres } = parseEnv(neonConfig, ['DATABASE_URL']);
+  return neon(postgres.databaseUrl);
+}
+
+let schemaReadyPromise: Promise<void> | null = null;
+
+export async function ensureNeonSchema(): Promise<void> {
+  if (!isNeonEnabled()) return;
+  if (!schemaReadyPromise) {
+    schemaReadyPromise = (async () => {
+      const sql = getSql();
+      await sql`
+        CREATE TABLE IF NOT EXISTS stories (
+          id TEXT PRIMARY KEY,
+          title TEXT NOT NULL,
+          subtitle TEXT NOT NULL,
+          author_name TEXT NOT NULL,
+          age_range TEXT NOT NULL,
+          description TEXT NOT NULL,
+          cover_image TEXT NOT NULL,
+          tags JSONB NOT NULL DEFAULT '[]'::jsonb,
+          chapters JSONB NOT NULL DEFAULT '[]'::jsonb,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `;
+      await sql`
+        CREATE TABLE IF NOT EXISTS voices (
+          id TEXT PRIMARY KEY,
+          label TEXT NOT NULL,
+          narrator_name TEXT NOT NULL,
+          source TEXT NOT NULL,
+          voice_name TEXT,
+          style_prompt TEXT,
+          file_name TEXT NOT NULL UNIQUE,
+          mime_type TEXT NOT NULL,
+          file_size INTEGER NOT NULL,
+          notes TEXT,
+          audio_base64 TEXT NOT NULL DEFAULT '',
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `;
+      await sql`
+        CREATE TABLE IF NOT EXISTS voice_chunks (
+          upload_id TEXT NOT NULL,
+          chunk_index INTEGER NOT NULL,
+          data_base64 TEXT NOT NULL,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          PRIMARY KEY (upload_id, chunk_index)
+        )
+      `;
+      await sql`
+        CREATE TABLE IF NOT EXISTS story_attachments (
+          story_id TEXT PRIMARY KEY,
+          full_story_voice_id TEXT,
+          chapter_voice_ids JSONB NOT NULL DEFAULT '{}'::jsonb,
+          updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `;
+      await sql`
+        CREATE TABLE IF NOT EXISTS covers (
+          file_name TEXT PRIMARY KEY,
+          mime_type TEXT NOT NULL,
+          image_base64 TEXT NOT NULL,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `;
+    })().catch((err) => {
+      schemaReadyPromise = null;
+      throw err;
+    });
+  }
+  return schemaReadyPromise;
+}
+
+function ensureLocalDirs() {
+  fs.mkdirSync(AUDIO_DIR, { recursive: true });
+  fs.mkdirSync(COVERS_DIR, { recursive: true });
+}
+
+function readLocalJson<T>(filePath: string, fallback: T): T {
+  try {
+    if (!fs.existsSync(filePath)) return fallback;
+    const raw = fs.readFileSync(filePath, 'utf-8');
+    return JSON.parse(raw) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+function writeLocalJson<T>(filePath: string, data: T): void {
+  ensureLocalDirs();
+  fs.writeFileSync(filePath, JSON.stringify(data, null, 2), 'utf-8');
+}
+
+// ---------- Stories ----------
+
+export async function listStories(): Promise<StoredStoryRecord[]> {
+  if (isNeonEnabled()) {
+    await ensureNeonSchema();
+    const sql = getSql();
+    const rows = await sql`
+      SELECT id, title, subtitle, author_name, age_range, description, cover_image, tags, chapters, created_at
+      FROM stories
+      ORDER BY created_at DESC
+      LIMIT 200
+    `;
+    return rows.map((r) => ({
+      id: String(r.id),
+      title: String(r.title),
+      subtitle: String(r.subtitle),
+      authorName: String(r.author_name),
+      ageRange: String(r.age_range),
+      description: String(r.description),
+      coverImage: String(r.cover_image),
+      tags: Array.isArray(r.tags) ? (r.tags as string[]) : [],
+      chapters: Array.isArray(r.chapters) ? (r.chapters as unknown[]) : [],
+      createdAt: new Date(String(r.created_at)).toISOString(),
+      isBuiltIn: false,
+    }));
+  }
+
+  return readLocalJson<StoredStoryRecord[]>(STORIES_FILE, []);
+}
+
+export async function saveStory(story: StoredStoryRecord): Promise<void> {
+  if (isNeonEnabled()) {
+    await ensureNeonSchema();
+    const sql = getSql();
+    await sql`
+      INSERT INTO stories (id, title, subtitle, author_name, age_range, description, cover_image, tags, chapters, created_at)
+      VALUES (
+        ${story.id},
+        ${story.title},
+        ${story.subtitle},
+        ${story.authorName},
+        ${story.ageRange},
+        ${story.description},
+        ${story.coverImage},
+        ${JSON.stringify(story.tags)}::jsonb,
+        ${JSON.stringify(story.chapters)}::jsonb,
+        ${story.createdAt}
+      )
+      ON CONFLICT (id) DO UPDATE SET
+        title = EXCLUDED.title,
+        subtitle = EXCLUDED.subtitle,
+        author_name = EXCLUDED.author_name,
+        age_range = EXCLUDED.age_range,
+        description = EXCLUDED.description,
+        cover_image = EXCLUDED.cover_image,
+        tags = EXCLUDED.tags,
+        chapters = EXCLUDED.chapters
+    `;
+    return;
+  }
+
+  const stories = readLocalJson<StoredStoryRecord[]>(STORIES_FILE, []);
+  const idx = stories.findIndex((s) => s.id === story.id);
+  if (idx >= 0) {
+    stories[idx] = story;
+  } else {
+    stories.unshift(story);
+  }
+  writeLocalJson(STORIES_FILE, stories);
+}
+
+export async function removeStory(id: string): Promise<void> {
+  if (isNeonEnabled()) {
+    await ensureNeonSchema();
+    const sql = getSql();
+    await sql`DELETE FROM stories WHERE id = ${id}`;
+    return;
+  }
+
+  const stories = readLocalJson<StoredStoryRecord[]>(STORIES_FILE, []);
+  writeLocalJson(
+    STORIES_FILE,
+    stories.filter((s) => s.id !== id)
+  );
+}
+
+// ---------- Covers ----------
+
+export async function saveCoverAsset(
+  fileName: string,
+  mimeType: string,
+  buffer: Buffer
+): Promise<void> {
+  if (isNeonEnabled()) {
+    await ensureNeonSchema();
+    const sql = getSql();
+    await sql`
+      INSERT INTO covers (file_name, mime_type, image_base64)
+      VALUES (${fileName}, ${mimeType}, ${buffer.toString('base64')})
+      ON CONFLICT (file_name) DO UPDATE SET
+        mime_type = EXCLUDED.mime_type,
+        image_base64 = EXCLUDED.image_base64
+    `;
+    return;
+  }
+
+  ensureLocalDirs();
+  fs.writeFileSync(path.join(COVERS_DIR, fileName), buffer);
+}
+
+export async function getCoverAsset(
+  fileName: string
+): Promise<{ buffer: Buffer; mimeType: string } | null> {
+  const safeName = path.basename(fileName);
+  if (isNeonEnabled()) {
+    await ensureNeonSchema();
+    const sql = getSql();
+    const rows = await sql`
+      SELECT mime_type, image_base64 FROM covers WHERE file_name = ${safeName} LIMIT 1
+    `;
+    if (rows.length === 0) return null;
+    return {
+      mimeType: String(rows[0].mime_type),
+      buffer: Buffer.from(String(rows[0].image_base64), 'base64'),
+    };
+  }
+
+  const filePath = path.join(COVERS_DIR, safeName);
+  if (!fs.existsSync(filePath)) return null;
+  return {
+    mimeType: getMimeTypeForFilename(safeName),
+    buffer: fs.readFileSync(filePath),
+  };
+}
+
+// ---------- Voices & Chunked Uploads ----------
+
+export async function listVoices(): Promise<StoredVoiceRecord[]> {
+  if (isNeonEnabled()) {
+    await ensureNeonSchema();
+    const sql = getSql();
+    const rows = await sql`
+      SELECT id, label, narrator_name, source, voice_name, style_prompt, file_name, mime_type, file_size, notes, created_at
+      FROM voices
+      ORDER BY created_at DESC
+      LIMIT 200
+    `;
+    return rows.map((r) => ({
+      id: String(r.id),
+      label: String(r.label),
+      narratorName: String(r.narrator_name),
+      source: (r.source === 'gemini-tts' ? 'gemini-tts' : 'uploaded') as
+        | 'uploaded'
+        | 'gemini-tts',
+      voiceName: r.voice_name ? String(r.voice_name) : undefined,
+      stylePrompt: r.style_prompt ? String(r.style_prompt) : undefined,
+      fileName: String(r.file_name),
+      url: `/api/audio/${String(r.file_name)}`,
+      mimeType: String(r.mime_type),
+      fileSize: Number(r.file_size),
+      notes: r.notes ? String(r.notes) : undefined,
+      createdAt: new Date(String(r.created_at)).toISOString(),
+    }));
+  }
+
+  return readLocalJson<StoredVoiceRecord[]>(VOICES_FILE, []);
+}
+
+export async function saveVoiceRecord(
+  record: StoredVoiceRecord,
+  audioBuffer: Buffer
+): Promise<void> {
+  if (isNeonEnabled()) {
+    await ensureNeonSchema();
+    const sql = getSql();
+    await sql`
+      INSERT INTO voices (
+        id, label, narrator_name, source, voice_name, style_prompt,
+        file_name, mime_type, file_size, notes, audio_base64, created_at
+      )
+      VALUES (
+        ${record.id},
+        ${record.label},
+        ${record.narratorName},
+        ${record.source},
+        ${record.voiceName ?? null},
+        ${record.stylePrompt ?? null},
+        ${record.fileName},
+        ${record.mimeType},
+        ${record.fileSize},
+        ${record.notes ?? null},
+        ${audioBuffer.toString('base64')},
+        ${record.createdAt}
+      )
+    `;
+    return;
+  }
+
+  ensureLocalDirs();
+  fs.writeFileSync(path.join(AUDIO_DIR, record.fileName), audioBuffer);
+  const existing = readLocalJson<StoredVoiceRecord[]>(VOICES_FILE, []);
+  existing.unshift(record);
+  writeLocalJson(VOICES_FILE, existing);
+}
+
+export async function saveVoiceChunk(
+  uploadId: string,
+  chunkIndex: number,
+  dataBase64: string
+): Promise<void> {
+  if (isNeonEnabled()) {
+    await ensureNeonSchema();
+    const sql = getSql();
+    await sql`
+      INSERT INTO voice_chunks (upload_id, chunk_index, data_base64)
+      VALUES (${uploadId}, ${chunkIndex}, ${dataBase64})
+      ON CONFLICT (upload_id, chunk_index) DO UPDATE SET
+        data_base64 = EXCLUDED.data_base64
+    `;
+    return;
+  }
+
+  ensureLocalDirs();
+  const chunkDir = path.join(DATA_DIR, 'chunks', path.basename(uploadId));
+  fs.mkdirSync(chunkDir, { recursive: true });
+  fs.writeFileSync(path.join(chunkDir, `${chunkIndex}.b64`), dataBase64, 'utf-8');
+}
+
+export async function assembleVoiceChunks(
+  uploadId: string,
+  totalChunks: number
+): Promise<Buffer> {
+  if (isNeonEnabled()) {
+    await ensureNeonSchema();
+    const sql = getSql();
+    const rows = await sql`
+      SELECT chunk_index, data_base64
+      FROM voice_chunks
+      WHERE upload_id = ${uploadId}
+      ORDER BY chunk_index ASC
+    `;
+    if (rows.length !== totalChunks) {
+      throw new Error(
+        `Missing audio chunks (${rows.length}/${totalChunks} received).`
+      );
+    }
+    const combinedBase64 = rows.map((r) => String(r.data_base64)).join('');
+    await sql`DELETE FROM voice_chunks WHERE upload_id = ${uploadId}`;
+    return Buffer.from(combinedBase64, 'base64');
+  }
+
+  const chunkDir = path.join(DATA_DIR, 'chunks', path.basename(uploadId));
+  const b64Parts: string[] = [];
+  for (let i = 0; i < totalChunks; i++) {
+    const chunkPath = path.join(chunkDir, `${i}.b64`);
+    if (!fs.existsSync(chunkPath)) {
+      throw new Error(`Missing audio chunk ${i + 1} of ${totalChunks}.`);
+    }
+    b64Parts.push(fs.readFileSync(chunkPath, 'utf-8'));
+  }
+  fs.rmSync(chunkDir, { recursive: true, force: true });
+  return Buffer.from(b64Parts.join(''), 'base64');
+}
+
+export async function getAudioBinary(
+  fileName: string
+): Promise<{ buffer: Buffer; mimeType: string } | null> {
+  const safeName = path.basename(fileName);
+
+  if (isNeonEnabled()) {
+    await ensureNeonSchema();
+    const sql = getSql();
+    const rows = await sql`
+      SELECT mime_type, audio_base64 FROM voices WHERE file_name = ${safeName} LIMIT 1
+    `;
+    if (rows.length === 0) return null;
+    return {
+      mimeType: String(rows[0].mime_type),
+      buffer: Buffer.from(String(rows[0].audio_base64), 'base64'),
+    };
+  }
+
+  const filePath = path.join(AUDIO_DIR, safeName);
+  if (!fs.existsSync(filePath)) return null;
+  return {
+    mimeType: getMimeTypeForFilename(safeName),
+    buffer: fs.readFileSync(filePath),
+  };
+}
+
+export async function deleteVoiceRecord(id: string): Promise<boolean> {
+  if (isNeonEnabled()) {
+    await ensureNeonSchema();
+    const sql = getSql();
+    const deleted = await sql`
+      DELETE FROM voices WHERE id = ${id} RETURNING id
+    `;
+    if (deleted.length === 0) return false;
+
+    const attachments = await listAttachments();
+    for (const [storyId, att] of Object.entries(attachments)) {
+      let changed = false;
+      if (att.fullStoryVoiceId === id) {
+        delete att.fullStoryVoiceId;
+        changed = true;
+      }
+      for (const chKey of Object.keys(att.chapterVoiceIds || {})) {
+        if (att.chapterVoiceIds[chKey] === id) {
+          delete att.chapterVoiceIds[chKey];
+          changed = true;
+        }
+      }
+      if (changed) {
+        await sql`
+          INSERT INTO story_attachments (story_id, full_story_voice_id, chapter_voice_ids)
+          VALUES (${storyId}, ${att.fullStoryVoiceId ?? null}, ${JSON.stringify(
+          att.chapterVoiceIds
+        )}::jsonb)
+          ON CONFLICT (story_id) DO UPDATE SET
+            full_story_voice_id = EXCLUDED.full_story_voice_id,
+            chapter_voice_ids = EXCLUDED.chapter_voice_ids,
+            updated_at = NOW()
+        `;
+      }
+    }
+    return true;
+  }
+
+  const voices = readLocalJson<StoredVoiceRecord[]>(VOICES_FILE, []);
+  const target = voices.find((v) => v.id === id);
+  if (!target) return false;
+
+  writeLocalJson(
+    VOICES_FILE,
+    voices.filter((v) => v.id !== id)
+  );
+
+  const filePath = path.join(AUDIO_DIR, path.basename(target.fileName));
+  if (fs.existsSync(filePath)) {
+    fs.unlinkSync(filePath);
+  }
+
+  const attachments = readLocalJson<Record<string, StoryAudioAttachment>>(
+    ATTACHMENTS_FILE,
+    {}
+  );
+  for (const key of Object.keys(attachments)) {
+    const entry = attachments[key];
+    if (entry.fullStoryVoiceId === id) {
+      delete entry.fullStoryVoiceId;
+    }
+    for (const chKey of Object.keys(entry.chapterVoiceIds)) {
+      if (entry.chapterVoiceIds[chKey] === id) {
+        delete entry.chapterVoiceIds[chKey];
+      }
+    }
+  }
+  writeLocalJson(ATTACHMENTS_FILE, attachments);
+  return true;
+}
+
+// ---------- Attachments ----------
+
+export async function listAttachments(): Promise<
+  Record<string, StoryAudioAttachment>
+> {
+  if (isNeonEnabled()) {
+    await ensureNeonSchema();
+    const sql = getSql();
+    const rows = await sql`
+      SELECT story_id, full_story_voice_id, chapter_voice_ids
+      FROM story_attachments
+      LIMIT 500
+    `;
+    const result: Record<string, StoryAudioAttachment> = {};
+    for (const r of rows) {
+      const storyId = String(r.story_id);
+      result[storyId] = {
+        storyId,
+        fullStoryVoiceId: r.full_story_voice_id
+          ? String(r.full_story_voice_id)
+          : undefined,
+        chapterVoiceIds:
+          (r.chapter_voice_ids as Record<string, string>) ?? {},
+      };
+    }
+    return result;
+  }
+
+  return readLocalJson<Record<string, StoryAudioAttachment>>(
+    ATTACHMENTS_FILE,
+    {}
+  );
+}
+
+export async function setStoryAttachment(
+  storyId: string,
+  chapterId: string | undefined,
+  voiceId: string | null | undefined
+): Promise<StoryAudioAttachment> {
+  if (isNeonEnabled()) {
+    await ensureNeonSchema();
+    const sql = getSql();
+    const rows = await sql`
+      SELECT full_story_voice_id, chapter_voice_ids
+      FROM story_attachments
+      WHERE story_id = ${storyId}
+      LIMIT 1
+    `;
+    const current: StoryAudioAttachment =
+      rows.length > 0
+        ? {
+            storyId,
+            fullStoryVoiceId: rows[0].full_story_voice_id
+              ? String(rows[0].full_story_voice_id)
+              : undefined,
+            chapterVoiceIds:
+              (rows[0].chapter_voice_ids as Record<string, string>) ?? {},
+          }
+        : { storyId, chapterVoiceIds: {} };
+
+    if (chapterId) {
+      if (voiceId) {
+        current.chapterVoiceIds[chapterId] = voiceId;
+      } else {
+        delete current.chapterVoiceIds[chapterId];
+      }
+    } else {
+      if (voiceId) {
+        current.fullStoryVoiceId = voiceId;
+      } else {
+        delete current.fullStoryVoiceId;
+      }
+    }
+
+    await sql`
+      INSERT INTO story_attachments (story_id, full_story_voice_id, chapter_voice_ids, updated_at)
+      VALUES (
+        ${storyId},
+        ${current.fullStoryVoiceId ?? null},
+        ${JSON.stringify(current.chapterVoiceIds)}::jsonb,
+        NOW()
+      )
+      ON CONFLICT (story_id) DO UPDATE SET
+        full_story_voice_id = EXCLUDED.full_story_voice_id,
+        chapter_voice_ids = EXCLUDED.chapter_voice_ids,
+        updated_at = NOW()
+    `;
+    return current;
+  }
+
+  const attachments = readLocalJson<Record<string, StoryAudioAttachment>>(
+    ATTACHMENTS_FILE,
+    {}
+  );
+  const existing: StoryAudioAttachment = attachments[storyId] ?? {
+    storyId,
+    chapterVoiceIds: {},
+  };
+
+  if (chapterId) {
+    if (voiceId) {
+      existing.chapterVoiceIds[chapterId] = voiceId;
+    } else {
+      delete existing.chapterVoiceIds[chapterId];
+    }
+  } else {
+    if (voiceId) {
+      existing.fullStoryVoiceId = voiceId;
+    } else {
+      delete existing.fullStoryVoiceId;
+    }
+  }
+
+  attachments[storyId] = existing;
+  writeLocalJson(ATTACHMENTS_FILE, attachments);
+  return existing;
+}
+
+export function getMimeTypeForFilename(filename: string): string {
+  const ext = path.extname(filename).toLowerCase();
+  if (ext === '.wav') return 'audio/wav';
+  if (ext === '.mp3') return 'audio/mpeg';
+  if (ext === '.m4a' || ext === '.mp4') return 'audio/mp4';
+  if (ext === '.ogg') return 'audio/ogg';
+  if (ext === '.aac') return 'audio/aac';
+  if (ext === '.webm') return 'audio/webm';
+  if (ext === '.png') return 'image/png';
+  if (ext === '.jpg' || ext === '.jpeg') return 'image/jpeg';
+  if (ext === '.webp') return 'image/webp';
+  return 'application/octet-stream';
+}
