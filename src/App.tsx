@@ -139,6 +139,10 @@ export default function App() {
   const { isAmbientOn, toggleAmbient } = useAmbientSound();
 
   const navigateToView = (view: AppView) => {
+    if ((view === 'voices' || view === 'share' || view === 'control') && !checkIsAuthorized(authUser)) {
+      setActiveView('library');
+      return;
+    }
     narration.stop();
     setActiveView(view);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -156,6 +160,10 @@ export default function App() {
   };
 
   const handleOpenVoiceStudio = (storyId?: string) => {
+    if (!checkIsAuthorized(authUser)) {
+      setActiveView('library');
+      return;
+    }
     narration.stop();
     setVoiceTargetStoryId(storyId ?? activeStoryId);
     setActiveView('voices');
@@ -217,7 +225,7 @@ export default function App() {
             >
               Read Story
             </button>
-            <button
+            {isAuthorized && <button
               type="button"
               onClick={() => handleOpenVoiceStudio()}
               className={`font-ui text-sm font-medium whitespace-nowrap shrink-0 transition-colors hover:underline hover:underline-offset-4 ${
@@ -227,7 +235,7 @@ export default function App() {
               }`}
             >
               Voice Studio
-            </button>
+            </button>}
             <button
               type="button"
               onClick={() => navigateToView('kindness')}
@@ -270,14 +278,14 @@ export default function App() {
           {/* Zone 3: 1 primary CTA & AuthBar */}
           <div className="flex items-center gap-3 shrink-0">
             <AuthBar onAuthChange={(u) => setAuthUser(u)} />
-            <button
+            {isAuthorized && <button
               type="button"
               onClick={() => navigateToView('share')}
               className="inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-[#1B5E43] px-4 py-2 text-xs font-medium text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#144834] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B5E43] dark:bg-[#4CA882] dark:text-[#11161B] dark:hover:bg-[#3D9370]"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Share Story</span>
-            </button>
+            </button>}
           </div>
         </div>
 
@@ -317,7 +325,7 @@ export default function App() {
             }`}
           >
             Voices
-          </button>
+          </button>}
           <button
             type="button"
             onClick={() => navigateToView('kindness')}
@@ -352,6 +360,7 @@ export default function App() {
             onOpenStory={handleOpenStory}
             onOpenVoiceStudio={handleOpenVoiceStudio}
             onOpenShareStory={() => navigateToView('share')}
+            canManageContent={isAuthorized}
             onDeleteStory={handleDeleteStory}
           />
         )}
@@ -372,6 +381,7 @@ export default function App() {
               attachment={attachments[activeStory.id]}
               attachments={attachments}
               onOpenVoiceStudio={handleOpenVoiceStudio}
+              canManageContent={isAuthorized}
               onBackToLibrary={() => navigateToView('library')}
               narration={narration}
             />
@@ -384,7 +394,7 @@ export default function App() {
           </>
         )}
 
-        {activeView === 'voices' && (
+        {activeView === 'voices' && isAuthorized && (
           <VoiceStudio
             stories={allStories}
             initialStoryId={voiceTargetStoryId ?? activeStoryId}
@@ -396,7 +406,7 @@ export default function App() {
           />
         )}
 
-        {activeView === 'share' && (
+        {activeView === 'share' && isAuthorized && (
           <ShareStoryStudio
             savedVoices={savedVoices}
             onPublished={async (newStoryId) => {
@@ -450,13 +460,13 @@ export default function App() {
             >
               Ayats &amp; Hadiths
             </button>
-            <button
+            {isAuthorized && <button
               type="button"
               onClick={() => handleOpenVoiceStudio()}
               className="font-ui font-medium text-[#1F2421] hover:underline hover:underline-offset-4 dark:text-[#F2EFE9]"
             >
               Voice Studio
-            </button>
+            </button>}
             {isAuthorized && (
               <button
                 type="button"
