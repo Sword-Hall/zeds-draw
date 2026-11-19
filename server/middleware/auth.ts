@@ -158,6 +158,32 @@ export async function requireOwnerOrAdmin(
   next();
 }
 
+
+/**
+ * Middleware: Requires the project owner. Used for granting/revoking admin access.
+ */
+export async function requireOwner(
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction
+) {
+  const user = await verifyTokenFromRequest(req);
+  if (!user) {
+    res.status(401).json({
+      error: 'Authentication required. Please sign in with the owner account.',
+    });
+    return;
+  }
+  if (!user.isOwner) {
+    res.status(403).json({
+      error: 'Forbidden: Only the project owner can manage administrator access.',
+    });
+    return;
+  }
+  req.user = user;
+  next();
+}
+
 /**
  * Middleware: Extracts user identity if a Bearer token is provided, but continues if not.
  */
