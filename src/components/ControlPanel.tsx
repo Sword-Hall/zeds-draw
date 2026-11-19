@@ -38,23 +38,42 @@ interface AdminWisdomPost {
   createdAt: string;
 }
 
+interface AdminOrder {
+  id: string;
+  parentName: string;
+  childName: string;
+  storyTheme: string;
+  specialNotes: string;
+  customerEmail: string;
+  createdAt: string;
+}
+
 interface AdminOverview {
   counts: {
     stories: number;
     wisdomPosts: number;
     comments: number;
     voices: number;
+    orders?: number;
+  };
+  stats?: {
+    storageMode: 'neon' | 'local';
+    estimatedBytes: number;
+    quotaBytes: number;
+    membersCount: number;
   };
   recentWisdom: AdminWisdomPost[];
   recentComments: AdminComment[];
+  recentOrders: AdminOrder[];
 }
 
 const OWNER_EMAIL = 'izuku.midoriya.genzi@gmail.com';
 
 const EMPTY_OVERVIEW: AdminOverview = {
-  counts: { stories: 0, wisdomPosts: 0, comments: 0, voices: 0 },
+  counts: { stories: 0, wisdomPosts: 0, comments: 0, voices: 0, orders: 0 },
   recentWisdom: [],
   recentComments: [],
+  recentOrders: [],
 };
 
 export function ControlPanel({
@@ -107,11 +126,17 @@ export function ControlPanel({
         overviewResponse.json() as Promise<AdminOverview>,
         voicesResponse.json() as Promise<{ savedVoices?: StoredVoiceRecord[] }>,
       ]);
-      setAllowedMembers(membersData.members ?? []);
+      setAllowedMembers(
+        (membersData.members ?? []).filter(
+          (email) => email.toLowerCase() !== OWNER_EMAIL.toLowerCase()
+        )
+      );
       setOverview({
         counts: overviewData.counts ?? EMPTY_OVERVIEW.counts,
+        stats: overviewData.stats,
         recentWisdom: overviewData.recentWisdom ?? [],
         recentComments: overviewData.recentComments ?? [],
+        recentOrders: overviewData.recentOrders ?? [],
       });
       setVoices(voicesData.savedVoices ?? []);
     } catch (err) {
@@ -256,12 +281,13 @@ export function ControlPanel({
       {statusMessage && <p role="status" className="mb-4 rounded-lg border border-[#1B5E43]/30 bg-[#1B5E43]/5 px-4 py-3 text-sm text-[#1B5E43] dark:text-[#4CA882]">{statusMessage}</p>}
       {errorMessage && <p role="alert" className="mb-4 rounded-lg border border-[#9A3412]/30 bg-[#9A3412]/5 px-4 py-3 text-sm text-[#9A3412] dark:text-[#FBBF24]">{errorMessage}</p>}
 
-      <section aria-label="Application overview" className="mb-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <section aria-label="Application overview" className="mb-8 grid grid-cols-2 gap-3 lg:grid-cols-5">
         {[
           { label: 'Custom stories', value: overview.counts.stories, icon: BookOpenText },
           { label: 'Community wisdom', value: overview.counts.wisdomPosts, icon: Database },
           { label: 'Comments & replies', value: overview.counts.comments, icon: MessageCircle },
           { label: 'Voice recordings', value: overview.counts.voices, icon: Volume2 },
+          { label: 'Storybook orders', value: overview.counts.orders ?? overview.recentOrders.length, icon: BookOpenText },
         ].map(({ label, value, icon: Icon }) => (
           <div key={label} className="rounded-xl border border-[#E2DDD3] bg-white p-4 dark:border-[#2A343D] dark:bg-[#182026]">
             <Icon className="h-4 w-4 text-[#1B5E43] dark:text-[#4CA882]" />
@@ -353,6 +379,46 @@ export function ControlPanel({
           )}
         </section>
       </div>
+
+      <section className="mt-8 rounded-2xl border border-[#E2DDD3] bg-white p-5 dark:border-[#2A343D] dark:bg-[#182026] sm:p-6">
+        <h2 className="mb-4 font-display text-xl text-[#1F2421] dark:text-[#F2EFE9]">Storybook orders ({overview.counts.orders ?? overview.recentOrders.length})</h2>
+        {overview.recentOrders.length === 0 ? (
+          <p className="text-sm text-[#787F7A]">No custom storybook orders have been submitted.</p>
+        ) : (
+          <ul className="divide-y divide-[#E2DDD3] dark:divide-[#2A343D]">
+            {overview.recentOrders.map((order) => (
+              <li key={order.id} className="flex flex-wrap items-start justify-between gap-3 py-3">
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-[#1F2421] dark:text-[#F2EFE9]">{order.childName} · {order.storyTheme}</p>
+                  <p className="mt-1 text-xs text-[#787F7A]">{order.parentName} · {order.customerEmail}</p>
+                  {order.specialNotes && <p className="mt-1 text-xs text-[#5C635E] dark:text-[#A7B0B7]">{order.specialNotes}</p>}
+                  <p className="mt-1 text-[11px] text-[#787F7A]">{new Date(order.createdAt).toLocaleString()}</p>
+                </div>
+                <button type="button" onClick={() => void moderate(`/api/orders/${encodeURIComponent(order.id)}`, 'Storybook order deleted.')} className="inline-flex items-center gap-1.5 text-xs font-medium text-[#9A3412] hover:underline dark:text-[#FBBF24]">
+                  <Trash2 className="h-3.5 w-3.5" /> Delete order
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section className="mt-8 rounded-2xl border border-[#E2DDD3] bg-white p-5 dark:border-[#2A343D] dark:bg-[#182026] sm:p-6">
+        <h2 className="mb-2 font-display text-xl text-[#1F2421] dark:text-[#F2EFE9]">Storage and service health</h2>
+        {overview.stats ? (
+          <>
+            <p className="text-sm text-[#5C635E] dark:text-[#A7B0B7]">
+              Storage mode: <strong>{overview.stats.storageMode === 'neon' ? 'Persistent Neon database' : 'Local development storage'}</strong>
+            </p>
+            <p className="mt-1 text-sm text-[#5C635E] dark:text-[#A7B0B7]">
+              Estimated database usage: {(overview.stats.estimatedBytes / (1024 * 1024)).toFixed(2)} MB / {(overview.stats.quotaBytes / (1024 * 1024)).toFixed(0)} MB
+            </p>
+            <p className="mt-1 text-xs text-[#787F7A]">Accepted publishers: {Math.max(0, overview.stats.membersCount - 1)} · Quota figures are provider-side reference limits, not billing guarantees.</p>
+          </>
+        ) : (
+          <p className="text-sm text-[#787F7A]">Storage usage is not available.</p>
+        )}
+      </section>
 
       <section className="mt-8 rounded-2xl border border-[#E2DDD3] bg-white p-5 dark:border-[#2A343D] dark:bg-[#182026] sm:p-6">
         <h2 className="mb-4 font-display text-xl text-[#1F2421] dark:text-[#F2EFE9]">Published stories ({customStories.length})</h2>
