@@ -89,6 +89,7 @@ export interface AuthenticatedUser {
   picture?: string;
   isOwner: boolean;
   isAdmin: boolean;
+  isPublisher: boolean;
 }
 
 export interface AuthenticatedRequest extends Request {
@@ -139,7 +140,8 @@ export async function verifyTokenFromRequest(
     const isOwner = Boolean(
       email && email.toLowerCase() === OWNER_EMAIL.toLowerCase()
     );
-    const isAdmin = isOwner || (await isAllowedMember(email));
+    const isPublisher = isOwner || (await isAllowedMember(email));
+    const isAdmin = isOwner;
 
     return {
       uid: decoded.uid,
@@ -148,6 +150,7 @@ export async function verifyTokenFromRequest(
       picture: decoded.picture,
       isOwner,
       isAdmin,
+      isPublisher,
     };
   } catch (err) {
     console.warn(
@@ -201,6 +204,31 @@ export async function requireOwnerOrAdmin(
     return;
   }
 
+  req.user = user;
+  next();
+}
+
+/**
+ * Middleware: Requires the owner or an accepted publisher.
+ */
+export async function requirePublisher(
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction
+) {
+  const user = await verifyTokenFromRequest(req);
+  if (!user) {
+    res.status(401).json({
+      error: 'Please sign in with Google before publishing a story.',
+    });
+    return;
+  }
+  if (!user.isPublisher) {
+    res.status(403).json({
+      error: 'Only the owner and accepted publishers can publish stories.',
+    });
+    return;
+  }
   req.user = user;
   next();
 }
