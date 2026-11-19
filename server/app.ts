@@ -28,7 +28,6 @@ import {
 import {
   type AuthenticatedRequest,
   requireOwnerOrAdmin,
-  optionalAuth,
   addAllowedMember,
   removeAllowedMember,
   getAllowedMembers,
@@ -633,18 +632,27 @@ export function createApiApp(): express.Express {
         }>;
       };
 
-      if (!incoming.title || !incoming.title.trim()) {
+      if (typeof incoming.title !== 'string' || !incoming.title.trim()) {
         res.status(400).json({ error: 'Story title is required.' });
         return;
       }
 
-      if (!incoming.chapters || incoming.chapters.length === 0) {
+      if (!Array.isArray(incoming.chapters) || incoming.chapters.length === 0) {
         res
           .status(400)
           .json({ error: 'At least one story chapter is required.' });
         return;
       }
 
+      if (incoming.chapters.some((chapter) =>
+        !chapter ||
+        typeof chapter.title !== 'string' ||
+        typeof chapter.timeOfDay !== 'string' ||
+        typeof chapter.text !== 'string'
+      )) {
+        res.status(400).json({ error: 'Each chapter must include a title, time of day, and text.' });
+        return;
+      }
       if (incoming.chapters.length > MAX_STORY_CHAPTERS) {
         res.status(400).json({ error: `Stories may contain at most ${MAX_STORY_CHAPTERS} chapters.` });
         return;
@@ -662,7 +670,10 @@ export function createApiApp(): express.Express {
         return;
       }
       const existingStories = await listStories();
-      if (!incoming.id && existingStories.length >= MAX_CUSTOM_STORIES) {
+      const isUpdatingStory = Boolean(
+        incoming.id && existingStories.some((story) => story.id === incoming.id)
+      );
+      if (!isUpdatingStory && existingStories.length >= MAX_CUSTOM_STORIES) {
         res.status(429).json({ error: 'The story library has reached its 100 custom-story limit.' });
         return;
       }
