@@ -46,6 +46,9 @@ function sanitizeImageExt(fileName: string, mimeType: string): string {
 const MAX_AUDIO_FILE_BYTES = 8 * 1024 * 1024;
 const MAX_STORED_AUDIO_BYTES = 50 * 1024 * 1024;
 const MAX_STORED_VOICE_COUNT = 50;
+const MAX_CUSTOM_STORIES = 100;
+const MAX_STORY_CHAPTERS = 30;
+const MAX_STORY_TEXT_CHARS = 100_000;
 const MAX_UPLOAD_CHUNKS = 10;
 
 function createRateLimiter(windowMs: number, maxRequests: number): express.RequestHandler {
@@ -642,6 +645,28 @@ export function createApiApp(): express.Express {
         return;
       }
 
+      if (incoming.chapters.length > MAX_STORY_CHAPTERS) {
+        res.status(400).json({ error: `Stories may contain at most ${MAX_STORY_CHAPTERS} chapters.` });
+        return;
+      }
+      if (incoming.title.trim().length > 120) {
+        res.status(400).json({ error: 'Story titles must be 120 characters or fewer.' });
+        return;
+      }
+      const storyTextChars = incoming.chapters.reduce(
+        (total, chapter) => total + (typeof chapter.text === 'string' ? chapter.text.length : 0),
+        0
+      );
+      if (storyTextChars > MAX_STORY_TEXT_CHARS) {
+        res.status(400).json({ error: 'Story text exceeds the 100,000 character limit.' });
+        return;
+      }
+      const existingStories = await listStories();
+      if (!incoming.id && existingStories.length >= MAX_CUSTOM_STORIES) {
+        res.status(429).json({ error: 'The story library has reached its 100 custom-story limit.' });
+        return;
+      }
+
       let resolvedCoverUrl =
         incoming.coverImageUrl ||
         '/src/assets/images/scene_1_courtyard_garden_1795078342910.jpg';
@@ -847,12 +872,17 @@ export function createApiApp(): express.Express {
 
   app.post('/api/admin/members', requireOwnerOrAdmin, (req: AuthenticatedRequest, res) => {
     const { email } = req.body as { email?: string };
-    if (!email || !email.trim()) {
+    const normalizedEmail = (email || '').trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
       res.status(400).json({ error: 'A valid email address is required.' });
       return;
     }
-    addAllowedMember(email);
-    res.json({ ok: true, email: email.trim().toLowerCase() });
+    if (!getAllowedMembers().includes(normalizedEmail) && getAllowedMembers().length >= 11) {
+      res.status(429).json({ error: 'A maximum of 10 additional administrators is allowed.' });
+      return;
+    }
+    addAllowedMember(normalizedEmail);
+    res.json({ ok: true, email: normalizedEmail });
   });
 
   app.delete('/api/admin/members', requireOwnerOrAdmin, (req: AuthenticatedRequest, res) => {
