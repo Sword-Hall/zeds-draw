@@ -12,6 +12,9 @@ export interface WisdomItem {
   translation: string;
   source: string;
   reflection: string;
+  authorName?: string;
+  authorUid?: string;
+  createdAt?: string;
 }
 
 export const WISDOM_ITEMS: WisdomItem[] = [
