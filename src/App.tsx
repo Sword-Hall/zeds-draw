@@ -405,7 +405,7 @@ export default function App() {
               attachment={attachments[activeStory.id]}
               attachments={attachments}
               onOpenVoiceStudio={handleOpenVoiceStudio}
-              canManageContent={isAuthorized}
+              canManageContent={canManageContent}
               onBackToLibrary={() => navigateToView('library')}
               narration={narration}
             />
