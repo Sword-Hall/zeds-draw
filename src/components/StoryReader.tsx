@@ -27,7 +27,7 @@ import {
 } from '@/types/story';
 import { StoryIllustration } from '@/components/StoryIllustration';
 import { AudioTrackPlayer } from '@/components/AudioTrackPlayer';
-import { KindNotesPanel } from '@/components/KindNotesPanel';
+import { PostEngagementPanel } from '@/components/PostEngagementPanel';
 
 type ReadingMode = 'spread' | 'scroll';
 
@@ -596,7 +596,7 @@ export function StoryReader({
         </section>
       )}
 
-      <KindNotesPanel storyId={story.id} storyTitle={story.title} />
+      <PostEngagementPanel postId={story.id} title={story.title} />
     </section>
   );
 }
