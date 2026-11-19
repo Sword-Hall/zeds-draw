@@ -54,10 +54,10 @@ export function WisdomArchive({
     fetch('/api/wisdom')
       .then(async (response) => {
         if (!response.ok) throw new Error('Could not load community posts.');
-        return response.json() as Promise<{ posts?: WisdomItem[] }>;
+        return response.json() as Promise<{ items?: WisdomItem[] }>;
       })
       .then((data) => {
-        if (!cancelled) setCommunityItems(data.posts ?? []);
+        if (!cancelled) setCommunityItems(data.items ?? []);
       })
       .catch((err) => {
         if (!cancelled) setCommunityError(err instanceof Error ? err.message : 'Could not load community posts.');
@@ -130,11 +130,11 @@ export function WisdomArchive({
           reflection: reflection.trim(),
         }),
       });
-      const payload = (await response.json()) as { post?: WisdomItem; error?: string };
-      if (!response.ok || !payload.post) {
+      const payload = (await response.json()) as { item?: WisdomItem; error?: string };
+      if (!response.ok || !payload.item) {
         throw new Error(payload.error || 'Could not publish wisdom.');
       }
-      setCommunityItems((prev) => [payload.post!, ...prev]);
+      setCommunityItems((prev) => [payload.item!, ...prev]);
       setArabic('');
       setTranslation('');
       setSource('');
