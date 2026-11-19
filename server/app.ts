@@ -159,8 +159,10 @@ function getGeminiClient(): GoogleGenAI {
 export function createApiApp(): express.Express {
   const app = express();
   app.set('trust proxy', 1);
-  app.use(express.json({ limit: '4.5mb' }));
+  // Apply the request limiter before parsing bodies so rejected traffic uses less memory.
   app.use('/api', createRateLimiter(15 * 60 * 1000, 300));
+  // 2 MB supports 1 MB image uploads encoded as base64 while limiting abuse.
+  app.use(express.json({ limit: '2mb' }));
   const voiceUploadLimit = createRateLimiter(60 * 60 * 1000, 5);
   const voiceChunkLimit = createRateLimiter(60 * 60 * 1000, 40);
   const ttsLimit = createRateLimiter(60 * 60 * 1000, 5);
