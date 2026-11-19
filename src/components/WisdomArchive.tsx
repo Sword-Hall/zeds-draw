@@ -6,15 +6,14 @@
 import { FormEvent, useMemo, useState, useEffect } from 'react';
 import { ArrowLeft, BookOpenText, Check, Copy, Quote, Search, Sparkles, Plus, ShieldCheck, LogIn } from 'lucide-react';
 import { WISDOM_ITEMS, WisdomItem } from '@/data/wisdomData';
-import { auth, signInWithGoogle, onAuthStateChanged } from '@/utils/firebase';
+import { auth, signInWithGoogle, onAuthStateChanged, getAuthHeaders } from '@/utils/firebase';
+import { PostEngagementPanel } from '@/components/PostEngagementPanel';
 import { ContactDeveloperModal } from '@/components/ContactDeveloperModal';
 
 interface WisdomArchiveProps {
   onBackToLibrary: () => void;
   onNavigateKindness: () => void;
 }
-
-const COMMUNITY_WISDOM_KEY = 'zayd_community_wisdom_v1';
 
 export function WisdomArchive({
   onBackToLibrary,
@@ -31,13 +30,9 @@ export function WisdomArchive({
     return () => unsubscribe();
   }, []);
 
-  const [communityItems, setCommunityItems] = useState<WisdomItem[]>(() => {
-    try {
-      const saved = localStorage.getItem(COMMUNITY_WISDOM_KEY);
-      if (saved) return JSON.parse(saved) as WisdomItem[];
-    } catch {}
-    return [];
-  });
+  const [communityItems, setCommunityItems] = useState<WisdomItem[]>([]);
+  const [isLoadingCommunity, setIsLoadingCommunity] = useState(true);
+  const [communityError, setCommunityError] = useState<string | null>(null);
 
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [selectedType, setSelectedType] = useState<'all' | 'ayat' | 'hadith'>('all');
@@ -55,14 +50,27 @@ export function WisdomArchive({
   const [formSuccess, setFormSuccess] = useState(false);
 
   useEffect(() => {
-    try {
-      localStorage.setItem(COMMUNITY_WISDOM_KEY, JSON.stringify(communityItems));
-    } catch {}
-  }, [communityItems]);
+    let cancelled = false;
+    fetch('/api/wisdom')
+      .then(async (response) => {
+        if (!response.ok) throw new Error('Could not load community posts.');
+        return response.json() as Promise<{ items?: WisdomItem[] }>;
+      })
+      .then((data) => {
+        if (!cancelled) setCommunityItems(data.items ?? []);
+      })
+      .catch((err) => {
+        if (!cancelled) setCommunityError(err instanceof Error ? err.message : 'Could not load community posts.');
+      })
+      .finally(() => {
+        if (!cancelled) setIsLoadingCommunity(false);
+      });
+    return () => { cancelled = true; };
+  }, []);
 
   const categories = ['All', 'Kindness', 'Charity (Sadaqah)', 'Patience (Sabr)', 'Gratitude (Shukr)', 'Character & Truth', 'Knowledge & Wisdom'];
 
-  const allWisdomItems = [...communityItems, ...WISDOM_ITEMS];
+  const allWisdomItems = useMemo(() => [...communityItems, ...WISDOM_ITEMS], [communityItems]);
 
   const filteredItems = useMemo(() => {
     return allWisdomItems.filter((item) => {
@@ -94,38 +102,48 @@ export function WisdomArchive({
     }
   };
 
-  const handleFormSubmit = (e: FormEvent) => {
+  const handleFormSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setFormError(null);
     setFormSuccess(false);
 
     if (!user) {
-      setFormError('Please sign in with your Gmail account to publish wisdom.');
+      setFormError('Please sign in with Google to publish wisdom.');
       return;
     }
-
     if (!translation.trim() || !source.trim()) {
-      setFormError('Please provide at least the English translation and citation source.');
+      setFormError('Please provide the English meaning and a citation source.');
       return;
     }
 
-    const newItem: WisdomItem = {
-      id: `comm-wisdom-${Date.now()}`,
-      type,
-      category,
-      arabic: arabic.trim() || (type === 'ayat' ? 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ' : 'كُلُّ مَعْرُوفٍ صَدَقَةٌ'),
-      translation: translation.trim(),
-      source: source.trim(),
-      reflection: reflection.trim() || `Contributed by ${user.displayName || user.email}`,
-    };
-
-    setCommunityItems((prev) => [newItem, ...prev]);
-    setArabic('');
-    setTranslation('');
-    setSource('');
-    setReflection('');
-    setFormSuccess(true);
-    setTimeout(() => setFormSuccess(false), 4000);
+    try {
+      const headers = await getAuthHeaders();
+      const response = await fetch('/api/wisdom', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...headers },
+        body: JSON.stringify({
+          type,
+          category,
+          arabic: arabic.trim(),
+          translation: translation.trim(),
+          source: source.trim(),
+          reflection: reflection.trim(),
+        }),
+      });
+      const payload = (await response.json()) as { item?: WisdomItem; error?: string };
+      if (!response.ok || !payload.item) {
+        throw new Error(payload.error || 'Could not publish wisdom.');
+      }
+      setCommunityItems((prev) => [payload.item!, ...prev]);
+      setArabic('');
+      setTranslation('');
+      setSource('');
+      setReflection('');
+      setFormSuccess(true);
+      window.setTimeout(() => setFormSuccess(false), 4000);
+    } catch (err) {
+      setFormError(err instanceof Error ? err.message : 'Could not publish wisdom.');
+    }
   };
 
   return (
@@ -373,6 +391,12 @@ export function WisdomArchive({
 
       {/* Wisdom Cards Grid */}
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        {isLoadingCommunity && (
+          <p className="mb-4 text-xs text-[#787F7A]" role="status">Loading community posts...</p>
+        )}
+        {communityError && (
+          <p className="mb-4 text-xs text-[#9A3412] dark:text-[#FBBF24]" role="alert">{communityError}</p>
+        )}
         {filteredItems.map((item) => (
           <article
             key={item.id}
@@ -407,6 +431,11 @@ export function WisdomArchive({
                   <p className="font-ui text-xs font-semibold text-[#1F2421] dark:text-[#F2EFE9]">
                     {item.source}
                   </p>
+                  {item.authorName && (
+                    <p className="font-ui mt-1 text-[11px] text-[#787F7A] dark:text-[#88929A]">
+                      Shared by {item.authorName}
+                    </p>
+                  )}
                   <p className="font-prose mt-1 text-xs italic text-[#5C635E] dark:text-[#A7B0B7]">
                     {item.reflection}
                   </p>
@@ -422,6 +451,7 @@ export function WisdomArchive({
                 </button>
               </div>
             </div>
+            <PostEngagementPanel postId={item.id} title={item.translation} />
           </article>
         ))}
       </div>
