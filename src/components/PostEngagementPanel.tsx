@@ -68,9 +68,10 @@ export function PostEngagementPanel({ postId, title }: PostEngagementPanelProps)
     setIsLoading(true);
     setError(null);
     try {
+      const headers = await getAuthHeaders();
       const [commentsResponse, reactionsResponse] = await Promise.all([
-        fetch(`/api/comments?storyId=${encodeURIComponent(postId)}`),
-        fetch(`/api/reactions?postId=${encodeURIComponent(postId)}`),
+        fetch(`/api/comments?storyId=${encodeURIComponent(postId)}`, { headers }),
+        fetch(`/api/reactions?postId=${encodeURIComponent(postId)}`, { headers }),
       ]);
       if (!commentsResponse.ok) throw new Error('Could not load the discussion.');
       if (!reactionsResponse.ok) throw new Error('Could not load reactions.');
