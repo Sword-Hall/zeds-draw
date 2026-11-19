@@ -35,19 +35,6 @@ import {
   OWNER_EMAIL,
 } from './middleware/auth.ts';
 
-function sanitizeExtension(fileName: string, mimeType: string): string {
-  const ext = path.extname(fileName || '').toLowerCase();
-  const allowedExts = ['.wav', '.mp3', '.m4a', '.ogg', '.aac', '.webm'];
-  if (allowedExts.includes(ext)) return ext;
-  if (mimeType.includes('wav')) return '.wav';
-  if (mimeType.includes('mpeg') || mimeType.includes('mp3')) return '.mp3';
-  if (mimeType.includes('mp4') || mimeType.includes('m4a')) return '.m4a';
-  if (mimeType.includes('ogg')) return '.ogg';
-  if (mimeType.includes('aac')) return '.aac';
-  if (mimeType.includes('webm')) return '.webm';
-  return '.wav';
-}
-
 function sanitizeImageExt(fileName: string, mimeType: string): string {
   const ext = path.extname(fileName || '').toLowerCase();
   if (['.jpg', '.jpeg', '.png', '.webp'].includes(ext)) return ext;
@@ -176,11 +163,21 @@ export function createApiApp(): express.Express {
   const ttsLimit = createRateLimiter(60 * 60 * 1000, 5);
   const storyWriteLimit = createRateLimiter(60 * 60 * 1000, 10);
   const commentWriteLimit = createRateLimiter(60 * 60 * 1000, 5);
+  const requirePersistentStorage: express.RequestHandler = (_req, res, next) => {
+    if (process.env.VERCEL && !isNeonEnabled()) {
+      res.status(503).json({
+        error: 'Persistent storage is not configured. Add DATABASE_URL to the Vercel project environment before uploading or publishing.',
+      });
+      return;
+    }
+    next();
+  };
 
   app.get('/api/health', (_req, res) => {
     res.json({
       ok: true,
-      storage: isNeonEnabled() ? 'neon' : 'local',
+      storage: isNeonEnabled() ? 'neon' : 'local-development-only',
+      persistentStorageReady: isNeonEnabled() || !process.env.VERCEL,
       hasGeminiKey: Boolean(process.env.GEMINI_API_KEY),
     });
   });
@@ -207,7 +204,7 @@ export function createApiApp(): express.Express {
     }
   });
 
-  app.post('/api/attachments', requireOwnerOrAdmin, async (req: AuthenticatedRequest, res) => {
+  app.post('/api/attachments', requireOwnerOrAdmin, requirePersistentStorage, async (req: AuthenticatedRequest, res) => {
     try {
       const { storyId, chapterId, voiceId } = req.body as {
         storyId?: string;
@@ -229,7 +226,7 @@ export function createApiApp(): express.Express {
   });
 
   // Single-request upload (works cleanly within Vercel 4.5MB payload cap)
-  app.post('/api/upload-voice', requireOwnerOrAdmin, voiceUploadLimit, async (req: AuthenticatedRequest, res) => {
+  app.post('/api/upload-voice', requireOwnerOrAdmin, requirePersistentStorage, voiceUploadLimit, async (req: AuthenticatedRequest, res) => {
     try {
       const {
         fileName,
@@ -295,7 +292,7 @@ export function createApiApp(): express.Express {
   });
 
   // Chunked upload endpoints for larger audio files on serverless platforms (Vercel 4.5MB cap)
-  app.post('/api/upload-voice-chunk', requireOwnerOrAdmin, voiceChunkLimit, async (req: AuthenticatedRequest, res) => {
+  app.post('/api/upload-voice-chunk', requireOwnerOrAdmin, requirePersistentStorage, voiceChunkLimit, async (req: AuthenticatedRequest, res) => {
     try {
       const { uploadId, chunkIndex, dataBase64 } = req.body as {
         uploadId?: string;
@@ -320,7 +317,7 @@ export function createApiApp(): express.Express {
     }
   });
 
-  app.post('/api/upload-voice-complete', requireOwnerOrAdmin, voiceUploadLimit, async (req: AuthenticatedRequest, res) => {
+  app.post('/api/upload-voice-complete', requireOwnerOrAdmin, requirePersistentStorage, voiceUploadLimit, async (req: AuthenticatedRequest, res) => {
     try {
       const {
         uploadId,
@@ -389,7 +386,7 @@ export function createApiApp(): express.Express {
     }
   });
 
-  app.post('/api/tts', requireOwnerOrAdmin, ttsLimit, async (req: AuthenticatedRequest, res) => {
+  app.post('/api/tts', requireOwnerOrAdmin, requirePersistentStorage, ttsLimit, async (req: AuthenticatedRequest, res) => {
     try {
       const { text, voiceName, style, label, saveToVault, storyId, chapterId } =
         req.body as {
@@ -496,7 +493,7 @@ export function createApiApp(): express.Express {
     }
   });
 
-  app.delete('/api/voices/:id', requireOwnerOrAdmin, async (req: AuthenticatedRequest, res) => {
+  app.delete('/api/voices/:id', requireOwnerOrAdmin, requirePersistentStorage, async (req: AuthenticatedRequest, res) => {
     try {
       const ok = await deleteVoiceRecord(req.params.id);
       if (!ok) {
@@ -603,7 +600,7 @@ export function createApiApp(): express.Express {
     }
   });
 
-  app.post('/api/stories', requireOwnerOrAdmin, storyWriteLimit, async (req: AuthenticatedRequest, res) => {
+  app.post('/api/stories', requireOwnerOrAdmin, requirePersistentStorage, storyWriteLimit, async (req: AuthenticatedRequest, res) => {
     try {
       const incoming = req.body as {
         id?: string;
@@ -750,7 +747,7 @@ export function createApiApp(): express.Express {
     }
   });
 
-  app.delete('/api/stories/:id', requireOwnerOrAdmin, async (req: AuthenticatedRequest, res) => {
+  app.delete('/api/stories/:id', requireOwnerOrAdmin, requirePersistentStorage, async (req: AuthenticatedRequest, res) => {
     try {
       await removeStory(req.params.id);
       res.json({ ok: true });
@@ -777,7 +774,7 @@ export function createApiApp(): express.Express {
     }
   });
 
-  app.post('/api/comments', commentWriteLimit, async (req, res) => {
+  app.post('/api/comments', requirePersistentStorage, commentWriteLimit, async (req, res) => {
     try {
       const { storyId, displayName, body } = req.body as {
         storyId?: string;
@@ -823,7 +820,7 @@ export function createApiApp(): express.Express {
     }
   });
 
-  app.delete('/api/comments/:id', requireOwnerOrAdmin, async (req: AuthenticatedRequest, res) => {
+  app.delete('/api/comments/:id', requireOwnerOrAdmin, requirePersistentStorage, async (req: AuthenticatedRequest, res) => {
     try {
       const id = Number(req.params.id);
       if (!Number.isInteger(id) || id < 1) {
