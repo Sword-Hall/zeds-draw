@@ -477,56 +477,6 @@ function createExpandedStory(
 }
 
 
-function createStoryboardStory(
-  id: string,
-  title: string,
-  hue: StoryHue,
-  vibe: string,
-  ageRange: string,
-  coverImage: string,
-  description: string,
-  frames: [string, string, string, string, string][]
-): StoryRecord {
-  return {
-    id,
-    title,
-    subtitle: 'A gentle four-frame storyboard for read-aloud storytime',
-    authorName: 'Family Shelf',
-    ageRange,
-    description,
-    coverImage,
-    hue,
-    vibe,
-    tags: ['Storyboard', 'Kids bedtime story', 'Read-aloud', 'Family storytime'],
-    prompts: [
-      {
-        title: 'Picture the Frame',
-        question: `Which frame in “${title}” would you most like to illustrate, and what colors would you choose?`,
-      },
-      {
-        title: 'Quiet Moment',
-        question: `What part of “${title}” felt calmest or kindest to you tonight?`,
-      },
-    ],
-    chapters: frames.map((frame, idx) => ({
-      id: `${id}-${idx + 1}`,
-      chapterNumber: idx + 1,
-      title: frame[0],
-      timeOfDay: frame[1],
-      imageSrc: coverImage,
-      imageAlt: frame[2],
-      caption: `Fig. ${idx + 1} — ${frame[2]}`,
-      visualNote: frame[2],
-      paragraphs: [
-        { id: `${id}-${idx + 1}-p1`, text: frame[3] },
-        { id: `${id}-${idx + 1}-p2`, text: frame[4] },
-      ],
-    })),
-    createdAt: '2026-11-19T04:00:00.000Z',
-    isBuiltIn: true,
-  };
-}
-
 export const ARTWORK_GALLERY = [
   {
     label: 'Courtyard Garden',
