@@ -40,6 +40,7 @@ export interface AuthenticatedUser {
   picture?: string;
   isOwner: boolean;
   isAdmin: boolean;
+  isPublisher: boolean;
 }
 
 export interface AuthenticatedRequest extends Request {
@@ -83,7 +84,8 @@ export async function verifyTokenFromRequest(
     const isOwner = Boolean(
       email && email.toLowerCase() === OWNER_EMAIL.toLowerCase()
     );
-    const isAdmin = isOwner || await isAllowedMember(email);
+    const isPublisher = isOwner || await isAllowedMember(email);
+    const isAdmin = isOwner;
 
     return {
       uid: decoded.uid,
@@ -92,6 +94,7 @@ export async function verifyTokenFromRequest(
       picture: decoded.picture,
       isOwner,
       isAdmin,
+      isPublisher,
     };
   } catch (err) {
     console.warn(
@@ -151,7 +154,32 @@ export async function requireOwnerOrAdmin(
 
 
 /**
- * Middleware: Requires the project owner. Used for granting/revoking admin access.
+ * Middleware: Requires the owner or a member explicitly accepted to publish stories.
+ */
+export async function requirePublisher(
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction
+) {
+  const user = await verifyTokenFromRequest(req);
+  if (!user) {
+    res.status(401).json({
+      error: 'Please sign in with your Google account before publishing.',
+    });
+    return;
+  }
+  if (!user.isPublisher) {
+    res.status(403).json({
+      error: 'Story publishing is limited to the owner and accepted publishers.',
+    });
+    return;
+  }
+  req.user = user;
+  next();
+}
+
+/**
+ * Middleware: Requires the project owner. Used for granting/revoking access and moderation.
  */
 export async function requireOwner(
   req: AuthenticatedRequest,
