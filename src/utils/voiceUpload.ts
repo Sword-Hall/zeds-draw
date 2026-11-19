@@ -1,4 +1,5 @@
 import { StoredVoiceRecord } from '@/types/story';
+import { getAuthToken } from '@/utils/firebase';
 
 // Keep each JSON body safely under Vercel's 4.5MB serverless limit
 const SINGLE_UPLOAD_MAX_BASE64_CHARS = 2_400_000; // ~1.8MB binary
@@ -34,15 +35,19 @@ function readFileAsDataUrl(
   });
 }
 
-function postJsonWithXhr<T>(
+async function postJsonWithXhr<T>(
   url: string,
   bodyPayload: Record<string, unknown>,
   onTransferProgress?: (ratio: number) => void
 ): Promise<T> {
+  const token = await getAuthToken();
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open('POST', url);
     xhr.setRequestHeader('Content-Type', 'application/json');
+    if (token) {
+      xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+    }
 
     xhr.upload.onprogress = (ev) => {
       if (ev.lengthComputable && ev.total > 0) {

@@ -23,6 +23,7 @@ import { FamilyGuide } from '@/components/FamilyGuide';
 import { AuthBar } from '@/components/AuthBar';
 import { ControlPanel } from '@/components/ControlPanel';
 import { WisdomArchive } from '@/components/WisdomArchive';
+import { getAuthHeaders } from '@/utils/firebase';
 
 const OWNER_EMAIL = 'izuku.midoriya.genzi@gmail.com';
 
@@ -162,7 +163,11 @@ export default function App() {
   };
 
   const handleDeleteStory = async (storyId: string) => {
-    await fetch(`/api/stories/${storyId}`, { method: 'DELETE' });
+    const authHeaders = await getAuthHeaders();
+    await fetch(`/api/stories/${storyId}`, {
+      method: 'DELETE',
+      headers: { ...authHeaders },
+    });
     await fetchServerData();
     if (activeStoryId === storyId) {
       setActiveStoryId(BUILT_IN_STORIES[0].id);

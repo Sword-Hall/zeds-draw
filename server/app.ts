@@ -25,6 +25,16 @@ import {
   setStoryAttachment,
   type StoredVoiceRecord,
 } from './storage.ts';
+import {
+  type AuthenticatedRequest,
+  requireAuth,
+  requireOwnerOrAdmin,
+  optionalAuth,
+  addAllowedMember,
+  removeAllowedMember,
+  getAllowedMembers,
+  OWNER_EMAIL,
+} from './middleware/auth.ts';
 
 function sanitizeExtension(fileName: string, mimeType: string): string {
   const ext = path.extname(fileName || '').toLowerCase();
@@ -98,7 +108,7 @@ export function createApiApp(): express.Express {
     }
   });
 
-  app.post('/api/attachments', async (req, res) => {
+  app.post('/api/attachments', requireAuth, async (req: AuthenticatedRequest, res) => {
     try {
       const { storyId, chapterId, voiceId } = req.body as {
         storyId?: string;
@@ -120,7 +130,7 @@ export function createApiApp(): express.Express {
   });
 
   // Single-request upload (works cleanly within Vercel 4.5MB payload cap)
-  app.post('/api/upload-voice', async (req, res) => {
+  app.post('/api/upload-voice', requireAuth, async (req: AuthenticatedRequest, res) => {
     try {
       const {
         fileName,
@@ -194,7 +204,7 @@ export function createApiApp(): express.Express {
   });
 
   // Chunked upload endpoints for larger audio files on serverless platforms (Vercel 4.5MB cap)
-  app.post('/api/upload-voice-chunk', async (req, res) => {
+  app.post('/api/upload-voice-chunk', requireAuth, async (req: AuthenticatedRequest, res) => {
     try {
       const { uploadId, chunkIndex, dataBase64 } = req.body as {
         uploadId?: string;
@@ -216,7 +226,7 @@ export function createApiApp(): express.Express {
     }
   });
 
-  app.post('/api/upload-voice-complete', async (req, res) => {
+  app.post('/api/upload-voice-complete', requireAuth, async (req: AuthenticatedRequest, res) => {
     try {
       const {
         uploadId,
@@ -282,7 +292,7 @@ export function createApiApp(): express.Express {
     }
   });
 
-  app.post('/api/tts', async (req, res) => {
+  app.post('/api/tts', requireAuth, async (req: AuthenticatedRequest, res) => {
     try {
       const { text, voiceName, style, label, saveToVault, storyId, chapterId } =
         req.body as {
@@ -298,6 +308,13 @@ export function createApiApp(): express.Express {
       const cleanText = (text || '').trim();
       if (!cleanText) {
         res.status(400).json({ error: 'Text to narrate is required.' });
+        return;
+      }
+
+      if (cleanText.length > 1500) {
+        res.status(400).json({
+          error: 'Text exceeds maximum limit of 1500 characters per TTS generation.',
+        });
         return;
       }
 
@@ -381,7 +398,7 @@ export function createApiApp(): express.Express {
     }
   });
 
-  app.delete('/api/voices/:id', async (req, res) => {
+  app.delete('/api/voices/:id', requireOwnerOrAdmin, async (req: AuthenticatedRequest, res) => {
     try {
       const ok = await deleteVoiceRecord(req.params.id);
       if (!ok) {
@@ -488,7 +505,7 @@ export function createApiApp(): express.Express {
     }
   });
 
-  app.post('/api/stories', async (req, res) => {
+  app.post('/api/stories', requireAuth, async (req: AuthenticatedRequest, res) => {
     try {
       const incoming = req.body as {
         id?: string;
@@ -626,7 +643,7 @@ export function createApiApp(): express.Express {
     }
   });
 
-  app.delete('/api/stories/:id', async (req, res) => {
+  app.delete('/api/stories/:id', requireOwnerOrAdmin, async (req: AuthenticatedRequest, res) => {
     try {
       await removeStory(req.params.id);
       res.json({ ok: true });
@@ -694,7 +711,7 @@ export function createApiApp(): express.Express {
     }
   });
 
-  app.delete('/api/comments/:id', async (req, res) => {
+  app.delete('/api/comments/:id', requireOwnerOrAdmin, async (req: AuthenticatedRequest, res) => {
     try {
       const id = Number(req.params.id);
       if (!Number.isInteger(id) || id < 1) {
@@ -712,6 +729,31 @@ export function createApiApp(): express.Express {
         err instanceof Error ? err.message : 'Failed to delete kind note.';
       res.status(500).json({ error: message });
     }
+  });
+
+  // Admin member management endpoints (server-authoritative)
+  app.get('/api/admin/members', requireOwnerOrAdmin, (_req: AuthenticatedRequest, res) => {
+    res.json({ owner: OWNER_EMAIL, members: getAllowedMembers() });
+  });
+
+  app.post('/api/admin/members', requireOwnerOrAdmin, (req: AuthenticatedRequest, res) => {
+    const { email } = req.body as { email?: string };
+    if (!email || !email.trim()) {
+      res.status(400).json({ error: 'A valid email address is required.' });
+      return;
+    }
+    addAllowedMember(email);
+    res.json({ ok: true, email: email.trim().toLowerCase() });
+  });
+
+  app.delete('/api/admin/members', requireOwnerOrAdmin, (req: AuthenticatedRequest, res) => {
+    const { email } = req.body as { email?: string };
+    if (!email || !email.trim()) {
+      res.status(400).json({ error: 'A valid email address is required.' });
+      return;
+    }
+    removeAllowedMember(email);
+    res.json({ ok: true, email: email.trim().toLowerCase() });
   });
 
   return app;

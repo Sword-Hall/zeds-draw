@@ -12,7 +12,7 @@ import {
 import { ARTWORK_GALLERY } from '@/data/storyData';
 import { StoredVoiceRecord } from '@/types/story';
 import { uploadVoiceFile } from '@/utils/voiceUpload';
-import { auth, signInWithGoogle, onAuthStateChanged } from '@/utils/firebase';
+import { auth, signInWithGoogle, onAuthStateChanged, getAuthHeaders } from '@/utils/firebase';
 
 interface ShareStoryStudioProps {
   savedVoices: StoredVoiceRecord[];
@@ -205,9 +205,10 @@ export function ShareStoryStudio({
         .map((t) => t.trim())
         .filter(Boolean);
 
+      const authHeaders = await getAuthHeaders();
       const storyRes = await fetch('/api/stories', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', ...authHeaders },
         body: JSON.stringify({
           title: title.trim(),
           authorName: authorName.trim() || user.displayName || 'Verified Storyteller',
@@ -240,7 +241,7 @@ export function ShareStoryStudio({
       } else if (selectedExistingVoiceId) {
         await fetch('/api/attachments', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', ...authHeaders },
           body: JSON.stringify({
             storyId: publishedId,
             voiceId: selectedExistingVoiceId,

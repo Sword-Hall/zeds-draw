@@ -5,9 +5,9 @@
 
 import { useState, useEffect } from 'react';
 import { ArrowLeft, ShieldCheck, Trash2, UserPlus, Users, Database, AlertCircle, CheckCircle, Sparkles } from 'lucide-react';
-import { StoryRecord } from '@/types/story';
 import { KindnessHadith } from '@/data/storyData';
-import { auth, onAuthStateChanged } from '@/utils/firebase';
+import { StoryRecord } from '@/types/story';
+import { auth, onAuthStateChanged, getAuthHeaders } from '@/utils/firebase';
 
 interface ControlPanelProps {
   customStories: StoryRecord[];
@@ -50,6 +50,25 @@ export function ControlPanel({
   }, []);
 
   useEffect(() => {
+    if (!user) return;
+    let cancelled = false;
+    getAuthHeaders().then((headers) => {
+      if (cancelled) return;
+      fetch('/api/admin/members', { headers })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (!cancelled && data?.members && Array.isArray(data.members)) {
+            setAllowedMembers((prev) => Array.from(new Set([...prev, ...data.members])));
+          }
+        })
+        .catch(() => {});
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [user]);
+
+  useEffect(() => {
     try {
       localStorage.setItem(ALLOWED_MEMBERS_KEY, JSON.stringify(allowedMembers));
     } catch {}
@@ -67,19 +86,39 @@ export function ControlPanel({
     return allowedMembers.map((m) => m.toLowerCase()).includes(user.email.toLowerCase());
   })();
 
-  const handleAddMember = (e: React.FormEvent) => {
+  const handleAddMember = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = newMemberEmail.trim().toLowerCase();
     if (!trimmed || allowedMembers.map((m) => m.toLowerCase()).includes(trimmed)) return;
     setAllowedMembers((prev) => [...prev, trimmed]);
     setNewMemberEmail('');
     setStatusMessage(`Added ${trimmed} to allowed control panel members.`);
+    try {
+      const authHeaders = await getAuthHeaders();
+      await fetch('/api/admin/members', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...authHeaders },
+        body: JSON.stringify({ email: trimmed }),
+      });
+    } catch {
+      // Backend sync fallback
+    }
   };
 
-  const handleRemoveMember = (email: string) => {
+  const handleRemoveMember = async (email: string) => {
     if (email.toLowerCase() === OWNER_EMAIL.toLowerCase()) return;
     setAllowedMembers((prev) => prev.filter((m) => m.toLowerCase() !== email.toLowerCase()));
     setStatusMessage(`Removed ${email} from allowed members.`);
+    try {
+      const authHeaders = await getAuthHeaders();
+      await fetch('/api/admin/members', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json', ...authHeaders },
+        body: JSON.stringify({ email }),
+      });
+    } catch {
+      // Backend sync fallback
+    }
   };
 
   const handleDeleteCommunityHadith = (id: string) => {
@@ -90,11 +129,22 @@ export function ControlPanel({
   const handleDeleteStory = async (storyId: string) => {
     if (!window.confirm('Are you sure you want to delete this custom story?')) return;
     try {
-      await fetch(`/api/stories/${storyId}`, { method: 'DELETE' });
+      const authHeaders = await getAuthHeaders();
+      const res = await fetch(`/api/stories/${storyId}`, {
+        method: 'DELETE',
+        headers: {
+          ...authHeaders,
+        },
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || 'Failed to delete story');
+      }
       await onRefreshData();
       setStatusMessage('Successfully deleted custom story.');
-    } catch {
-      setStatusMessage('Failed to delete story.');
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to delete story.';
+      setStatusMessage(msg);
     }
   };
 

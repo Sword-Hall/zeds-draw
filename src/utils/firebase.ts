@@ -17,5 +17,19 @@ export async function signOutUser(): Promise<void> {
   await signOut(auth);
 }
 
+export async function getAuthToken(): Promise<string | null> {
+  const user = auth.currentUser;
+  if (!user) return null;
+  return await user.getIdToken();
+}
+
+export async function getAuthHeaders(): Promise<Record<string, string>> {
+  const token = await getAuthToken();
+  if (token) {
+    return { Authorization: `Bearer ${token}` };
+  }
+  return {};
+}
+
 export { onAuthStateChanged };
 export type { User };

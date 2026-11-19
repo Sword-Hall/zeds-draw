@@ -26,6 +26,7 @@ import {
 } from '@/types/story';
 import { AudioTrackPlayer } from '@/components/AudioTrackPlayer';
 import { uploadVoiceFile } from '@/utils/voiceUpload';
+import { getAuthHeaders } from '@/utils/firebase';
 
 interface VoiceStudioProps {
   stories: StoryRecord[];
@@ -348,9 +349,10 @@ export function VoiceStudio({
   };
 
   const handleDetachSlot = async (storyId: string, chapterId?: string) => {
+    const authHeaders = await getAuthHeaders();
     await fetch('/api/attachments', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...authHeaders },
       body: JSON.stringify({
         storyId,
         chapterId: chapterId && chapterId !== 'full' ? chapterId : undefined,
@@ -381,9 +383,10 @@ export function VoiceStudio({
     };
     if (!target.storyId) return;
 
+    const authHeaders = await getAuthHeaders();
     await fetch('/api/attachments', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...authHeaders },
       body: JSON.stringify({
         storyId: target.storyId,
         chapterId: target.chapterId === 'full' ? undefined : target.chapterId,
@@ -394,7 +397,11 @@ export function VoiceStudio({
   };
 
   const handleDeleteVoice = async (voiceId: string) => {
-    await fetch(`/api/voices/${voiceId}`, { method: 'DELETE' });
+    const authHeaders = await getAuthHeaders();
+    await fetch(`/api/voices/${voiceId}`, {
+      method: 'DELETE',
+      headers: { ...authHeaders },
+    });
     await onRefreshData();
   };
 
