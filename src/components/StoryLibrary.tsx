@@ -196,7 +196,7 @@ export function StoryLibrary({
               >
                 <Mic className="h-4 w-4 text-[#1B5E43] dark:text-[#4CA882]" aria-hidden="true" />
                 <span>Voice Studio</span>
-              </button>
+              </button>}
               {canPublishStories && <button
                 type="button"
                 onClick={onOpenShareStory}
