@@ -811,7 +811,7 @@ export function createApiApp(): express.Express {
     }
   });
 
-  app.post('/api/comments', requirePersistentStorage, commentWriteLimit, async (req, res) => {
+  app.post('/api/comments', requireOwnerOrAdmin, requirePersistentStorage, commentWriteLimit, async (req, res) => {
     try {
       const { storyId, displayName, body } = req.body as {
         storyId?: string;
