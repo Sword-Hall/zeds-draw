@@ -86,6 +86,12 @@ export async function uploadVoiceFile({
   notes,
   onProgress,
 }: UploadVoiceParams): Promise<StoredVoiceRecord> {
+  if (file.size <= 0) throw new Error('The selected audio file is empty.');
+  if (file.size > 8 * 1024 * 1024) throw new Error('Audio files must be 8 MB or smaller.');
+  const extension = file.name.split('.').pop()?.toLowerCase();
+  if (!['wav', 'mp3', 'm4a', 'ogg', 'aac', 'webm'].includes(extension || '')) {
+    throw new Error('Please choose a WAV, MP3, M4A, OGG, AAC, or WebM audio file.');
+  }
   onProgress?.(4, 'Reading audio file...');
 
   const dataUrl = await readFileAsDataUrl(file, (ratio) => {
