@@ -4,9 +4,25 @@
  */
 
 import { FormEvent, useEffect, useState } from 'react';
-import { BookOpenText, Plus, RotateCcw, Sprout, Trash2, ShieldCheck, LogIn, Sparkles } from 'lucide-react';
+import {
+  BookOpenText,
+  Plus,
+  RotateCcw,
+  Sprout,
+  Trash2,
+  ShieldCheck,
+  LogIn,
+  Sparkles,
+  Loader2,
+} from 'lucide-react';
 import { KINDNESS_HADITHS, KINDNESS_PRESETS, KindnessHadith } from '@/data/storyData';
-import { auth, signInWithGoogle, onAuthStateChanged } from '@/utils/firebase';
+import { CommunityWisdomItem } from '@/types/story';
+import {
+  auth,
+  signInWithGoogle,
+  onAuthStateChanged,
+  getAuthHeaders,
+} from '@/utils/firebase';
 import { DailyHadithWidget } from '@/components/DailyHadithWidget';
 import { ContactDeveloperModal } from '@/components/ContactDeveloperModal';
 
@@ -16,9 +32,16 @@ interface KindnessSeed {
   plantedAt: string;
 }
 
+interface KindnessGardenProps {
+  communityWisdom?: CommunityWisdomItem[];
+  pinnedHadithId?: string;
+  isAuthorizedAdmin?: boolean;
+  onRefreshWisdom?: () => Promise<void>;
+  onPinnedChange?: (nextId: string) => void;
+}
+
 const STORAGE_KEY = 'zayd_kindness_seeds_v1';
-const COMMUNITY_HADITHS_KEY = 'zayd_community_hadiths_v1';
-const OWNER_EMAIL = 'izuku.midoriya.genzi@gmail.com';
+const MAX_COMMUNITY_WISDOM = 300;
 
 const GROWTH_STAGES = [
   { min: 0, label: 'Ready Soil', summary: 'Plant your first seed of kindness today.' },
@@ -36,7 +59,13 @@ function getGrowthStage(count: number) {
   return active;
 }
 
-export function KindnessGarden() {
+export function KindnessGarden({
+  communityWisdom = [],
+  pinnedHadithId = 'every-good-deed',
+  isAuthorizedAdmin = false,
+  onRefreshWisdom,
+  onPinnedChange,
+}: KindnessGardenProps) {
   const [user, setUser] = useState<import('firebase/auth').User | null>(null);
   const [isSigningIn, setIsSigningIn] = useState(false);
   const [isOrderModalOpen, setIsOrderModalOpen] = useState(false);
@@ -57,32 +86,33 @@ export function KindnessGarden() {
   });
   const [inputText, setInputText] = useState('');
 
-  const [communityHadiths, setCommunityHadiths] = useState<KindnessHadith[]>(() => {
-    try {
-      const saved = localStorage.getItem(COMMUNITY_HADITHS_KEY);
-      if (saved) return JSON.parse(saved) as KindnessHadith[];
-    } catch {}
-    return [];
-  });
-
+  const [localItems, setLocalItems] = useState<CommunityWisdomItem[]>([]);
   const [hadithArabic, setHadithArabic] = useState('');
   const [hadithTranslation, setHadithTranslation] = useState('');
   const [hadithSource, setHadithSource] = useState('');
   const [hadithReflection, setHadithReflection] = useState('');
   const [hadithError, setHadithError] = useState<string | null>(null);
   const [hadithSuccess, setHadithSuccess] = useState(false);
+  const [isSubmittingHadith, setIsSubmittingHadith] = useState(false);
+
+  const effectiveWisdom =
+    communityWisdom.length > 0 || onRefreshWisdom ? communityWisdom : localItems;
+
+  useEffect(() => {
+    if (onRefreshWisdom) return;
+    fetch('/api/wisdom')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.items) setLocalItems(data.items);
+      })
+      .catch(() => {});
+  }, [onRefreshWisdom]);
 
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(seeds));
     } catch {}
   }, [seeds]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(COMMUNITY_HADITHS_KEY, JSON.stringify(communityHadiths));
-    } catch {}
-  }, [communityHadiths]);
 
   const addSeed = (text: string) => {
     const trimmed = text.trim();
@@ -114,7 +144,7 @@ export function KindnessGarden() {
     setSeeds([]);
   };
 
-  const handleHadithSubmit = (e: FormEvent) => {
+  const handleHadithSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setHadithError(null);
     setHadithSuccess(false);
@@ -129,39 +159,63 @@ export function KindnessGarden() {
       return;
     }
 
-    const newHadith: KindnessHadith = {
-      id: `comm-${Date.now()}`,
-      arabic: hadithArabic.trim() || 'كُلُّ مَعْرُوفٍ صَدَقَةٌ',
-      translation: hadithTranslation.trim(),
-      source: hadithSource.trim(),
-      reflection: hadithReflection.trim() || 'Shared by community member.',
-    };
+    setIsSubmittingHadith(true);
+    try {
+      const authHeaders = await getAuthHeaders();
+      const res = await fetch('/api/wisdom', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...authHeaders },
+        body: JSON.stringify({
+          type: 'hadith',
+          category: 'Kindness',
+          arabic: hadithArabic.trim(),
+          translation: hadithTranslation.trim(),
+          source: hadithSource.trim(),
+          reflection: hadithReflection.trim(),
+          showInGarden: true,
+        }),
+      });
+      const payload = (await res.json().catch(() => ({}))) as {
+        item?: CommunityWisdomItem;
+        error?: string;
+      };
+      if (!res.ok || !payload.item) {
+        throw new Error(payload.error || 'Could not publish Hadith.');
+      }
 
-    setCommunityHadiths((prev) => [newHadith, ...prev]);
-    setHadithArabic('');
-    setHadithTranslation('');
-    setHadithSource('');
-    setHadithReflection('');
-    setHadithSuccess(true);
-    setTimeout(() => setHadithSuccess(false), 4000);
+      if (onRefreshWisdom) {
+        await onRefreshWisdom();
+      } else {
+        setLocalItems((prev) => [payload.item!, ...prev]);
+      }
+
+      setHadithArabic('');
+      setHadithTranslation('');
+      setHadithSource('');
+      setHadithReflection('');
+      setHadithSuccess(true);
+      setTimeout(() => setHadithSuccess(false), 4000);
+    } catch (err) {
+      setHadithError(err instanceof Error ? err.message : 'Unable to save Hadith.');
+    } finally {
+      setIsSubmittingHadith(false);
+    }
   };
 
-  const isAuthorizedOwner = (() => {
-    if (!user || !user.email) return false;
-    if (user.email.toLowerCase() === OWNER_EMAIL.toLowerCase()) return true;
-    try {
-      const saved = localStorage.getItem('zayd_allowed_members_v1');
-      if (saved) {
-        const members = JSON.parse(saved) as string[];
-        return members.map((m) => m.toLowerCase()).includes(user.email.toLowerCase());
-      }
-    } catch {}
-    return false;
-  })();
+  const gardenHadiths: KindnessHadith[] = effectiveWisdom
+    .filter((item) => item.type === 'hadith' && item.showInGarden !== false)
+    .map((item) => ({
+      id: item.id,
+      arabic: item.arabic,
+      translation: item.translation,
+      source: item.source,
+      reflection: item.reflection,
+    }));
 
   const stage = getGrowthStage(seeds.length);
   const count = seeds.length;
-  const allHadiths = [...communityHadiths, ...KINDNESS_HADITHS];
+  const allHadiths = [...gardenHadiths, ...KINDNESS_HADITHS];
+  const nearFreeLimit = effectiveWisdom.length >= MAX_COMMUNITY_WISDOM * 0.85;
 
   return (
     <section
@@ -174,7 +228,7 @@ export function KindnessGarden() {
         <div className="mb-8 rounded-2xl border border-[#1B5E43]/30 bg-gradient-to-r from-[#1B5E43]/10 via-[#FAF9F6] to-[#1B5E43]/5 p-6 sm:p-8 dark:border-[#4CA882]/30 dark:from-[#4CA882]/15 dark:via-[#11161B] dark:to-[#4CA882]/5">
           <div className="flex flex-wrap items-center justify-between gap-6">
             <div className="max-w-xl">
-              <div className="inline-flex items-center gap-1.5 rounded-full bg-[#1B5E43] px-3 py-1 text-[11px] font-semibold text-white dark:bg-[#4CA882] dark:text-[#11161B] mb-3">
+              <div className="mb-3 inline-flex items-center gap-1.5 rounded bg-[#1B5E43] px-3 py-1 text-[11px] font-semibold text-white dark:bg-[#4CA882] dark:text-[#11161B]">
                 <Sparkles className="h-3 w-3" />
                 <span>Custom Family Keepsake</span>
               </div>
@@ -182,7 +236,7 @@ export function KindnessGarden() {
                 Order a Custom Storybook for Your Children
               </h3>
               <p className="font-prose mt-2 text-sm text-[#5C635E] dark:text-[#A7B0B7]">
-                Commission a personalized illustrated book featuring your child’s name, custom values, and illustrations. Contact the developer today!
+                Commission a personalized illustrated book featuring your child’s name, custom values, and character illustrations based on their photos.
               </p>
             </div>
             <button
@@ -455,7 +509,12 @@ export function KindnessGarden() {
 
         {/* Daily Hadith & Pinned Favorite Widget */}
         <div className="mt-10">
-          <DailyHadithWidget isAuthorizedOwner={isAuthorizedOwner} />
+          <DailyHadithWidget
+            isAuthorizedOwner={isAuthorizedAdmin}
+            hadiths={allHadiths}
+            pinnedHadithId={pinnedHadithId}
+            onPinnedChange={onPinnedChange}
+          />
         </div>
 
         {/* Prophetic Hadiths on Kindness & Garden of Wisdom */}
@@ -477,7 +536,7 @@ export function KindnessGarden() {
             </div>
 
             {user ? (
-              <div className="font-ui text-xs text-[#1B5E43] dark:text-[#4CA882] flex items-center gap-1.5">
+              <div className="font-ui flex items-center gap-1.5 text-xs text-[#1B5E43] dark:text-[#4CA882]">
                 <ShieldCheck className="h-4 w-4" />
                 <span>Verified Gmail — You can post Hadiths below</span>
               </div>
@@ -489,7 +548,9 @@ export function KindnessGarden() {
                   setIsSigningIn(true);
                   try {
                     await signInWithGoogle();
-                  } catch {} finally {
+                  } catch {
+                    setHadithError('Google sign-in was cancelled or blocked.');
+                  } finally {
                     setIsSigningIn(false);
                   }
                 }}
@@ -501,15 +562,24 @@ export function KindnessGarden() {
             )}
           </div>
 
+          {nearFreeLimit && (
+            <div className="mb-4 rounded-lg border border-[#9A3412]/30 bg-[#9A3412]/10 px-4 py-2.5 text-xs text-[#9A3412] dark:text-[#FBBF24]">
+              Free-tier capacity notice: {effectiveWisdom.length} / {MAX_COMMUNITY_WISDOM} community wisdom items stored. Admins can manage entries in Control Panel.
+            </div>
+          )}
+
           {/* Contribute Hadith Form */}
           {user && (
-            <form onSubmit={handleHadithSubmit} className="mb-8 rounded-xl border border-[#1B5E43]/30 bg-[#1B5E43]/5 p-5 dark:border-[#4CA882]/30 dark:bg-[#4CA882]/10">
+            <form
+              onSubmit={handleHadithSubmit}
+              className="mb-8 rounded-xl border border-[#1B5E43]/30 bg-[#1B5E43]/5 p-5 dark:border-[#4CA882]/30 dark:bg-[#4CA882]/10"
+            >
               <h4 className="font-display mb-3 text-sm font-semibold text-[#1F2421] dark:text-[#F2EFE9]">
                 Contribute to the Garden of Wisdom
               </h4>
               {hadithSuccess && (
                 <div className="mb-3 rounded-lg bg-[#1B5E43] px-3 py-2 text-xs font-medium text-white dark:bg-[#4CA882] dark:text-[#11161B]">
-                  Alhamdulillah! Your Hadith has been added to the Garden of Wisdom.
+                  Alhamdulillah! Your Hadith has been saved and shared to the Garden of Wisdom.
                 </div>
               )}
               {hadithError && (
@@ -519,7 +589,7 @@ export function KindnessGarden() {
               )}
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
-                  <label className="font-ui block mb-1 text-xs font-medium text-[#5C635E] dark:text-[#A7B0B7]">
+                  <label className="font-ui mb-1 block text-xs font-medium text-[#5C635E] dark:text-[#A7B0B7]">
                     Arabic Text (Optional)
                   </label>
                   <input
@@ -532,7 +602,7 @@ export function KindnessGarden() {
                   />
                 </div>
                 <div>
-                  <label className="font-ui block mb-1 text-xs font-medium text-[#5C635E] dark:text-[#A7B0B7]">
+                  <label className="font-ui mb-1 block text-xs font-medium text-[#5C635E] dark:text-[#A7B0B7]">
                     Hadith Citation (Book / Source / Collection) *
                   </label>
                   <input
@@ -546,7 +616,7 @@ export function KindnessGarden() {
                 </div>
               </div>
               <div className="mt-3">
-                <label className="font-ui block mb-1 text-xs font-medium text-[#5C635E] dark:text-[#A7B0B7]">
+                <label className="font-ui mb-1 block text-xs font-medium text-[#5C635E] dark:text-[#A7B0B7]">
                   English Translation (Required)
                 </label>
                 <input
@@ -559,7 +629,7 @@ export function KindnessGarden() {
                 />
               </div>
               <div className="mt-3">
-                <label className="font-ui block mb-1 text-xs font-medium text-[#5C635E] dark:text-[#A7B0B7]">
+                <label className="font-ui mb-1 block text-xs font-medium text-[#5C635E] dark:text-[#A7B0B7]">
                   Family Reflection / Lesson
                 </label>
                 <input
@@ -573,10 +643,19 @@ export function KindnessGarden() {
               <div className="mt-4 flex justify-end">
                 <button
                   type="submit"
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[#1B5E43] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#144834] dark:bg-[#4CA882] dark:text-[#11161B]"
+                  disabled={isSubmittingHadith}
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-[#1B5E43] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#144834] disabled:opacity-60 dark:bg-[#4CA882] dark:text-[#11161B]"
                 >
-                  <Plus className="h-3.5 w-3.5" />
-                  <span>Publish Hadith to Garden</span>
+                  {isSubmittingHadith ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Plus className="h-3.5 w-3.5" />
+                  )}
+                  <span>
+                    {isSubmittingHadith
+                      ? 'Publishing...'
+                      : 'Publish Hadith to Garden'}
+                  </span>
                 </button>
               </div>
             </form>
