@@ -115,16 +115,17 @@ export function ShareStoryStudio({
         canvas.height = Math.max(1, Math.round(img.height * scale));
         const ctx = canvas.getContext('2d');
         if (!ctx) {
-          setCoverUpload({
-            fileName: file.name,
-            mimeType: file.type || 'image/jpeg',
-            dataBase64: rawDataUrl,
-          });
-          setCoverImageUrl(rawDataUrl);
+          setErrorMessage('This image is too large to upload. Please choose an image smaller than 1 MB.');
           return;
         }
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.85);
+        const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+        const base64Payload = compressedDataUrl.split(',')[1] || '';
+        const compressedBytes = Math.floor((base64Payload.length * 3) / 4);
+        if (compressedBytes > 1024 * 1024) {
+          setErrorMessage('The compressed cover image is still over 1 MB. Please choose a smaller image.');
+          return;
+        }
         setCoverUpload({
           fileName: file.name.replace(/\.[^.]+$/, '.jpg'),
           mimeType: 'image/jpeg',
