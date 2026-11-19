@@ -28,6 +28,7 @@ import {
 import {
   type AuthenticatedRequest,
   requireOwnerOrAdmin,
+  requireOwner,
   addAllowedMember,
   removeAllowedMember,
   getAllowedMembers,
@@ -877,11 +878,11 @@ export function createApiApp(): express.Express {
   });
 
   // Admin member management endpoints (server-authoritative)
-  app.get('/api/admin/members', requireOwnerOrAdmin, (_req: AuthenticatedRequest, res) => {
+  app.get('/api/admin/members', requireOwner, (_req: AuthenticatedRequest, res) => {
     res.json({ owner: OWNER_EMAIL, members: getAllowedMembers() });
   });
 
-  app.post('/api/admin/members', requireOwnerOrAdmin, (req: AuthenticatedRequest, res) => {
+  app.post('/api/admin/members', requireOwner, (req: AuthenticatedRequest, res) => {
     const { email } = req.body as { email?: string };
     const normalizedEmail = (email || '').trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
@@ -896,7 +897,7 @@ export function createApiApp(): express.Express {
     res.json({ ok: true, email: normalizedEmail });
   });
 
-  app.delete('/api/admin/members', requireOwnerOrAdmin, (req: AuthenticatedRequest, res) => {
+  app.delete('/api/admin/members', requireOwner, (req: AuthenticatedRequest, res) => {
     const { email } = req.body as { email?: string };
     if (!email || !email.trim()) {
       res.status(400).json({ error: 'A valid email address is required.' });
