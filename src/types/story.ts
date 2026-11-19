@@ -36,6 +36,7 @@ export interface StoryRecord {
   title: string;
   subtitle: string;
   authorName: string;
+  authorEmail?: string;
   ageRange: string;
   description: string;
   coverImage: string;
@@ -55,8 +56,64 @@ export interface StoryCommentRecord {
   body: string;
   createdAt: string;
   parentId?: number;
-  authorUid?: string;
+  isMine?: boolean;
+}
+
+export interface CommunityWisdomItem {
+  id: string;
+  type: 'ayat' | 'hadith';
+  category:
+    | 'Kindness'
+    | 'Charity (Sadaqah)'
+    | 'Patience (Sabr)'
+    | 'Gratitude (Shukr)'
+    | 'Character & Truth'
+    | 'Knowledge & Wisdom';
+  arabic: string;
+  translation: string;
+  source: string;
+  reflection: string;
+  showInGarden?: boolean;
+  authorName?: string;
   authorEmail?: string;
+  createdAt: string;
+}
+
+export interface BookOrderImage {
+  fileName: string;
+  mimeType: string;
+  dataUrl: string;
+}
+
+export interface BookOrderRecord {
+  id: string;
+  parentName: string;
+  childName: string;
+  storyTheme: string;
+  specialNotes: string;
+  customerEmail: string;
+  childImages: BookOrderImage[];
+  createdAt: string;
+}
+
+export interface AdminStats {
+  storageMode: 'neon' | 'local';
+  storiesCount: number;
+  voicesCount: number;
+  commentsCount: number;
+  wisdomCount: number;
+  ordersCount: number;
+  membersCount: number;
+  estimatedBytes: number;
+  quotaBytes: number;
+}
+
+export interface AuthStatusResponse {
+  authenticated: boolean;
+  email: string | null;
+  name: string | null;
+  isOwner: boolean;
+  isAdmin: boolean;
 }
 
 export interface StudioVoicePreset {
