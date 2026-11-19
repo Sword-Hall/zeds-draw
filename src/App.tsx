@@ -301,7 +301,7 @@ export default function App() {
           {/* Zone 3: 1 primary CTA & AuthBar */}
           <div className="flex items-center gap-3 shrink-0">
             <AuthBar onAuthChange={(u) => setAuthUser(u)} />
-            {canManageContent && <button
+            {canPublishStories && <button
               type="button"
               onClick={() => navigateToView('share')}
               className="inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-[#1B5E43] px-4 py-2 text-xs font-medium text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#144834] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B5E43] dark:bg-[#4CA882] dark:text-[#11161B] dark:hover:bg-[#3D9370]"
@@ -338,7 +338,8 @@ export default function App() {
           >
             Read
           </button>
-          {canManageContent && (          <button
+          {canManageContent && (
+          <button
             type="button"
             onClick={() => handleOpenVoiceStudio()}
             className={`font-ui min-h-[34px] rounded-md text-center text-xs font-medium transition-colors ${
@@ -348,7 +349,7 @@ export default function App() {
             }`}
           >
             Voices
-          </button>)}}
+          </button>)}
           <button
             type="button"
             onClick={() => navigateToView('kindness')}
