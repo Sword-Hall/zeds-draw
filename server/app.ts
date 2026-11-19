@@ -678,6 +678,11 @@ export function createApiApp(): express.Express {
 
   app.post('/api/stories', requirePublisher, requirePersistentStorage, async (req: AuthenticatedRequest, res) => {
     try {
+      const storyRateKey = `stories:${req.user?.uid || req.ip}`;
+      if (!checkRateLimit(storyRateKey, 10, 60 * 60 * 1000)) {
+        res.status(429).json({ error: 'Hourly story publishing limit reached (10 per hour).' });
+        return;
+      }
       const incoming = req.body as {
         id?: string;
         title?: string;
@@ -904,6 +909,11 @@ export function createApiApp(): express.Express {
 
   app.post('/api/comments', requireAuth, requirePersistentStorage, async (req: AuthenticatedRequest, res) => {
     try {
+      const commentRateKey = `comments:${req.user?.uid || req.ip}`;
+      if (!checkRateLimit(commentRateKey, 20, 60 * 60 * 1000)) {
+        res.status(429).json({ error: 'Hourly discussion limit reached (20 comments or replies).' });
+        return;
+      }
       const { storyId, parentId, body } = req.body as {
         storyId?: string;
         parentId?: number;
@@ -998,7 +1008,7 @@ export function createApiApp(): express.Express {
         getAppSetting(PINNED_HADITH_SETTING_KEY, DEFAULT_PINNED_HADITH_ID),
       ]);
       res.json({
-        items: items.map(({ authorUid: _authorUid, ...item }) => item),
+        items: items.map(({ authorUid: _authorUid, authorEmail: _authorEmail, ...item }) => item),
         pinnedHadithId,
       });
     } catch (err) {
@@ -1199,11 +1209,11 @@ export function createApiApp(): express.Express {
       ]);
       res.json({
         counts: {
-          stories: stories.length,
-          wisdomPosts: wisdom.length,
-          comments: comments.length,
-          voices: voices.length,
-          orders: orders.length,
+          stories: stats.storiesCount,
+          wisdomPosts: stats.wisdomCount,
+          comments: stats.commentsCount,
+          voices: stats.voicesCount,
+          orders: stats.ordersCount,
         },
         stats,
         recentWisdom: wisdom.slice(0, 50).map(({ authorUid: _authorUid, ...item }) => item),
@@ -1308,8 +1318,17 @@ export function createApiApp(): express.Express {
     try {
       const { email } = req.body as { email?: string };
       const clean = (email || '').trim().toLowerCase();
-      if (!clean || !clean.includes('@')) {
-        res.status(400).json({ error: 'A valid email address is required.' });
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean) || clean === OWNER_EMAIL.toLowerCase()) {
+        res.status(400).json({ error: 'Enter a valid email address other than the owner account.' });
+        return;
+      }
+      const currentMembers = await getAllowedMembers();
+      if (currentMembers.some((member) => member.toLowerCase() === clean)) {
+        res.status(409).json({ error: 'This publisher is already accepted.' });
+        return;
+      }
+      if (currentMembers.filter((member) => member.toLowerCase() !== OWNER_EMAIL.toLowerCase()).length >= 10) {
+        res.status(429).json({ error: 'A maximum of 10 additional accepted publishers is allowed.' });
         return;
       }
       const members = await addAllowedMember(clean);
