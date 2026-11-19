@@ -20,6 +20,7 @@ const ATTACHMENTS_FILE = path.join(DATA_DIR, 'attachments.json');
 const COMMENTS_FILE = path.join(DATA_DIR, 'comments.json');
 const WISDOM_POSTS_FILE = path.join(DATA_DIR, 'wisdom_posts.json');
 const ACCEPTED_MEMBERS_FILE = path.join(DATA_DIR, 'accepted_members.json');
+const REACTIONS_FILE = path.join(DATA_DIR, 'reactions.json');
 
 export interface StoryCommentRecord {
   id: number;
@@ -43,6 +44,20 @@ export interface WisdomPostRecord {
   authorName: string;
   authorUid: string;
   createdAt: string;
+}
+
+export type PostReactionKind = 'like' | 'love' | 'insightful';
+
+export interface PostReactionRecord {
+  postId: string;
+  userUid: string;
+  reaction: PostReactionKind;
+  createdAt: string;
+}
+
+export interface PostReactionSummary {
+  counts: Record<PostReactionKind, number>;
+  mine: PostReactionKind | null;
 }
 
 export interface StoredVoiceRecord {
@@ -196,6 +211,18 @@ export async function ensureNeonSchema(): Promise<void> {
           email TEXT PRIMARY KEY,
           created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         )
+      `;
+      await sql`
+        CREATE TABLE IF NOT EXISTS post_reactions (
+          post_id TEXT NOT NULL,
+          user_uid TEXT NOT NULL,
+          reaction TEXT NOT NULL CHECK (reaction IN ('like', 'love', 'insightful')),
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          PRIMARY KEY (post_id, user_uid)
+        )
+      `;
+      await sql`
+        CREATE INDEX IF NOT EXISTS post_reactions_post_idx ON post_reactions (post_id)
       `;
     })().catch((err) => {
       schemaReadyPromise = null;
@@ -912,6 +939,116 @@ export async function deleteStoryComment(
   const next = all.filter((comment) => comment.id !== id && comment.parentId !== id);
   writeLocalJson(COMMENTS_FILE, next);
   return true;
+}
+
+export async function listAllStoryComments(): Promise<StoryCommentRecord[]> {
+  if (isNeonEnabled()) {
+    await ensureNeonSchema();
+    const sql = getSql();
+    const rows = await sql`
+      SELECT id, story_id, display_name, body, created_at, parent_id, author_uid, author_email
+      FROM story_comments
+      ORDER BY created_at DESC, id DESC
+      LIMIT 500
+    `;
+    return rows.map((row) => ({
+      id: Number(row.id),
+      storyId: String(row.story_id),
+      displayName: String(row.display_name),
+      body: String(row.body),
+      createdAt: new Date(String(row.created_at)).toISOString(),
+      parentId: row.parent_id == null ? undefined : Number(row.parent_id),
+      authorUid: row.author_uid == null ? undefined : String(row.author_uid),
+      authorEmail: row.author_email == null ? undefined : String(row.author_email),
+    }));
+  }
+  return readLocalJson<StoryCommentRecord[]>(COMMENTS_FILE, [])
+    .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
+    .slice(0, 500);
+}
+
+export async function deleteWisdomPost(id: string): Promise<boolean> {
+  if (isNeonEnabled()) {
+    await ensureNeonSchema();
+    const sql = getSql();
+    const rows = await sql`DELETE FROM wisdom_posts WHERE id = ${id} RETURNING id`;
+    if (!rows.length) return false;
+    await sql`DELETE FROM story_comments WHERE story_id = ${id}`;
+    await sql`DELETE FROM post_reactions WHERE post_id = ${id}`;
+    return true;
+  }
+  const posts = readLocalJson<WisdomPostRecord[]>(WISDOM_POSTS_FILE, []);
+  const next = posts.filter((post) => post.id !== id);
+  if (next.length === posts.length) return false;
+  writeLocalJson(WISDOM_POSTS_FILE, next);
+  const comments = readLocalJson<StoryCommentRecord[]>(COMMENTS_FILE, []);
+  writeLocalJson(COMMENTS_FILE, comments.filter((comment) => comment.storyId !== id));
+  const reactions = readLocalJson<PostReactionRecord[]>(REACTIONS_FILE, []);
+  writeLocalJson(REACTIONS_FILE, reactions.filter((reaction) => reaction.postId !== id));
+  return true;
+}
+
+export async function getPostReactionSummary(
+  postId: string,
+  userUid: string
+): Promise<PostReactionSummary> {
+  const counts: Record<PostReactionKind, number> = { like: 0, love: 0, insightful: 0 };
+  let mine: PostReactionKind | null = null;
+  if (isNeonEnabled()) {
+    await ensureNeonSchema();
+    const sql = getSql();
+    const rows = await sql`
+      SELECT reaction, COUNT(*)::int AS count
+      FROM post_reactions WHERE post_id = ${postId}
+      GROUP BY reaction
+    `;
+    for (const row of rows) {
+      if (row.reaction === 'like' || row.reaction === 'love' || row.reaction === 'insightful') {
+        counts[row.reaction] = Number(row.count);
+      }
+    }
+    const mineRows = await sql`
+      SELECT reaction FROM post_reactions WHERE post_id = ${postId} AND user_uid = ${userUid}
+      LIMIT 1
+    `;
+    if (mineRows[0] && (mineRows[0].reaction === 'like' || mineRows[0].reaction === 'love' || mineRows[0].reaction === 'insightful')) {
+      mine = mineRows[0].reaction;
+    }
+    return { counts, mine };
+  }
+  const reactions = readLocalJson<PostReactionRecord[]>(REACTIONS_FILE, []).filter((item) => item.postId === postId);
+  for (const item of reactions) counts[item.reaction] += 1;
+  mine = reactions.find((item) => item.userUid === userUid)?.reaction ?? null;
+  return { counts, mine };
+}
+
+export async function setPostReaction(
+  postId: string,
+  userUid: string,
+  reaction: PostReactionKind | null
+): Promise<PostReactionSummary> {
+  if (isNeonEnabled()) {
+    await ensureNeonSchema();
+    const sql = getSql();
+    if (reaction === null) {
+      await sql`DELETE FROM post_reactions WHERE post_id = ${postId} AND user_uid = ${userUid}`;
+    } else {
+      await sql`
+        INSERT INTO post_reactions (post_id, user_uid, reaction)
+        VALUES (${postId}, ${userUid}, ${reaction})
+        ON CONFLICT (post_id, user_uid)
+        DO UPDATE SET reaction = EXCLUDED.reaction, created_at = NOW()
+      `;
+    }
+    return getPostReactionSummary(postId, userUid);
+  }
+  const all = readLocalJson<PostReactionRecord[]>(REACTIONS_FILE, []);
+  const withoutMine = all.filter((item) => !(item.postId === postId && item.userUid === userUid));
+  if (reaction) {
+    withoutMine.push({ postId, userUid, reaction, createdAt: new Date().toISOString() });
+  }
+  writeLocalJson(REACTIONS_FILE, withoutMine);
+  return getPostReactionSummary(postId, userUid);
 }
 
 export function getMimeTypeForFilename(filename: string): string {
