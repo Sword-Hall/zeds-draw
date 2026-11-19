@@ -6,32 +6,42 @@ dotenv.config({ path: ['.env.local', '.env'], quiet: true });
 import { GoogleGenAI } from '@google/genai';
 import {
   assembleVoiceChunks,
+  addAcceptedMemberEmail,
   createStoryComment,
+  createWisdomPost,
+  deleteWisdomPost,
+  getPostReactionSummary,
   deleteStoryComment,
   deleteVoiceRecord,
   getAudioBinary,
   getCoverAsset,
   getMimeTypeForFilename,
   isNeonEnabled,
+  listAllStoryComments,
   listAttachments,
   listStories,
   listStoryComments,
+  listWisdomPosts,
   listVoices,
+  removeAcceptedMemberEmail,
   removeStory,
   saveCoverAsset,
   saveStory,
   saveVoiceChunk,
   saveVoiceRecord,
+  setPostReaction,
   setStoryAttachment,
+  type PostReactionKind,
   type StoredVoiceRecord,
+  type WisdomPostRecord,
 } from './storage.ts';
 import {
   type AuthenticatedRequest,
+  optionalAuth,
+  requireAuth,
   requireOwnerOrAdmin,
   requireOwner,
-  addAllowedMember,
-  removeAllowedMember,
-  getAllowedMembers,
+  requirePublisher,
   OWNER_EMAIL,
 } from './middleware/auth.ts';
 
@@ -167,7 +177,8 @@ export function createApiApp(): express.Express {
   const voiceChunkLimit = createRateLimiter(60 * 60 * 1000, 40);
   const ttsLimit = createRateLimiter(60 * 60 * 1000, 5);
   const storyWriteLimit = createRateLimiter(60 * 60 * 1000, 10);
-  const commentWriteLimit = createRateLimiter(60 * 60 * 1000, 5);
+  const commentWriteLimit = createRateLimiter(60 * 60 * 1000, 20);
+  const wisdomWriteLimit = createRateLimiter(60 * 60 * 1000, 10);
   const requirePersistentStorage: express.RequestHandler = (_req, res, next) => {
     if (process.env.VERCEL && !isNeonEnabled()) {
       res.status(503).json({
@@ -177,6 +188,15 @@ export function createApiApp(): express.Express {
     }
     next();
   };
+
+  app.get('/api/access', requireAuth, (req: AuthenticatedRequest, res) => {
+    res.json({
+      email: req.user?.email ?? null,
+      isOwner: Boolean(req.user?.isOwner),
+      canPublishStories: Boolean(req.user?.isPublisher),
+      canManageContent: Boolean(req.user?.isAdmin),
+    });
+  });
 
   app.get('/api/health', (_req, res) => {
     res.json({
@@ -209,7 +229,7 @@ export function createApiApp(): express.Express {
     }
   });
 
-  app.post('/api/attachments', requireOwnerOrAdmin, requirePersistentStorage, async (req: AuthenticatedRequest, res) => {
+  app.post('/api/attachments', requirePublisher, requirePersistentStorage, async (req: AuthenticatedRequest, res) => {
     try {
       const { storyId, chapterId, voiceId } = req.body as {
         storyId?: string;
@@ -231,7 +251,7 @@ export function createApiApp(): express.Express {
   });
 
   // Single-request upload (works cleanly within Vercel 4.5MB payload cap)
-  app.post('/api/upload-voice', requireOwnerOrAdmin, requirePersistentStorage, voiceUploadLimit, async (req: AuthenticatedRequest, res) => {
+  app.post('/api/upload-voice', requirePublisher, requirePersistentStorage, voiceUploadLimit, async (req: AuthenticatedRequest, res) => {
     try {
       const {
         fileName,
@@ -297,7 +317,7 @@ export function createApiApp(): express.Express {
   });
 
   // Chunked upload endpoints for larger audio files on serverless platforms (Vercel 4.5MB cap)
-  app.post('/api/upload-voice-chunk', requireOwnerOrAdmin, requirePersistentStorage, voiceChunkLimit, async (req: AuthenticatedRequest, res) => {
+  app.post('/api/upload-voice-chunk', requirePublisher, requirePersistentStorage, voiceChunkLimit, async (req: AuthenticatedRequest, res) => {
     try {
       const { uploadId, chunkIndex, dataBase64 } = req.body as {
         uploadId?: string;
@@ -322,7 +342,7 @@ export function createApiApp(): express.Express {
     }
   });
 
-  app.post('/api/upload-voice-complete', requireOwnerOrAdmin, requirePersistentStorage, voiceUploadLimit, async (req: AuthenticatedRequest, res) => {
+  app.post('/api/upload-voice-complete', requirePublisher, requirePersistentStorage, voiceUploadLimit, async (req: AuthenticatedRequest, res) => {
     try {
       const {
         uploadId,
@@ -605,7 +625,7 @@ export function createApiApp(): express.Express {
     }
   });
 
-  app.post('/api/stories', requireOwnerOrAdmin, requirePersistentStorage, storyWriteLimit, async (req: AuthenticatedRequest, res) => {
+  app.post('/api/stories', requirePublisher, requirePersistentStorage, storyWriteLimit, async (req: AuthenticatedRequest, res) => {
     try {
       const incoming = req.body as {
         id?: string;
@@ -797,6 +817,111 @@ export function createApiApp(): express.Express {
     }
   });
 
+  app.get('/api/wisdom', async (_req, res) => {
+    try {
+      res.json({ posts: await listWisdomPosts() });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to load community wisdom.';
+      res.status(500).json({ error: message });
+    }
+  });
+
+  app.post('/api/wisdom', requireAuth, requirePersistentStorage, wisdomWriteLimit, async (req: AuthenticatedRequest, res) => {
+    try {
+      const incoming = req.body as {
+        type?: string;
+        category?: string;
+        arabic?: string;
+        translation?: string;
+        source?: string;
+        reflection?: string;
+      };
+      const categories = new Set([
+        'Kindness',
+        'Charity (Sadaqah)',
+        'Patience (Sabr)',
+        'Gratitude (Shukr)',
+        'Character & Truth',
+        'Knowledge & Wisdom',
+      ]);
+      const postType = incoming.type;
+      const category = (incoming.category || '').trim();
+      const arabic = (incoming.arabic || '').trim();
+      const translation = (incoming.translation || '').trim();
+      const source = (incoming.source || '').trim();
+      const reflection = (incoming.reflection || '').trim();
+
+      if (postType !== 'ayat' && postType !== 'hadith') {
+        res.status(400).json({ error: 'Choose either a Quranic ayat or a Hadith.' });
+        return;
+      }
+      if (!categories.has(category)) {
+        res.status(400).json({ error: 'Choose a valid wisdom category.' });
+        return;
+      }
+      if (!translation || translation.length > 1200 || !source || source.length > 240) {
+        res.status(400).json({ error: 'Add an English meaning (max 1,200 characters) and a source (max 240 characters).' });
+        return;
+      }
+      if (arabic.length > 2000 || reflection.length > 600) {
+        res.status(400).json({ error: 'Arabic text must be 2,000 characters or fewer and the reflection must be 600 characters or fewer.' });
+        return;
+      }
+      const existing = await listWisdomPosts();
+      if (existing.length >= 500 || existing.filter((post) => post.authorUid === req.user?.uid).length >= 50) {
+        res.status(429).json({ error: 'The community wisdom posting limit has been reached.' });
+        return;
+      }
+      const post: WisdomPostRecord = {
+        id: `wisdom-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`,
+        type: postType,
+        category,
+        arabic,
+        translation,
+        source,
+        reflection,
+        authorName: (req.user?.name || req.user?.email || 'Community member').slice(0, 60),
+        authorUid: req.user!.uid,
+        createdAt: new Date().toISOString(),
+      };
+      res.status(201).json({ post: await createWisdomPost(post) });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to publish community wisdom.';
+      res.status(500).json({ error: message });
+    }
+  });
+
+  app.get('/api/reactions', optionalAuth, async (req: AuthenticatedRequest, res) => {
+    try {
+      const postId = String(req.query.postId || '').trim().slice(0, 120);
+      if (!postId) {
+        res.status(400).json({ error: 'postId query parameter is required.' });
+        return;
+      }
+      res.json({ summary: await getPostReactionSummary(postId, req.user?.uid || '') });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to load reactions.';
+      res.status(500).json({ error: message });
+    }
+  });
+
+  app.post('/api/reactions', requireAuth, requirePersistentStorage, commentWriteLimit, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { postId, reaction } = req.body as { postId?: string; reaction?: string | null };
+      const cleanPostId = (postId || '').trim().slice(0, 120);
+      const allowed = new Set(['like', 'love', 'insightful']);
+      if (!cleanPostId || (reaction !== null && !allowed.has(reaction || ''))) {
+        res.status(400).json({ error: 'Choose a valid post and reaction.' });
+        return;
+      }
+      const summary = await setPostReaction(cleanPostId, req.user!.uid, (reaction || null) as PostReactionKind | null);
+      res.json({ summary });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to save reaction.';
+      res.status(500).json({ error: message });
+    }
+  });
+
   app.get('/api/comments', async (req, res) => {
     try {
       const storyId = String(req.query.storyId || '').trim();
@@ -813,43 +938,49 @@ export function createApiApp(): express.Express {
     }
   });
 
-  app.post('/api/comments', requireOwnerOrAdmin, requirePersistentStorage, commentWriteLimit, async (req, res) => {
+  app.post('/api/comments', requireAuth, requirePersistentStorage, commentWriteLimit, async (req: AuthenticatedRequest, res) => {
     try {
-      const { storyId, displayName, body } = req.body as {
+      const { storyId, parentId, body } = req.body as {
         storyId?: string;
-        displayName?: string;
+        parentId?: number;
         body?: string;
       };
-      const cleanStoryId = (storyId || '').trim();
-      const cleanName = (displayName || '').trim().slice(0, 40);
+      const cleanStoryId = (storyId || '').trim().slice(0, 120);
+      const cleanName = (req.user?.name || req.user?.email || 'Community member').trim().slice(0, 60);
       const cleanBody = (body || '').trim().slice(0, 400);
+      const cleanParentId = parentId === undefined || parentId === null ? undefined : Number(parentId);
 
       if (!cleanStoryId) {
-        res.status(400).json({ error: 'storyId is required.' });
-        return;
-      }
-      if (cleanName.length < 2) {
-        res
-          .status(400)
-          .json({ error: 'Please add your name (at least 2 characters).' });
+        res.status(400).json({ error: 'A post ID is required.' });
         return;
       }
       if (cleanBody.length < 2) {
-        res
-          .status(400)
-          .json({ error: 'Please write a short kind note (at least 2 characters).' });
+        res.status(400).json({ error: 'Comments and replies must contain at least 2 characters.' });
         return;
       }
-
+      if (parentId !== undefined && (!Number.isInteger(cleanParentId) || cleanParentId! < 1)) {
+        res.status(400).json({ error: 'Invalid reply target.' });
+        return;
+      }
       const existingComments = await listStoryComments(cleanStoryId);
       if (existingComments.length >= 100) {
-        res.status(429).json({ error: 'This story has reached its note limit.' });
+        res.status(429).json({ error: 'This post has reached its 100-comment limit.' });
         return;
+      }
+      if (cleanParentId !== undefined) {
+        const parent = existingComments.find((comment) => comment.id === cleanParentId);
+        if (!parent || parent.parentId) {
+          res.status(400).json({ error: 'Replies must target an existing top-level comment.' });
+          return;
+        }
       }
       const comment = await createStoryComment(
         cleanStoryId,
         cleanName,
-        cleanBody
+        cleanBody,
+        cleanParentId,
+        req.user!.uid,
+        req.user?.email
       );
       res.json({ comment });
     } catch (err) {
@@ -859,14 +990,14 @@ export function createApiApp(): express.Express {
     }
   });
 
-  app.delete('/api/comments/:id', requireOwnerOrAdmin, requirePersistentStorage, async (req: AuthenticatedRequest, res) => {
+  app.delete('/api/comments/:id', requireAuth, requirePersistentStorage, async (req: AuthenticatedRequest, res) => {
     try {
       const id = Number(req.params.id);
       if (!Number.isInteger(id) || id < 1) {
         res.status(400).json({ error: 'Invalid comment ID.' });
         return;
       }
-      const ok = await deleteStoryComment(id);
+      const ok = await deleteStoryComment(id, req.user!.uid, Boolean(req.user?.isAdmin));
       if (!ok) {
         res.status(404).json({ error: 'Note not found.' });
         return;
@@ -880,33 +1011,110 @@ export function createApiApp(): express.Express {
   });
 
   // Admin member management endpoints (server-authoritative)
-  app.get('/api/admin/members', requireOwner, (_req: AuthenticatedRequest, res) => {
-    res.json({ owner: OWNER_EMAIL, members: getAllowedMembers() });
+  app.get('/api/admin/overview', requireOwner, async (_req: AuthenticatedRequest, res) => {
+    try {
+      const [stories, wisdom, comments, voices] = await Promise.all([
+        listStories(), listWisdomPosts(), listAllStoryComments(), listVoices(),
+      ]);
+      res.json({
+        counts: {
+          stories: stories.length,
+          wisdomPosts: wisdom.length,
+          comments: comments.length,
+          voices: voices.length,
+        },
+        recentWisdom: wisdom.slice(0, 50),
+        recentComments: comments.slice(0, 50),
+      });
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to load admin overview.' });
+    }
   });
 
-  app.post('/api/admin/members', requireOwner, (req: AuthenticatedRequest, res) => {
-    const { email } = req.body as { email?: string };
-    const normalizedEmail = (email || '').trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
-      res.status(400).json({ error: 'A valid email address is required.' });
-      return;
+  app.get('/api/admin/members', requireOwner, requirePersistentStorage, async (_req: AuthenticatedRequest, res) => {
+    try {
+      const configured = (process.env.ACCEPTED_MEMBER_EMAILS || '').split(',').map((email) => email.trim().toLowerCase()).filter(Boolean);
+      const members = Array.from(new Set([...configured, ...await getAcceptedMemberEmails()]));
+      res.json({ owner: OWNER_EMAIL, members });
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to load accepted publishers.' });
     }
-    if (!getAllowedMembers().includes(normalizedEmail) && getAllowedMembers().length >= 11) {
-      res.status(429).json({ error: 'A maximum of 10 additional administrators is allowed.' });
-      return;
-    }
-    addAllowedMember(normalizedEmail);
-    res.json({ ok: true, email: normalizedEmail });
   });
 
-  app.delete('/api/admin/members', requireOwner, (req: AuthenticatedRequest, res) => {
-    const { email } = req.body as { email?: string };
-    if (!email || !email.trim()) {
-      res.status(400).json({ error: 'A valid email address is required.' });
-      return;
+  app.post('/api/admin/members', requireOwner, requirePersistentStorage, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { email } = req.body as { email?: string };
+      const normalizedEmail = (email || '').trim().toLowerCase();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail) || normalizedEmail === OWNER_EMAIL.toLowerCase()) {
+        res.status(400).json({ error: 'Enter a valid email address other than the owner account.' });
+        return;
+      }
+      const configured = (process.env.ACCEPTED_MEMBER_EMAILS || '').split(',').map((item) => item.trim().toLowerCase()).filter(Boolean);
+      const current = Array.from(new Set([...configured, ...await getAcceptedMemberEmails()]));
+      if (current.includes(normalizedEmail)) {
+        res.status(409).json({ error: 'This publisher is already accepted.' });
+        return;
+      }
+      if (current.length >= 10) {
+        res.status(429).json({ error: 'A maximum of 10 additional accepted publishers is allowed.' });
+        return;
+      }
+      await addAcceptedMemberEmail(normalizedEmail);
+      res.json({ ok: true, email: normalizedEmail });
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to accept publisher.' });
     }
-    removeAllowedMember(email);
-    res.json({ ok: true, email: email.trim().toLowerCase() });
+  });
+
+  app.delete('/api/admin/members', requireOwner, requirePersistentStorage, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { email } = req.body as { email?: string };
+      const normalizedEmail = (email || '').trim().toLowerCase();
+      if (!normalizedEmail) {
+        res.status(400).json({ error: 'A valid email address is required.' });
+        return;
+      }
+      const configured = (process.env.ACCEPTED_MEMBER_EMAILS || '').split(',').map((item) => item.trim().toLowerCase()).filter(Boolean);
+      if (configured.includes(normalizedEmail)) {
+        res.status(400).json({ error: 'This address is configured in ACCEPTED_MEMBER_EMAILS. Remove it from Vercel environment settings first.' });
+        return;
+      }
+      await removeAcceptedMemberEmail(normalizedEmail);
+      res.json({ ok: true, email: normalizedEmail });
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to remove publisher.' });
+    }
+  });
+
+  app.delete('/api/admin/wisdom/:id', requireOwner, requirePersistentStorage, async (req, res) => {
+    try {
+      const ok = await deleteWisdomPost(req.params.id);
+      if (!ok) {
+        res.status(404).json({ error: 'Community post not found.' });
+        return;
+      }
+      res.json({ ok: true });
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to delete community post.' });
+    }
+  });
+
+  app.delete('/api/admin/comments/:id', requireOwner, requirePersistentStorage, async (req: AuthenticatedRequest, res) => {
+    try {
+      const id = Number(req.params.id);
+      if (!Number.isInteger(id) || id < 1) {
+        res.status(400).json({ error: 'Invalid comment ID.' });
+        return;
+      }
+      const ok = await deleteStoryComment(id, req.user!.uid, true);
+      if (!ok) {
+        res.status(404).json({ error: 'Comment not found.' });
+        return;
+      }
+      res.json({ ok: true });
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to moderate comment.' });
+    }
   });
 
   return app;
