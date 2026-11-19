@@ -1,13 +1,18 @@
-/**
- * @license
- * SPDX-License-Identifier: Apache-2.0
- */
-
-import { useState, useEffect } from 'react';
-import { ArrowLeft, ShieldCheck, Trash2, UserPlus, Users, Database, AlertCircle, CheckCircle, Sparkles } from 'lucide-react';
-import { KindnessHadith } from '@/data/storyData';
-import { StoryRecord } from '@/types/story';
-import { auth, onAuthStateChanged, getAuthHeaders } from '@/utils/firebase';
+import { FormEvent, useCallback, useEffect, useState } from 'react';
+import {
+  ArrowLeft,
+  BookOpenText,
+  Database,
+  MessageCircle,
+  RefreshCw,
+  ShieldCheck,
+  Trash2,
+  UserPlus,
+  Users,
+  Volume2,
+} from 'lucide-react';
+import { StoryRecord, StoredVoiceRecord } from '@/types/story';
+import { auth, getAuthHeaders, onAuthStateChanged } from '@/utils/firebase';
 
 interface ControlPanelProps {
   customStories: StoryRecord[];
@@ -15,9 +20,42 @@ interface ControlPanelProps {
   onBackToLibrary: () => void;
 }
 
+interface AdminComment {
+  id: number;
+  storyId: string;
+  displayName: string;
+  body: string;
+  createdAt: string;
+  parentId?: number;
+}
+
+interface AdminWisdomPost {
+  id: string;
+  type: 'ayat' | 'hadith';
+  translation: string;
+  source: string;
+  authorName: string;
+  createdAt: string;
+}
+
+interface AdminOverview {
+  counts: {
+    stories: number;
+    wisdomPosts: number;
+    comments: number;
+    voices: number;
+  };
+  recentWisdom: AdminWisdomPost[];
+  recentComments: AdminComment[];
+}
+
 const OWNER_EMAIL = 'izuku.midoriya.genzi@gmail.com';
-const ALLOWED_MEMBERS_KEY = 'zayd_allowed_members_v1';
-const COMMUNITY_HADITHS_KEY = 'zayd_community_hadiths_v1';
+
+const EMPTY_OVERVIEW: AdminOverview = {
+  counts: { stories: 0, wisdomPosts: 0, comments: 0, voices: 0 },
+  recentWisdom: [],
+  recentComments: [],
+};
 
 export function ControlPanel({
   customStories,
@@ -25,22 +63,15 @@ export function ControlPanel({
   onBackToLibrary,
 }: ControlPanelProps) {
   const [user, setUser] = useState<import('firebase/auth').User | null>(null);
-  const [allowedMembers, setAllowedMembers] = useState<string[]>(() => {
-    try {
-      const saved = localStorage.getItem(ALLOWED_MEMBERS_KEY);
-      if (saved) return JSON.parse(saved) as string[];
-    } catch {}
-    return [OWNER_EMAIL];
-  });
+  const [isOwner, setIsOwner] = useState(false);
+  const [allowedMembers, setAllowedMembers] = useState<string[]>([]);
+  const [voices, setVoices] = useState<StoredVoiceRecord[]>([]);
+  const [overview, setOverview] = useState<AdminOverview>(EMPTY_OVERVIEW);
   const [newMemberEmail, setNewMemberEmail] = useState('');
-  const [communityHadiths, setCommunityHadiths] = useState<KindnessHadith[]>(() => {
-    try {
-      const saved = localStorage.getItem(COMMUNITY_HADITHS_KEY);
-      if (saved) return JSON.parse(saved) as KindnessHadith[];
-    } catch {}
-    return [];
-  });
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isSaving, setIsSaving] = useState(false);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
@@ -49,156 +80,153 @@ export function ControlPanel({
     return () => unsubscribe();
   }, []);
 
-  useEffect(() => {
-    if (!user) return;
-    let cancelled = false;
-    getAuthHeaders().then((headers) => {
-      if (cancelled) return;
-      fetch('/api/admin/members', { headers })
-        .then((res) => (res.ok ? res.json() : null))
-        .then((data) => {
-          if (!cancelled && data?.members && Array.isArray(data.members)) {
-            setAllowedMembers((prev) => Array.from(new Set([...prev, ...data.members])));
-          }
-        })
-        .catch(() => {});
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [user]);
-
-  useEffect(() => {
+  const loadAdminData = useCallback(async () => {
+    setIsLoading(true);
+    setErrorMessage(null);
     try {
-      localStorage.setItem(ALLOWED_MEMBERS_KEY, JSON.stringify(allowedMembers));
-    } catch {}
-  }, [allowedMembers]);
+      const headers = await getAuthHeaders();
+      const accessResponse = await fetch('/api/access', { headers });
+      if (!accessResponse.ok) {
+        setIsOwner(false);
+        return;
+      }
+      const access = (await accessResponse.json()) as { isOwner?: boolean };
+      setIsOwner(Boolean(access.isOwner));
+      if (!access.isOwner) return;
 
-  useEffect(() => {
-    try {
-      localStorage.setItem(COMMUNITY_HADITHS_KEY, JSON.stringify(communityHadiths));
-    } catch {}
-  }, [communityHadiths]);
-
-  const isOwnerOrMember = (() => {
-    if (!user || !user.email) return false;
-    if (user.email.toLowerCase() === OWNER_EMAIL.toLowerCase()) return true;
-    return allowedMembers.map((m) => m.toLowerCase()).includes(user.email.toLowerCase());
-  })();
-
-  const handleAddMember = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmed = newMemberEmail.trim().toLowerCase();
-    if (!trimmed || allowedMembers.map((m) => m.toLowerCase()).includes(trimmed)) return;
-    setAllowedMembers((prev) => [...prev, trimmed]);
-    setNewMemberEmail('');
-    setStatusMessage(`Added ${trimmed} to allowed control panel members.`);
-    try {
-      const authHeaders = await getAuthHeaders();
-      await fetch('/api/admin/members', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...authHeaders },
-        body: JSON.stringify({ email: trimmed }),
+      const [membersResponse, overviewResponse, voicesResponse] = await Promise.all([
+        fetch('/api/admin/members', { headers }),
+        fetch('/api/admin/overview', { headers }),
+        fetch('/api/voices'),
+      ]);
+      if (!membersResponse.ok || !overviewResponse.ok || !voicesResponse.ok) {
+        throw new Error('The admin console could not load all management data.');
+      }
+      const [membersData, overviewData, voicesData] = await Promise.all([
+        membersResponse.json() as Promise<{ members?: string[] }>,
+        overviewResponse.json() as Promise<AdminOverview>,
+        voicesResponse.json() as Promise<{ savedVoices?: StoredVoiceRecord[] }>,
+      ]);
+      setAllowedMembers(membersData.members ?? []);
+      setOverview({
+        counts: overviewData.counts ?? EMPTY_OVERVIEW.counts,
+        recentWisdom: overviewData.recentWisdom ?? [],
+        recentComments: overviewData.recentComments ?? [],
       });
-    } catch {
-      // Backend sync fallback
+      setVoices(voicesData.savedVoices ?? []);
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : 'Failed to load the admin console.');
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!user) {
+      setIsOwner(false);
+      setAllowedMembers([]);
+      setVoices([]);
+      setOverview(EMPTY_OVERVIEW);
+      setIsLoading(false);
+      return;
+    }
+    void loadAdminData();
+  }, [user, loadAdminData]);
+
+  const handleAddMember = async (event: FormEvent) => {
+    event.preventDefault();
+    const email = newMemberEmail.trim().toLowerCase();
+    if (!email) return;
+    setIsSaving(true);
+    setErrorMessage(null);
+    setStatusMessage(null);
+    try {
+      const headers = await getAuthHeaders();
+      const response = await fetch('/api/admin/members', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...headers },
+        body: JSON.stringify({ email }),
+      });
+      const data = (await response.json()) as { email?: string; error?: string };
+      if (!response.ok) throw new Error(data.error || 'Could not accept this publisher.');
+      setAllowedMembers((current) => Array.from(new Set([...current, data.email || email])));
+      setNewMemberEmail('');
+      setStatusMessage(`${email} can now publish stories.`);
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : 'Could not accept this publisher.');
+    } finally {
+      setIsSaving(false);
     }
   };
 
   const handleRemoveMember = async (email: string) => {
-    if (email.toLowerCase() === OWNER_EMAIL.toLowerCase()) return;
-    setAllowedMembers((prev) => prev.filter((m) => m.toLowerCase() !== email.toLowerCase()));
-    setStatusMessage(`Removed ${email} from allowed members.`);
+    if (!window.confirm(`Remove ${email} from accepted story publishers?`)) return;
+    setErrorMessage(null);
     try {
-      const authHeaders = await getAuthHeaders();
-      await fetch('/api/admin/members', {
+      const headers = await getAuthHeaders();
+      const response = await fetch('/api/admin/members', {
         method: 'DELETE',
-        headers: { 'Content-Type': 'application/json', ...authHeaders },
+        headers: { 'Content-Type': 'application/json', ...headers },
         body: JSON.stringify({ email }),
       });
-    } catch {
-      // Backend sync fallback
+      const data = (await response.json()) as { error?: string };
+      if (!response.ok) throw new Error(data.error || 'Could not remove this publisher.');
+      setAllowedMembers((current) => current.filter((member) => member.toLowerCase() !== email.toLowerCase()));
+      setStatusMessage(`${email} can no longer publish stories.`);
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : 'Could not remove this publisher.');
     }
   };
 
-  const handleDeleteCommunityHadith = (id: string) => {
-    setCommunityHadiths((prev) => prev.filter((h) => h.id !== id));
-    setStatusMessage('Deleted community Hadith.');
-  };
-
-  const handleDeleteStory = async (storyId: string) => {
-    if (!window.confirm('Are you sure you want to delete this custom story?')) return;
+  const moderate = async (endpoint: string, successMessage: string) => {
+    if (!window.confirm('This action cannot be undone. Continue?')) return;
+    setErrorMessage(null);
+    setStatusMessage(null);
     try {
-      const authHeaders = await getAuthHeaders();
-      const res = await fetch(`/api/stories/${storyId}`, {
-        method: 'DELETE',
-        headers: {
-          ...authHeaders,
-        },
-      });
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data.error || 'Failed to delete story');
-      }
+      const headers = await getAuthHeaders();
+      const response = await fetch(endpoint, { method: 'DELETE', headers });
+      const data = (await response.json()) as { error?: string };
+      if (!response.ok) throw new Error(data.error || 'The item could not be removed.');
+      setStatusMessage(successMessage);
+      await loadAdminData();
       await onRefreshData();
-      setStatusMessage('Successfully deleted custom story.');
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to delete story.';
-      setStatusMessage(msg);
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : 'The item could not be removed.');
     }
   };
-
-  // Storage / Free Tier calculations
-  const storageUsedBytes = new Blob([
-    localStorage.getItem(COMMUNITY_HADITHS_KEY) || '',
-    localStorage.getItem(ALLOWED_MEMBERS_KEY) || '',
-    JSON.stringify(customStories),
-  ]).size;
-  const quotaBytes = 5 * 1024 * 1024; // 5MB localStorage quota estimate
-  const storagePercent = Math.min(100, (storageUsedBytes / quotaBytes) * 100);
 
   if (!user) {
     return (
-      <div className="mx-auto max-w-[800px] px-4 py-16 text-center">
+      <div className="mx-auto max-w-[760px] px-4 py-16 text-center">
         <div className="rounded-2xl border border-[#E2DDD3] bg-white p-8 dark:border-[#2A343D] dark:bg-[#182026]">
           <ShieldCheck className="mx-auto h-12 w-12 text-[#1B5E43] dark:text-[#4CA882]" aria-hidden="true" />
-          <h2 className="font-display mt-4 text-2xl font-normal text-[#1F2421] dark:text-[#F2EFE9]">
-            Restricted Control Panel
-          </h2>
+          <h1 className="font-display mt-4 text-2xl text-[#1F2421] dark:text-[#F2EFE9]">Owner Control Console</h1>
           <p className="font-prose mt-2 text-sm text-[#5C635E] dark:text-[#A7B0B7]">
-            Please sign in with your authorized Gmail account to access the administrative control panel and usage monitor.
+            Sign in with the project owner Google account to manage publishers, stories, wisdom posts, comments, and audio.
           </p>
-          <button
-            type="button"
-            onClick={onBackToLibrary}
-            className="mt-6 inline-flex items-center gap-2 rounded-lg bg-[#1B5E43] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#144834] dark:bg-[#4CA882] dark:text-[#11161B]"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            <span>Return to Library</span>
+          <button type="button" onClick={onBackToLibrary} className="mt-6 inline-flex items-center gap-2 rounded-lg border border-[#E2DDD3] px-4 py-2 text-sm dark:border-[#2A343D]">
+            <ArrowLeft className="h-4 w-4" /> Back to library
           </button>
         </div>
       </div>
     );
   }
 
-  if (!isOwnerOrMember) {
+  if (isLoading) {
+    return <div className="mx-auto max-w-[900px] px-4 py-20 text-center text-sm text-[#5C635E]">Verifying owner access and loading controls...</div>;
+  }
+
+  if (!isOwner) {
     return (
-      <div className="mx-auto max-w-[800px] px-4 py-16 text-center">
+      <div className="mx-auto max-w-[760px] px-4 py-16 text-center">
         <div className="rounded-2xl border border-[#E2DDD3] bg-white p-8 dark:border-[#2A343D] dark:bg-[#182026]">
-          <AlertCircle className="mx-auto h-12 w-12 text-[#9A3412] dark:text-[#FBBF24]" aria-hidden="true" />
-          <h2 className="font-display mt-4 text-2xl font-normal text-[#1F2421] dark:text-[#F2EFE9]">
-            Access Denied
-          </h2>
+          <ShieldCheck className="mx-auto h-12 w-12 text-[#9A3412] dark:text-[#FBBF24]" aria-hidden="true" />
+          <h1 className="font-display mt-4 text-2xl text-[#1F2421] dark:text-[#F2EFE9]">Owner access only</h1>
           <p className="font-prose mt-2 text-sm text-[#5C635E] dark:text-[#A7B0B7]">
-            Your Gmail address ({user.email}) is not authorized for the Control Panel. Only the owner and allowed members have access.
+            {user.email || 'This account'} is not the project owner. Accepted publishers can publish stories, but cannot access administrative controls.
           </p>
-          <button
-            type="button"
-            onClick={onBackToLibrary}
-            className="mt-6 inline-flex items-center gap-2 rounded-lg border border-[#E2DDD3] bg-[#FAF9F6] px-4 py-2 text-sm font-medium text-[#1F2421] transition-colors hover:border-[#1B5E43] dark:border-[#2A343D] dark:bg-[#11161B] dark:text-[#F2EFE9]"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            <span>Return to Library</span>
+          <button type="button" onClick={onBackToLibrary} className="mt-6 inline-flex items-center gap-2 rounded-lg border border-[#E2DDD3] px-4 py-2 text-sm dark:border-[#2A343D]">
+            <ArrowLeft className="h-4 w-4" /> Back to library
           </button>
         </div>
       </div>
@@ -209,242 +237,168 @@ export function ControlPanel({
     <div className="mx-auto max-w-[1200px] px-4 py-10 sm:px-6 lg:px-8">
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-[#E2DDD3] pb-6 dark:border-[#2A343D]">
         <div>
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="h-5 w-5 text-[#1B5E43] dark:text-[#4CA882]" />
-            <p className="font-ui text-xs font-semibold tracking-wider text-[#1B5E43] uppercase dark:text-[#4CA882]">
-              Administrative Control Panel
-            </p>
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#1B5E43] dark:text-[#4CA882]">
+            <ShieldCheck className="h-4 w-4" /> Owner-only backend controls
           </div>
-          <h1 className="font-display mt-1 text-2xl font-normal text-[#1F2421] sm:text-3xl dark:text-[#F2EFE9]">
-            Usage Monitor &amp; Content Management
-          </h1>
+          <h1 className="font-display mt-2 text-3xl text-[#1F2421] dark:text-[#F2EFE9]">Application Control Console</h1>
+          <p className="mt-1 text-sm text-[#5C635E] dark:text-[#A7B0B7]">Signed in as {user.email || OWNER_EMAIL}</p>
         </div>
-        <button
-          type="button"
-          onClick={onBackToLibrary}
-          className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[#E2DDD3] bg-white px-4 py-2 text-xs font-medium text-[#5C635E] transition-colors hover:text-[#1F2421] dark:border-[#2A343D] dark:bg-[#182026] dark:text-[#A7B0B7] dark:hover:text-[#F2EFE9]"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          <span>Back to Library</span>
-        </button>
-      </div>
-
-      {statusMessage && (
-        <div className="mb-6 flex items-center justify-between rounded-lg border border-[#1B5E43]/30 bg-[#1B5E43]/5 px-4 py-3 text-sm text-[#1B5E43] dark:border-[#4CA882]/30 dark:bg-[#4CA882]/10 dark:text-[#4CA882]">
-          <div className="flex items-center gap-2">
-            <CheckCircle className="h-4 w-4 shrink-0" />
-            <span>{statusMessage}</span>
-          </div>
-          <button type="button" onClick={() => setStatusMessage(null)} className="text-xs font-medium underline">
-            Dismiss
+        <div className="flex flex-wrap gap-2">
+          <button type="button" onClick={() => void loadAdminData()} className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[#E2DDD3] bg-white px-4 py-2 text-xs font-medium dark:border-[#2A343D] dark:bg-[#182026]">
+            <RefreshCw className="h-3.5 w-3.5" /> Refresh
+          </button>
+          <button type="button" onClick={onBackToLibrary} className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[#E2DDD3] bg-white px-4 py-2 text-xs font-medium dark:border-[#2A343D] dark:bg-[#182026]">
+            <ArrowLeft className="h-3.5 w-3.5" /> Library
           </button>
         </div>
-      )}
-
-      {/* Free Tier Safety & Usage Quota Meter */}
-      <div className="mb-8 rounded-2xl border border-[#E2DDD3] bg-white p-6 dark:border-[#2A343D] dark:bg-[#182026]">
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center gap-2.5">
-            <Database className="h-5 w-5 text-[#1B5E43] dark:text-[#4CA882]" />
-            <h2 className="font-display text-lg font-normal text-[#1F2421] dark:text-[#F2EFE9]">
-              Free-Tier Safety &amp; Usage Monitor
-            </h2>
-          </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1B5E43]/10 px-3 py-1 text-xs font-semibold text-[#1B5E43] dark:bg-[#4CA882]/15 dark:text-[#4CA882]">
-            <Sparkles className="h-3 w-3" />
-            <span>Healthy &amp; Secure</span>
-          </span>
-        </div>
-
-        <p className="font-prose text-sm text-[#5C635E] dark:text-[#A7B0B7] mb-6">
-          Monitoring storage quotas, request rates, and client database footprints to ensure zero risk of hitting free-tier limits.
-        </p>
-
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 mb-6">
-          <div className="rounded-xl border border-[#E2DDD3] bg-[#FAF9F6] p-4 dark:border-[#2A343D] dark:bg-[#11161B]">
-            <p className="font-ui text-xs text-[#5C635E] dark:text-[#A7B0B7]">Estimated Storage Used</p>
-            <p className="font-display mt-1 text-xl font-semibold text-[#1F2421] dark:text-[#F2EFE9]">
-              {(storageUsedBytes / 1024).toFixed(1)} KB <span className="text-xs font-normal text-[#5C635E]">/ 5,000 KB</span>
-            </p>
-            <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[#E2DDD3] dark:bg-[#2A343D]">
-              <div
-                className="h-full bg-[#1B5E43] transition-all dark:bg-[#4CA882]"
-                style={{ width: `${Math.max(2, storagePercent)}%` }}
-              />
-            </div>
-          </div>
-
-          <div className="rounded-xl border border-[#E2DDD3] bg-[#FAF9F6] p-4 dark:border-[#2A343D] dark:bg-[#11161B]">
-            <p className="font-ui text-xs text-[#5C635E] dark:text-[#A7B0B7]">Community Hadiths</p>
-            <p className="font-display mt-1 text-xl font-semibold text-[#1F2421] dark:text-[#F2EFE9]">
-              {communityHadiths.length} <span className="text-xs font-normal text-[#5C635E]">Items</span>
-            </p>
-            <p className="font-ui mt-2 text-[11px] text-[#1B5E43] dark:text-[#4CA882]">Well within safe limits</p>
-          </div>
-
-          <div className="rounded-xl border border-[#E2DDD3] bg-[#FAF9F6] p-4 dark:border-[#2A343D] dark:bg-[#11161B]">
-            <p className="font-ui text-xs text-[#5C635E] dark:text-[#A7B0B7]">Custom Stories</p>
-            <p className="font-display mt-1 text-xl font-semibold text-[#1F2421] dark:text-[#F2EFE9]">
-              {customStories.length} <span className="text-xs font-normal text-[#5C635E]">Published</span>
-            </p>
-            <p className="font-ui mt-2 text-[11px] text-[#1B5E43] dark:text-[#4CA882]">Database sync active</p>
-          </div>
-        </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
-        {/* Allowed Members Management */}
-        <div className="rounded-2xl border border-[#E2DDD3] bg-white p-6 dark:border-[#2A343D] dark:bg-[#182026]">
-          <div className="flex items-center gap-2.5 mb-4">
-            <Users className="h-5 w-5 text-[#1B5E43] dark:text-[#4CA882]" />
-            <h2 className="font-display text-lg font-normal text-[#1F2421] dark:text-[#F2EFE9]">
-              Allowed Control Panel Members
-            </h2>
+      {statusMessage && <p role="status" className="mb-4 rounded-lg border border-[#1B5E43]/30 bg-[#1B5E43]/5 px-4 py-3 text-sm text-[#1B5E43] dark:text-[#4CA882]">{statusMessage}</p>}
+      {errorMessage && <p role="alert" className="mb-4 rounded-lg border border-[#9A3412]/30 bg-[#9A3412]/5 px-4 py-3 text-sm text-[#9A3412] dark:text-[#FBBF24]">{errorMessage}</p>}
+
+      <section aria-label="Application overview" className="mb-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {[
+          { label: 'Custom stories', value: overview.counts.stories, icon: BookOpenText },
+          { label: 'Community wisdom', value: overview.counts.wisdomPosts, icon: Database },
+          { label: 'Comments & replies', value: overview.counts.comments, icon: MessageCircle },
+          { label: 'Voice recordings', value: overview.counts.voices, icon: Volume2 },
+        ].map(({ label, value, icon: Icon }) => (
+          <div key={label} className="rounded-xl border border-[#E2DDD3] bg-white p-4 dark:border-[#2A343D] dark:bg-[#182026]">
+            <Icon className="h-4 w-4 text-[#1B5E43] dark:text-[#4CA882]" />
+            <p className="mt-3 text-xs text-[#787F7A] dark:text-[#88929A]">{label}</p>
+            <p className="font-display mt-1 text-2xl font-semibold text-[#1F2421] dark:text-[#F2EFE9]">{value}</p>
           </div>
-          <p className="font-prose text-xs text-[#5C635E] dark:text-[#A7B0B7] mb-4">
-            Authorized Gmail addresses permitted to access this control panel alongside the owner ({OWNER_EMAIL}).
-          </p>
+        ))}
+      </section>
 
-          <form onSubmit={handleAddMember} className="flex gap-2 mb-4">
-            <input
-              type="email"
-              value={newMemberEmail}
-              onChange={(e) => setNewMemberEmail(e.target.value)}
-              placeholder="Enter member Gmail address..."
-              required
-              className="min-h-[40px] flex-1 rounded-lg border border-[#E2DDD3] bg-[#FAF9F6] px-3 py-2 text-xs text-[#1F2421] placeholder:text-[#787F7A] focus:border-[#1B5E43] focus:outline-none dark:border-[#2A343D] dark:bg-[#11161B] dark:text-[#F2EFE9]"
-            />
-            <button
-              type="submit"
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg bg-[#1B5E43] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#144834] dark:bg-[#4CA882] dark:text-[#11161B]"
-            >
-              <UserPlus className="h-3.5 w-3.5" />
-              <span>Add Member</span>
-            </button>
-          </form>
-
-          <ul className="space-y-2 max-h-60 overflow-y-auto">
-            {allowedMembers.map((member) => (
-              <li
-                key={member}
-                className="flex items-center justify-between rounded-lg border border-[#E2DDD3] bg-[#FAF9F6] px-3.5 py-2.5 text-xs dark:border-[#2A343D] dark:bg-[#11161B]"
-              >
-                <div>
-                  <span className="font-medium text-[#1F2421] dark:text-[#F2EFE9]">{member}</span>
-                  {member.toLowerCase() === OWNER_EMAIL.toLowerCase() && (
-                    <span className="ml-2 inline-block rounded bg-[#1B5E43]/10 px-1.5 py-0.5 text-[10px] font-semibold text-[#1B5E43] dark:bg-[#4CA882]/15 dark:text-[#4CA882]">
-                      Owner
-                    </span>
-                  )}
-                </div>
-                {member.toLowerCase() !== OWNER_EMAIL.toLowerCase() && (
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveMember(member)}
-                    className="text-[#9A3412] hover:underline dark:text-[#FBBF24]"
-                  >
-                    Remove
-                  </button>
-                )}
+      <section className="mb-8 rounded-2xl border border-[#E2DDD3] bg-white p-5 dark:border-[#2A343D] dark:bg-[#182026] sm:p-6">
+        <div className="mb-4 flex items-center gap-2">
+          <Users className="h-5 w-5 text-[#1B5E43] dark:text-[#4CA882]" />
+          <h2 className="font-display text-xl text-[#1F2421] dark:text-[#F2EFE9]">Accepted story publishers</h2>
+        </div>
+        <p className="mb-4 text-sm text-[#5C635E] dark:text-[#A7B0B7]">Only you and the addresses listed here can publish stories. These members do not get admin or moderation access. Maximum: 10 accepted publishers.</p>
+        <form onSubmit={(event) => void handleAddMember(event)} className="mb-4 flex flex-col gap-2 sm:flex-row">
+          <input
+            type="email"
+            value={newMemberEmail}
+            onChange={(event) => setNewMemberEmail(event.target.value)}
+            placeholder="person@example.com"
+            required
+            className="min-h-[42px] min-w-0 flex-1 rounded-lg border border-[#E2DDD3] bg-[#FAF9F6] px-3.5 text-sm text-[#1F2421] dark:border-[#2A343D] dark:bg-[#11161B] dark:text-[#F2EFE9]"
+          />
+          <button type="submit" disabled={isSaving} className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg bg-[#1B5E43] px-4 text-sm font-medium text-white disabled:opacity-50 dark:bg-[#4CA882] dark:text-[#11161B]">
+            <UserPlus className="h-4 w-4" /> Accept publisher
+          </button>
+        </form>
+        {allowedMembers.length === 0 ? (
+          <p className="text-sm text-[#787F7A]">No additional publishers accepted.</p>
+        ) : (
+          <ul className="space-y-2">
+            {allowedMembers.map((email) => (
+              <li key={email} className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E2DDD3] bg-[#FAF9F6] px-3.5 py-2.5 text-sm dark:border-[#2A343D] dark:bg-[#11161B]">
+                <span className="break-all text-[#1F2421] dark:text-[#F2EFE9]">{email}</span>
+                <button type="button" onClick={() => void handleRemoveMember(email)} className="text-xs font-medium text-[#9A3412] hover:underline dark:text-[#FBBF24]">Revoke publishing</button>
               </li>
             ))}
           </ul>
-        </div>
+        )}
+      </section>
 
-        {/* Community Hadiths Management */}
-        <div className="rounded-2xl border border-[#E2DDD3] bg-white p-6 dark:border-[#2A343D] dark:bg-[#182026]">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="font-display text-lg font-normal text-[#1F2421] dark:text-[#F2EFE9]">
-              Community Hadith Submissions ({communityHadiths.length})
-            </h2>
-          </div>
-          <p className="font-prose text-xs text-[#5C635E] dark:text-[#A7B0B7] mb-4">
-            Review and manage Hadiths and wisdom shared by community members in the Kindness Garden.
-          </p>
-
-          {communityHadiths.length === 0 ? (
-            <p className="rounded-lg border border-dashed border-[#E2DDD3] p-6 text-center text-xs text-[#5C635E] dark:border-[#2A343D] dark:text-[#A7B0B7]">
-              No community Hadiths submitted yet.
-            </p>
+      <div className="grid gap-8 lg:grid-cols-2">
+        <section className="rounded-2xl border border-[#E2DDD3] bg-white p-5 dark:border-[#2A343D] dark:bg-[#182026] sm:p-6">
+          <h2 className="mb-4 font-display text-xl text-[#1F2421] dark:text-[#F2EFE9]">Community Ayats & Hadith posts</h2>
+          {overview.recentWisdom.length === 0 ? (
+            <p className="text-sm text-[#787F7A]">No community submissions yet.</p>
           ) : (
-            <ul className="space-y-3 max-h-60 overflow-y-auto pr-1">
-              {communityHadiths.map((hadith) => (
-                <li
-                  key={hadith.id}
-                  className="rounded-lg border border-[#E2DDD3] bg-[#FAF9F6] p-3 text-xs dark:border-[#2A343D] dark:bg-[#11161B]"
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="font-prose font-medium text-[#1F2421] dark:text-[#F2EFE9]">
-                      “{hadith.translation}”
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteCommunityHadith(hadith.id)}
-                      className="text-[#9A3412] hover:text-[#7C2D12] dark:text-[#FBBF24]"
-                      aria-label="Delete Hadith"
-                    >
+            <ul className="max-h-[460px] space-y-3 overflow-y-auto pr-1">
+              {overview.recentWisdom.map((post) => (
+                <li key={post.id} className="rounded-xl border border-[#E2DDD3] bg-[#FAF9F6] p-3.5 dark:border-[#2A343D] dark:bg-[#11161B]">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-[10px] font-semibold uppercase tracking-wider text-[#1B5E43] dark:text-[#4CA882]">{post.type} · {post.authorName}</p>
+                      <p className="mt-1 text-sm text-[#1F2421] dark:text-[#F2EFE9]">{post.translation}</p>
+                      <p className="mt-1 text-xs text-[#787F7A]">{post.source}</p>
+                    </div>
+                    <button type="button" onClick={() => void moderate(`/api/admin/wisdom/${encodeURIComponent(post.id)}`, 'Community post removed.')} aria-label="Remove community post" className="rounded-lg p-2 text-[#9A3412] hover:bg-[#9A3412]/5 dark:text-[#FBBF24]">
                       <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
-                  <p className="font-ui mt-1 text-[11px] text-[#5C635E] dark:text-[#A7B0B7]">
-                    Source: {hadith.source}
-                  </p>
                 </li>
               ))}
             </ul>
           )}
-        </div>
+        </section>
+
+        <section className="rounded-2xl border border-[#E2DDD3] bg-white p-5 dark:border-[#2A343D] dark:bg-[#182026] sm:p-6">
+          <h2 className="mb-4 font-display text-xl text-[#1F2421] dark:text-[#F2EFE9]">Recent comments & replies</h2>
+          {overview.recentComments.length === 0 ? (
+            <p className="text-sm text-[#787F7A]">No discussions yet.</p>
+          ) : (
+            <ul className="max-h-[460px] space-y-3 overflow-y-auto pr-1">
+              {overview.recentComments.map((comment) => (
+                <li key={comment.id} className="rounded-xl border border-[#E2DDD3] bg-[#FAF9F6] p-3.5 dark:border-[#2A343D] dark:bg-[#11161B]">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-[#1F2421] dark:text-[#F2EFE9]">{comment.displayName} {comment.parentId ? '· reply' : '· comment'}</p>
+                      <p className="mt-1 break-words text-sm text-[#343A36] dark:text-[#D6DADD]">{comment.body}</p>
+                      <p className="mt-1 truncate text-[11px] text-[#787F7A]">On {comment.storyId}</p>
+                    </div>
+                    <button type="button" onClick={() => void moderate(`/api/admin/comments/${comment.id}`, 'Comment removed.')} aria-label="Remove comment" className="rounded-lg p-2 text-[#9A3412] hover:bg-[#9A3412]/5 dark:text-[#FBBF24]">
+                      <Trash2 className="h-4 w-4" />
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       </div>
 
-      {/* Custom Stories Management */}
-      <div className="mt-8 rounded-2xl border border-[#E2DDD3] bg-white p-6 dark:border-[#2A343D] dark:bg-[#182026]">
-        <h2 className="font-display text-lg font-normal text-[#1F2421] dark:text-[#F2EFE9] mb-4">
-          Published Stories Management ({customStories.length})
-        </h2>
+      <section className="mt-8 rounded-2xl border border-[#E2DDD3] bg-white p-5 dark:border-[#2A343D] dark:bg-[#182026] sm:p-6">
+        <h2 className="mb-4 font-display text-xl text-[#1F2421] dark:text-[#F2EFE9]">Published stories ({customStories.length})</h2>
         {customStories.length === 0 ? (
-          <p className="font-prose rounded-lg border border-dashed border-[#E2DDD3] p-6 text-center text-xs text-[#5C635E] dark:border-[#2A343D] dark:text-[#A7B0B7]">
-            No custom community stories published yet.
-          </p>
+          <p className="text-sm text-[#787F7A]">No custom stories have been published.</p>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="border-b border-[#E2DDD3] font-ui text-[#5C635E] uppercase dark:border-[#2A343D] dark:text-[#A7B0B7]">
-                <tr>
-                  <th className="pb-3 font-semibold">Title</th>
-                  <th className="pb-3 font-semibold">Author</th>
-                  <th className="pb-3 font-semibold">Chapters</th>
-                  <th className="pb-3 font-semibold">Created</th>
-                  <th className="pb-3 font-semibold text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[#E2DDD3]/60 dark:divide-[#2A343D]/60">
-                {customStories.map((story) => (
-                  <tr key={story.id}>
-                    <td className="py-3 font-medium text-[#1F2421] dark:text-[#F2EFE9]">
-                      {story.title}
-                    </td>
-                    <td className="py-3 text-[#5C635E] dark:text-[#A7B0B7]">{story.authorName}</td>
-                    <td className="py-3 text-[#5C635E] dark:text-[#A7B0B7]">{story.chapters.length}</td>
-                    <td className="py-3 text-[#5C635E] dark:text-[#A7B0B7]">
-                      {new Date(story.createdAt).toLocaleDateString()}
-                    </td>
-                    <td className="py-3 text-right">
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteStory(story.id)}
-                        className="inline-flex items-center gap-1 text-[#9A3412] hover:underline dark:text-[#FBBF24]"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                        <span>Delete</span>
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <ul className="divide-y divide-[#E2DDD3] dark:divide-[#2A343D]">
+            {customStories.map((story) => (
+              <li key={story.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-[#1F2421] dark:text-[#F2EFE9]">{story.title}</p>
+                  <p className="text-xs text-[#787F7A]">{story.authorName} · {story.chapters.length} chapters</p>
+                </div>
+                <button type="button" onClick={() => void moderate(`/api/stories/${encodeURIComponent(story.id)}`, 'Story deleted.')} className="inline-flex items-center gap-1.5 text-xs font-medium text-[#9A3412] hover:underline dark:text-[#FBBF24]">
+                  <Trash2 className="h-3.5 w-3.5" /> Delete
+                </button>
+              </li>
+            ))}
+          </ul>
         )}
-      </div>
+      </section>
+
+      <section className="mt-8 rounded-2xl border border-[#E2DDD3] bg-white p-5 dark:border-[#2A343D] dark:bg-[#182026] sm:p-6">
+        <h2 className="mb-4 font-display text-xl text-[#1F2421] dark:text-[#F2EFE9]">Voice recordings ({voices.length})</h2>
+        {voices.length === 0 ? (
+          <p className="text-sm text-[#787F7A]">No saved recordings.</p>
+        ) : (
+          <ul className="divide-y divide-[#E2DDD3] dark:divide-[#2A343D]">
+            {voices.map((voice) => (
+              <li key={voice.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                <div className="min-w-0">
+                  <p className="text-sm font-medium text-[#1F2421] dark:text-[#F2EFE9]">{voice.label}</p>
+                  <p className="text-xs text-[#787F7A]">{voice.narratorName} · {(voice.fileSize / (1024 * 1024)).toFixed(2)} MB</p>
+                </div>
+                <button type="button" onClick={() => void moderate(`/api/voices/${encodeURIComponent(voice.id)}`, 'Voice recording deleted.')} className="inline-flex items-center gap-1.5 text-xs font-medium text-[#9A3412] hover:underline dark:text-[#FBBF24]">
+                  <Trash2 className="h-3.5 w-3.5" /> Delete
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <p className="mt-6 text-xs leading-relaxed text-[#787F7A] dark:text-[#88929A]">
+        Admin access is checked by the server on every management endpoint. Approved publishers can create stories but cannot approve other people, delete community content, or access this console. Firebase sign-in and persistent database configuration are required for deployed moderation and publishing.
+      </p>
     </div>
   );
 }
