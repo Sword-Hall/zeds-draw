@@ -54,6 +54,9 @@ export interface StoryCommentRecord {
   displayName: string;
   body: string;
   createdAt: string;
+  parentId?: number;
+  authorUid?: string;
+  authorEmail?: string;
 }
 
 export interface StudioVoicePreset {
