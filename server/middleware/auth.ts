@@ -4,13 +4,18 @@
  */
 
 import type { NextFunction, Request, Response } from 'express';
-import { getApp, getApps, initializeApp } from 'firebase-admin/app';
+import { getApp, getApps, initializeApp, cert, applicationDefault } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import fs from 'fs';
 import path from 'path';
-import { getAcceptedMemberEmails } from '../storage.ts';
+import {
+  DEFAULT_OWNER_EMAIL,
+  listAllowedMembers,
+  addAllowedMemberRecord,
+  removeAllowedMemberRecord,
+} from '../storage.ts';
 
-export const OWNER_EMAIL = 'izuku.midoriya.genzi@gmail.com';
+export const OWNER_EMAIL = DEFAULT_OWNER_EMAIL;
 
 // Resolve project ID from firebase-applet-config.json or environment
 let projectId = process.env.FIREBASE_PROJECT_ID;
@@ -27,10 +32,54 @@ try {
   // Ignore filesystem read errors and fall back to env
 }
 
-// Initialize Firebase Admin SDK for token verification (needs no IAM)
-const adminApp =
-  getApps().length > 0 ? getApp() : initializeApp(projectId ? { projectId } : {});
+/**
+ * Initializes Firebase Admin SDK with service account credentials if configured,
+ * or falls back to Application Default Credentials / Project ID.
+ */
+function initFirebaseAdmin() {
+  if (getApps().length > 0) {
+    return getApp();
+  }
 
+  // 1. Check for explicit GOOGLE_APPLICATION_CREDENTIALS service account key file
+  const serviceAccountFile = process.env.GOOGLE_APPLICATION_CREDENTIALS;
+  if (serviceAccountFile) {
+    const resolvedPath = path.isAbsolute(serviceAccountFile)
+      ? serviceAccountFile
+      : path.resolve(process.cwd(), serviceAccountFile);
+
+    if (fs.existsSync(resolvedPath)) {
+      try {
+        return initializeApp({
+          credential: cert(resolvedPath),
+          projectId,
+        });
+      } catch (err) {
+        console.warn(
+          '[auth.ts] Error loading service account from GOOGLE_APPLICATION_CREDENTIALS:',
+          err
+        );
+      }
+    } else {
+      console.warn(
+        `[auth.ts] GOOGLE_APPLICATION_CREDENTIALS was set to "${serviceAccountFile}", but file was not found.`
+      );
+    }
+  }
+
+  // 2. Application Default Credentials (when deployed on GCP / Cloud Run)
+  try {
+    return initializeApp({
+      credential: applicationDefault(),
+      projectId,
+    });
+  } catch {
+    // 3. Fallback: Initialize with projectId for public key ID token verification
+    return initializeApp(projectId ? { projectId } : {});
+  }
+}
+
+const adminApp = initFirebaseAdmin();
 export const adminAuth = getAuth(adminApp);
 
 export interface AuthenticatedUser {
@@ -47,21 +96,28 @@ export interface AuthenticatedRequest extends Request {
   user?: AuthenticatedUser;
 }
 
-const configuredMembers = new Set(
-  (process.env.ACCEPTED_MEMBER_EMAILS || '')
-    .split(',')
-    .map((email) => email.trim().toLowerCase())
-    .filter(Boolean)
-);
+export async function addAllowedMember(email: string): Promise<string[]> {
+  return addAllowedMemberRecord(email);
+}
+
+export async function removeAllowedMember(email: string): Promise<string[]> {
+  return removeAllowedMemberRecord(email);
+}
+
+export async function getAllowedMembers(): Promise<string[]> {
+  return listAllowedMembers();
+}
 
 export async function isAllowedMember(email?: string): Promise<boolean> {
   if (!email) return false;
   const lower = email.trim().toLowerCase();
-  if (lower === OWNER_EMAIL.toLowerCase() || configuredMembers.has(lower)) {
-    return true;
+  if (lower === OWNER_EMAIL.toLowerCase()) return true;
+  try {
+    const members = await listAllowedMembers();
+    return members.some((m) => m.toLowerCase() === lower);
+  } catch {
+    return false;
   }
-  const acceptedMembers = await getAcceptedMemberEmails();
-  return acceptedMembers.includes(lower);
 }
 
 /**
@@ -84,7 +140,7 @@ export async function verifyTokenFromRequest(
     const isOwner = Boolean(
       email && email.toLowerCase() === OWNER_EMAIL.toLowerCase()
     );
-    const isPublisher = isOwner || await isAllowedMember(email);
+    const isPublisher = isOwner || (await isAllowedMember(email));
     const isAdmin = isOwner;
 
     return {
@@ -152,9 +208,8 @@ export async function requireOwnerOrAdmin(
   next();
 }
 
-
 /**
- * Middleware: Requires the owner or a member explicitly accepted to publish stories.
+ * Middleware: Requires the owner or an accepted publisher.
  */
 export async function requirePublisher(
   req: AuthenticatedRequest,
@@ -164,38 +219,13 @@ export async function requirePublisher(
   const user = await verifyTokenFromRequest(req);
   if (!user) {
     res.status(401).json({
-      error: 'Please sign in with your Google account before publishing.',
+      error: 'Please sign in with Google before publishing a story.',
     });
     return;
   }
   if (!user.isPublisher) {
     res.status(403).json({
-      error: 'Story publishing is limited to the owner and accepted publishers.',
-    });
-    return;
-  }
-  req.user = user;
-  next();
-}
-
-/**
- * Middleware: Requires the project owner. Used for granting/revoking access and moderation.
- */
-export async function requireOwner(
-  req: AuthenticatedRequest,
-  res: Response,
-  next: NextFunction
-) {
-  const user = await verifyTokenFromRequest(req);
-  if (!user) {
-    res.status(401).json({
-      error: 'Authentication required. Please sign in with the owner account.',
-    });
-    return;
-  }
-  if (!user.isOwner) {
-    res.status(403).json({
-      error: 'Forbidden: Only the project owner can manage administrator access.',
+      error: 'Only the owner and accepted publishers can publish stories.',
     });
     return;
   }
