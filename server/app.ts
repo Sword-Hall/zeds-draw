@@ -49,7 +49,7 @@ const MAX_STORED_VOICE_COUNT = 50;
 const MAX_CUSTOM_STORIES = 100;
 const MAX_STORY_CHAPTERS = 30;
 const MAX_STORY_TEXT_CHARS = 100_000;
-const MAX_UPLOAD_CHUNKS = 10;
+const MAX_UPLOAD_CHUNKS = 16;
 
 function createRateLimiter(windowMs: number, maxRequests: number): express.RequestHandler {
   const clients = new Map<string, { count: number; resetAt: number }>();
@@ -162,7 +162,7 @@ export function createApiApp(): express.Express {
   app.use(express.json({ limit: '4.5mb' }));
   app.use('/api', createRateLimiter(15 * 60 * 1000, 300));
   const voiceUploadLimit = createRateLimiter(60 * 60 * 1000, 5);
-  const voiceChunkLimit = createRateLimiter(60 * 60 * 1000, 30);
+  const voiceChunkLimit = createRateLimiter(60 * 60 * 1000, 40);
   const ttsLimit = createRateLimiter(60 * 60 * 1000, 5);
   const storyWriteLimit = createRateLimiter(60 * 60 * 1000, 10);
   const commentWriteLimit = createRateLimiter(60 * 60 * 1000, 5);
@@ -304,7 +304,7 @@ export function createApiApp(): express.Express {
       };
       if (!uploadId || !/^up-[a-zA-Z0-9-]{8,80}$/.test(uploadId) ||
           !Number.isInteger(chunkIndex) || chunkIndex < 0 || chunkIndex >= MAX_UPLOAD_CHUNKS ||
-          !dataBase64 || dataBase64.length > 1_250_000 ||
+          !dataBase64 || dataBase64.length > 750_000 ||
           dataBase64.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(dataBase64)) {
         res.status(400).json({
           error: 'Invalid upload chunk. Restart the upload and try again.',
