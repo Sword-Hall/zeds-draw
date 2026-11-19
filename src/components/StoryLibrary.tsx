@@ -40,6 +40,7 @@ interface StoryLibraryProps {
   onOpenVoiceStudio: (storyId?: string) => void;
   onOpenShareStory: () => void;
   canManageContent: boolean;
+  canPublishStories: boolean;
   onDeleteStory: (storyId: string) => void;
 }
 
@@ -59,6 +60,7 @@ export function StoryLibrary({
   onOpenVoiceStudio,
   onOpenShareStory,
   canManageContent,
+  canPublishStories,
   onDeleteStory,
 }: StoryLibraryProps) {
   const [filter, setFilter] = useState<LibraryFilter>('all');
@@ -185,9 +187,9 @@ export function StoryLibrary({
             </p>
           </div>
 
-          {canManageContent && (
+          {(canManageContent || canPublishStories) && (
             <div className="flex flex-wrap items-center gap-3 lg:col-span-4 lg:justify-end">
-              <button
+              {canManageContent && <button
                 type="button"
                 onClick={() => onOpenVoiceStudio()}
                 className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#E2DDD3] bg-white px-4 py-2 text-sm font-medium text-[#1F2421] whitespace-nowrap shrink-0 transition-colors hover:bg-[#EFECE6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B5E43] dark:border-[#2A343D] dark:bg-[#182026] dark:text-[#F2EFE9] dark:hover:bg-[#1D2730]"
@@ -195,14 +197,14 @@ export function StoryLibrary({
                 <Mic className="h-4 w-4 text-[#1B5E43] dark:text-[#4CA882]" aria-hidden="true" />
                 <span>Voice Studio</span>
               </button>
-              <button
+              {canPublishStories && <button
                 type="button"
                 onClick={onOpenShareStory}
                 className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[#1B5E43] px-5 py-2 text-sm font-medium text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#144834] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B5E43] dark:bg-[#4CA882] dark:text-[#11161B] dark:hover:bg-[#3D9370]"
               >
                 <Plus className="h-4 w-4" aria-hidden="true" />
                 <span>Share New Story</span>
-              </button>
+              </button>}
             </div>
           )}
         </div>
@@ -429,14 +431,14 @@ export function StoryLibrary({
                           <span>Read &amp; Listen</span>
                         </button>
 
-                        <button
+                        {canManageContent && <button
                           type="button"
                           onClick={() => onOpenVoiceStudio(story.id)}
                           className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#E2DDD3] bg-[#FAF9F6] px-3.5 py-2 text-xs font-medium text-[#1F2421] whitespace-nowrap shrink-0 transition-colors hover:bg-[#EFECE6] dark:border-[#2A343D] dark:bg-[#11161B] dark:text-[#F2EFE9] dark:hover:bg-[#1D2730]"
                         >
                           <Volume2 className="h-3.5 w-3.5 text-[#1B5E43] dark:text-[#4CA882]" aria-hidden="true" />
                           <span>Attach Voice</span>
-                        </button>
+                        </button>}
                       </div>
 
                       <div className="flex items-center gap-2">
@@ -458,7 +460,7 @@ export function StoryLibrary({
                           )}
                         </button>
 
-                        {!story.isBuiltIn && (
+                        {canManageContent && !story.isBuiltIn && (
                           <button
                             type="button"
                             onClick={() => onDeleteStory(story.id)}
