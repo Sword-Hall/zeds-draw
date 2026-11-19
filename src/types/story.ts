@@ -55,6 +55,8 @@ export interface StoryCommentRecord {
   displayName: string;
   body: string;
   createdAt: string;
+  parentId?: number;
+  isMine?: boolean;
 }
 
 export interface CommunityWisdomItem {

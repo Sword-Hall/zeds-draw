@@ -3,8 +3,6 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { neon } from '@neondatabase/serverless';
-import { parseEnv } from '@neon/env';
-import neonConfig from '../neon.ts';
 
 dotenv.config({ path: ['.env.local', '.env'], quiet: true });
 
@@ -22,6 +20,7 @@ const MEMBERS_FILE = path.join(DATA_DIR, 'allowed_members.json');
 const WISDOM_FILE = path.join(DATA_DIR, 'wisdom.json');
 const SETTINGS_FILE = path.join(DATA_DIR, 'settings.json');
 const ORDERS_FILE = path.join(DATA_DIR, 'orders.json');
+const REACTIONS_FILE = path.join(DATA_DIR, 'reactions.json');
 
 export const DEFAULT_OWNER_EMAIL = 'izuku.midoriya.genzi@gmail.com';
 
@@ -31,6 +30,23 @@ export interface StoryCommentRecord {
   displayName: string;
   body: string;
   createdAt: string;
+  parentId?: number;
+  authorUid?: string;
+  authorEmail?: string;
+}
+
+export type PostReactionKind = 'like' | 'love' | 'insightful';
+
+export interface PostReactionRecord {
+  postId: string;
+  userUid: string;
+  reaction: PostReactionKind;
+  createdAt: string;
+}
+
+export interface PostReactionSummary {
+  counts: Record<PostReactionKind, number>;
+  mine: PostReactionKind | null;
 }
 
 export interface StoredVoiceRecord {
@@ -80,6 +96,7 @@ export interface StoredWisdomItem {
   showInGarden: boolean;
   authorName?: string;
   authorEmail?: string;
+  authorUid?: string;
   createdAt: string;
 }
 
@@ -117,8 +134,11 @@ export function isNeonEnabled(): boolean {
 }
 
 function getSql() {
-  const { postgres } = parseEnv(neonConfig, ['DATABASE_URL']);
-  return neon(postgres.databaseUrl);
+  const databaseUrl = process.env.DATABASE_URL?.trim();
+  if (!databaseUrl) {
+    throw new Error('DATABASE_URL is required for persistent Neon storage.');
+  }
+  return neon(databaseUrl);
 }
 
 let schemaReadyPromise: Promise<void> | null = null;
@@ -197,8 +217,21 @@ export async function ensureNeonSchema(): Promise<void> {
         )
       `;
       await sql`
+        ALTER TABLE story_comments ADD COLUMN IF NOT EXISTS parent_id INTEGER
+      `;
+      await sql`
+        ALTER TABLE story_comments ADD COLUMN IF NOT EXISTS author_uid TEXT
+      `;
+      await sql`
+        ALTER TABLE story_comments ADD COLUMN IF NOT EXISTS author_email TEXT
+      `;
+      await sql`
         CREATE INDEX IF NOT EXISTS story_comments_story_idx
         ON story_comments (story_id, created_at)
+      `;
+      await sql`
+        CREATE INDEX IF NOT EXISTS story_comments_parent_idx
+        ON story_comments (story_id, parent_id, created_at)
       `;
       await sql`
         CREATE TABLE IF NOT EXISTS allowed_members (
@@ -225,6 +258,21 @@ export async function ensureNeonSchema(): Promise<void> {
           author_email TEXT,
           created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         )
+      `;
+      await sql`
+        ALTER TABLE wisdom_items ADD COLUMN IF NOT EXISTS author_uid TEXT
+      `;
+      await sql`
+        CREATE TABLE IF NOT EXISTS post_reactions (
+          post_id TEXT NOT NULL,
+          user_uid TEXT NOT NULL,
+          reaction TEXT NOT NULL CHECK (reaction IN ('like', 'love', 'insightful')),
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+          PRIMARY KEY (post_id, user_uid)
+        )
+      `;
+      await sql`
+        CREATE INDEX IF NOT EXISTS post_reactions_post_idx ON post_reactions (post_id)
       `;
       await sql`
         CREATE TABLE IF NOT EXISTS app_settings (
@@ -796,7 +844,7 @@ export async function listStoryComments(
     await ensureNeonSchema();
     const sql = getSql();
     const rows = await sql`
-      SELECT id, story_id, display_name, body, created_at
+      SELECT id, story_id, display_name, body, created_at, parent_id, author_uid, author_email
       FROM story_comments
       WHERE story_id = ${storyId}
       ORDER BY created_at DESC, id DESC
@@ -808,6 +856,9 @@ export async function listStoryComments(
       displayName: String(r.display_name),
       body: String(r.body),
       createdAt: new Date(String(r.created_at)).toISOString(),
+      parentId: r.parent_id == null ? undefined : Number(r.parent_id),
+      authorUid: r.author_uid == null ? undefined : String(r.author_uid),
+      authorEmail: r.author_email == null ? undefined : String(r.author_email),
     }));
   }
 
@@ -821,15 +872,18 @@ export async function listStoryComments(
 export async function createStoryComment(
   storyId: string,
   displayName: string,
-  body: string
+  body: string,
+  parentId?: number,
+  authorUid?: string,
+  authorEmail?: string
 ): Promise<StoryCommentRecord> {
   if (isNeonEnabled()) {
     await ensureNeonSchema();
     const sql = getSql();
     const rows = await sql`
-      INSERT INTO story_comments (story_id, display_name, body)
-      VALUES (${storyId}, ${displayName}, ${body})
-      RETURNING id, story_id, display_name, body, created_at
+      INSERT INTO story_comments (story_id, display_name, body, parent_id, author_uid, author_email)
+      VALUES (${storyId}, ${displayName}, ${body}, ${parentId ?? null}, ${authorUid ?? null}, ${authorEmail ?? null})
+      RETURNING id, story_id, display_name, body, created_at, parent_id, author_uid, author_email
     `;
     const r = rows[0];
     return {
@@ -838,6 +892,9 @@ export async function createStoryComment(
       displayName: String(r.display_name),
       body: String(r.body),
       createdAt: new Date(String(r.created_at)).toISOString(),
+      parentId: r.parent_id == null ? undefined : Number(r.parent_id),
+      authorUid: r.author_uid == null ? undefined : String(r.author_uid),
+      authorEmail: r.author_email == null ? undefined : String(r.author_email),
     };
   }
 
@@ -850,24 +907,37 @@ export async function createStoryComment(
     displayName,
     body,
     createdAt: new Date().toISOString(),
+    parentId,
+    authorUid,
+    authorEmail,
   };
   all.unshift(record);
   writeLocalJson(COMMENTS_FILE, all);
   return record;
 }
 
-export async function deleteStoryComment(id: number): Promise<boolean> {
+export async function deleteStoryComment(
+  id: number,
+  userUid: string,
+  isAdmin: boolean
+): Promise<boolean> {
   if (isNeonEnabled()) {
     await ensureNeonSchema();
     const sql = getSql();
     const rows = await sql`
-      DELETE FROM story_comments WHERE id = ${id} RETURNING id
+      DELETE FROM story_comments
+      WHERE id = ${id} AND (${isAdmin} OR author_uid = ${userUid})
+      RETURNING id
     `;
-    return rows.length > 0;
+    if (!rows.length) return false;
+    await sql`DELETE FROM story_comments WHERE parent_id = ${id}`;
+    return true;
   }
 
   const all = readLocalJson<StoryCommentRecord[]>(COMMENTS_FILE, []);
-  const next = all.filter((c) => c.id !== id);
+  const target = all.find((comment) => comment.id === id);
+  if (!target || (!isAdmin && target.authorUid !== userUid)) return false;
+  const next = all.filter((comment) => comment.id !== id && comment.parentId !== id);
   if (next.length === all.length) return false;
   writeLocalJson(COMMENTS_FILE, next);
   return true;
@@ -961,7 +1031,7 @@ export async function listWisdomItems(): Promise<StoredWisdomItem[]> {
     await ensureNeonSchema();
     const sql = getSql();
     const rows = await sql`
-      SELECT id, type, category, arabic, translation, source, reflection, show_in_garden, author_name, author_email, created_at
+      SELECT id, type, category, arabic, translation, source, reflection, show_in_garden, author_name, author_email, author_uid, created_at
       FROM wisdom_items
       ORDER BY created_at DESC
       LIMIT 300
@@ -977,6 +1047,7 @@ export async function listWisdomItems(): Promise<StoredWisdomItem[]> {
       showInGarden: Boolean(r.show_in_garden),
       authorName: r.author_name ? String(r.author_name) : undefined,
       authorEmail: r.author_email ? String(r.author_email) : undefined,
+      authorUid: r.author_uid ? String(r.author_uid) : undefined,
       createdAt: new Date(String(r.created_at)).toISOString(),
     }));
   }
@@ -990,7 +1061,7 @@ export async function saveWisdomItem(item: StoredWisdomItem): Promise<void> {
     const sql = getSql();
     await sql`
       INSERT INTO wisdom_items (
-        id, type, category, arabic, translation, source, reflection, show_in_garden, author_name, author_email, created_at
+        id, type, category, arabic, translation, source, reflection, show_in_garden, author_name, author_email, author_uid, created_at
       )
       VALUES (
         ${item.id},
@@ -1003,6 +1074,7 @@ export async function saveWisdomItem(item: StoredWisdomItem): Promise<void> {
         ${item.showInGarden},
         ${item.authorName ?? null},
         ${item.authorEmail ?? null},
+        ${item.authorUid ?? null},
         ${item.createdAt}
       )
     `;
@@ -1021,14 +1093,110 @@ export async function deleteWisdomItem(id: string): Promise<boolean> {
     const deleted = await sql`
       DELETE FROM wisdom_items WHERE id = ${id} RETURNING id
     `;
-    return deleted.length > 0;
+    if (!deleted.length) return false;
+    await sql`DELETE FROM story_comments WHERE story_id = ${id}`;
+    await sql`DELETE FROM post_reactions WHERE post_id = ${id}`;
+    return true;
   }
 
   const items = readLocalJson<StoredWisdomItem[]>(WISDOM_FILE, []);
   const next = items.filter((i) => i.id !== id);
   if (next.length === items.length) return false;
   writeLocalJson(WISDOM_FILE, next);
+  const comments = readLocalJson<StoryCommentRecord[]>(COMMENTS_FILE, []);
+  writeLocalJson(COMMENTS_FILE, comments.filter((comment) => comment.storyId !== id));
+  const reactions = readLocalJson<PostReactionRecord[]>(REACTIONS_FILE, []);
+  writeLocalJson(REACTIONS_FILE, reactions.filter((reaction) => reaction.postId !== id));
   return true;
+}
+
+export async function listAllStoryComments(): Promise<StoryCommentRecord[]> {
+  if (isNeonEnabled()) {
+    await ensureNeonSchema();
+    const sql = getSql();
+    const rows = await sql`
+      SELECT id, story_id, display_name, body, created_at, parent_id, author_uid, author_email
+      FROM story_comments
+      ORDER BY created_at DESC, id DESC
+      LIMIT 500
+    `;
+    return rows.map((row) => ({
+      id: Number(row.id),
+      storyId: String(row.story_id),
+      displayName: String(row.display_name),
+      body: String(row.body),
+      createdAt: new Date(String(row.created_at)).toISOString(),
+      parentId: row.parent_id == null ? undefined : Number(row.parent_id),
+      authorUid: row.author_uid == null ? undefined : String(row.author_uid),
+      authorEmail: row.author_email == null ? undefined : String(row.author_email),
+    }));
+  }
+  return readLocalJson<StoryCommentRecord[]>(COMMENTS_FILE, [])
+    .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
+    .slice(0, 500);
+}
+
+export async function getPostReactionSummary(
+  postId: string,
+  userUid: string
+): Promise<PostReactionSummary> {
+  const counts: Record<PostReactionKind, number> = { like: 0, love: 0, insightful: 0 };
+  let mine: PostReactionKind | null = null;
+  if (isNeonEnabled()) {
+    await ensureNeonSchema();
+    const sql = getSql();
+    const rows = await sql`
+      SELECT reaction, COUNT(*)::int AS count
+      FROM post_reactions WHERE post_id = ${postId}
+      GROUP BY reaction
+    `;
+    for (const row of rows) {
+      const reaction = String(row.reaction);
+      if (reaction === 'like' || reaction === 'love' || reaction === 'insightful') {
+        counts[reaction as PostReactionKind] = Number(row.count);
+      }
+    }
+    const mineRows = await sql`
+      SELECT reaction FROM post_reactions
+      WHERE post_id = ${postId} AND user_uid = ${userUid}
+      LIMIT 1
+    `;
+    const own = mineRows[0]?.reaction;
+    if (own === 'like' || own === 'love' || own === 'insightful') mine = own;
+    return { counts, mine };
+  }
+  const reactions = readLocalJson<PostReactionRecord[]>(REACTIONS_FILE, [])
+    .filter((item) => item.postId === postId);
+  for (const item of reactions) counts[item.reaction] += 1;
+  mine = reactions.find((item) => item.userUid === userUid)?.reaction ?? null;
+  return { counts, mine };
+}
+
+export async function setPostReaction(
+  postId: string,
+  userUid: string,
+  reaction: PostReactionKind | null
+): Promise<PostReactionSummary> {
+  if (isNeonEnabled()) {
+    await ensureNeonSchema();
+    const sql = getSql();
+    if (reaction === null) {
+      await sql`DELETE FROM post_reactions WHERE post_id = ${postId} AND user_uid = ${userUid}`;
+    } else {
+      await sql`
+        INSERT INTO post_reactions (post_id, user_uid, reaction)
+        VALUES (${postId}, ${userUid}, ${reaction})
+        ON CONFLICT (post_id, user_uid)
+        DO UPDATE SET reaction = EXCLUDED.reaction, created_at = NOW()
+      `;
+    }
+    return getPostReactionSummary(postId, userUid);
+  }
+  const all = readLocalJson<PostReactionRecord[]>(REACTIONS_FILE, []);
+  const next = all.filter((item) => !(item.postId === postId && item.userUid === userUid));
+  if (reaction) next.push({ postId, userUid, reaction, createdAt: new Date().toISOString() });
+  writeLocalJson(REACTIONS_FILE, next);
+  return getPostReactionSummary(postId, userUid);
 }
 
 export async function getAppSetting(key: string, fallback: string): Promise<string> {
