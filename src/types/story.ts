@@ -145,4 +145,54 @@ export interface StoryAudioAttachment {
   chapterVoiceIds: Record<string, string>;
 }
 
-export type AppView = 'library' | 'reader' | 'voices' | 'share' | 'kindness' | 'control' | 'wisdom';
+export type AppLocale = 'en' | 'bn';
+
+export type ProductDepartment = 'stories' | 'bamboo' | 'woodcraft' | 'gifts';
+
+export interface KolponaProduct {
+  id: string;
+  department: ProductDepartment;
+  collectionName?: string;
+  nameEn: string;
+  nameBn: string;
+  subtitleEn: string;
+  subtitleBn: string;
+  descriptionEn: string;
+  descriptionBn: string;
+  priceBdt: number;
+  isStartingPrice?: boolean;
+  leadTimeEn: string;
+  leadTimeBn: string;
+  materialsEn: string;
+  materialsBn: string;
+  dimensionsEn: string;
+  dimensionsBn: string;
+  careEn: string;
+  careBn: string;
+  availability: 'made-to-order' | 'ready-stock';
+  optionsEn: string[];
+  optionsBn: string[];
+  image: string;
+  linkedStoryId?: string;
+}
+
+export interface CartItem {
+  productId: string;
+  quantity: number;
+  selectedOption: string;
+  personalizationNote: string;
+}
+
+export type AppView =
+  | 'home'
+  | 'shop'
+  | 'custom'
+  | 'studio'
+  | 'library'
+  | 'reader'
+  | 'voices'
+  | 'share'
+  | 'kindness'
+  | 'control'
+  | 'wisdom';
+

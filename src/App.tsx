@@ -4,30 +4,48 @@
  */
 
 import { useCallback, useEffect, useState } from 'react';
-import { Plus, ShieldCheck, BookOpenText } from 'lucide-react';
+import { Moon, ShoppingBag, Sun } from 'lucide-react';
 import { BUILT_IN_STORIES } from '@/data/storyData';
 import {
+  AppLocale,
   AppView,
+  CartItem,
   CommunityWisdomItem,
+  KolponaProduct,
+  ProductDepartment,
   StoryAudioAttachment,
   StoryRecord,
   StoredVoiceRecord,
 } from '@/types/story';
 import { useStoryNarration } from '@/hooks/useStoryNarration';
 import { useAmbientSound } from '@/hooks/useAmbientSound';
+import { KolponaHome } from '@/components/KolponaHome';
+import { KolponaShop } from '@/components/KolponaShop';
+import { KolponaCustomOrder } from '@/components/KolponaCustomOrder';
+import { KolponaStudio } from '@/components/KolponaStudio';
+import { KolponaCartDrawer } from '@/components/KolponaCartDrawer';
 import { StoryLibrary } from '@/components/StoryLibrary';
 import { StoryReader } from '@/components/StoryReader';
 import { VoiceStudio } from '@/components/VoiceStudio';
 import { ShareStoryStudio } from '@/components/ShareStoryStudio';
 import { KindnessGarden } from '@/components/KindnessGarden';
 import { FamilyGuide } from '@/components/FamilyGuide';
-import { AuthBar } from '@/components/AuthBar';
 import { ControlPanel } from '@/components/ControlPanel';
 import { WisdomArchive } from '@/components/WisdomArchive';
+import { AuthBar } from '@/components/AuthBar';
 import { getAuthHeaders } from '@/utils/firebase';
 
-
 export default function App() {
+  const [locale, setLocale] = useState<AppLocale>(() => {
+    try {
+      const saved = localStorage.getItem('kolpona_locale');
+      if (saved === 'bn' || saved === 'en') return saved;
+    } catch {
+      // ignore
+    }
+    return 'en';
+  });
+
   const [activeView, setActiveView] = useState<AppView>(() => {
     try {
       const params = new URLSearchParams(window.location.search);
@@ -35,14 +53,25 @@ export default function App() {
     } catch {
       // ignore
     }
-    return 'library';
+    return 'home';
+  });
+
+  const [shopDepartment, setShopDepartment] = useState<ProductDepartment | 'all'>('all');
+  const [customOrderPreset, setCustomOrderPreset] = useState<string>('');
+  const [isCartOpen, setIsCartOpen] = useState(false);
+  const [cartItems, setCartItems] = useState<CartItem[]>(() => {
+    try {
+      const raw = localStorage.getItem('kolpona_bag_v1');
+      if (raw) return JSON.parse(raw) as CartItem[];
+    } catch {
+      // ignore
+    }
+    return [];
   });
 
   const [customStories, setCustomStories] = useState<StoryRecord[]>([]);
   const [savedVoices, setSavedVoices] = useState<StoredVoiceRecord[]>([]);
-  const [attachments, setAttachments] = useState<
-    Record<string, StoryAudioAttachment>
-  >({});
+  const [attachments, setAttachments] = useState<Record<string, StoryAudioAttachment>>({});
   const [authUser, setAuthUser] = useState<import('firebase/auth').User | null>(null);
   const [canPublishStories, setCanPublishStories] = useState(false);
   const [canManageContent, setCanManageContent] = useState(false);
@@ -57,9 +86,7 @@ export default function App() {
       return BUILT_IN_STORIES[0].id;
     }
   });
-  const [voiceTargetStoryId, setVoiceTargetStoryId] = useState<
-    string | undefined
-  >(undefined);
+  const [voiceTargetStoryId, setVoiceTargetStoryId] = useState<string | undefined>(undefined);
   const [activeChapterIndex, setActiveChapterIndex] = useState(0);
 
   const [isDark, setIsDark] = useState<boolean>(() => {
@@ -84,6 +111,22 @@ export default function App() {
     }
   }, [isDark]);
 
+  useEffect(() => {
+    try {
+      localStorage.setItem('kolpona_locale', locale);
+    } catch {
+      // ignore
+    }
+  }, [locale]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('kolpona_bag_v1', JSON.stringify(cartItems));
+    } catch {
+      // ignore
+    }
+  }, [cartItems]);
+
   const fetchServerData = useCallback(async () => {
     try {
       const [storiesRes, voicesRes, attachRes, wisdomRes] = await Promise.all([
@@ -98,9 +141,7 @@ export default function App() {
         setCustomStories(s.stories ?? []);
       }
       if (voicesRes.ok) {
-        const v = (await voicesRes.json()) as {
-          savedVoices?: StoredVoiceRecord[];
-        };
+        const v = (await voicesRes.json()) as { savedVoices?: StoredVoiceRecord[] };
         setSavedVoices(v.savedVoices ?? []);
       }
       if (attachRes.ok) {
@@ -118,7 +159,7 @@ export default function App() {
         setPinnedHadithId(wisdom.pinnedHadithId || 'every-good-deed');
       }
     } catch {
-      // Keep built-in stories accessible even during transient network issues
+      // Keep built-in content accessible even during transient network issues
     }
   }, []);
 
@@ -137,7 +178,10 @@ export default function App() {
       .then((headers) => fetch('/api/access', { headers }))
       .then(async (response) => {
         if (!response.ok) throw new Error('Could not verify account permissions.');
-        return response.json() as Promise<{ canPublishStories?: boolean; canManageContent?: boolean }>;
+        return response.json() as Promise<{
+          canPublishStories?: boolean;
+          canManageContent?: boolean;
+        }>;
       })
       .then((access) => {
         if (!cancelled) {
@@ -151,12 +195,13 @@ export default function App() {
           setCanManageContent(false);
         }
       });
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [authUser]);
 
   const allStories: StoryRecord[] = [...customStories, ...BUILT_IN_STORIES];
-  const activeStory =
-    allStories.find((s) => s.id === activeStoryId) ?? BUILT_IN_STORIES[0];
+  const activeStory = allStories.find((s) => s.id === activeStoryId) ?? BUILT_IN_STORIES[0];
 
   const narration = useStoryNarration({
     chapters: activeStory.chapters,
@@ -214,181 +259,341 @@ export default function App() {
     }
   };
 
+  const handleAddToCart = (
+    product: KolponaProduct,
+    selectedOption: string,
+    personalizationNote: string
+  ) => {
+    setCartItems((prev) => {
+      const existingIndex = prev.findIndex(
+        (item) =>
+          item.productId === product.id &&
+          item.selectedOption === selectedOption &&
+          item.personalizationNote === personalizationNote
+      );
+      if (existingIndex >= 0) {
+        return prev.map((item, i) =>
+          i === existingIndex ? { ...item, quantity: item.quantity + 1 } : item
+        );
+      }
+      return [
+        ...prev,
+        {
+          productId: product.id,
+          quantity: 1,
+          selectedOption,
+          personalizationNote,
+        },
+      ];
+    });
+    setIsCartOpen(true);
+  };
+
+  const handleUpdateQty = (index: number, delta: number) => {
+    setCartItems((prev) =>
+      prev
+        .map((item, i) => (i === index ? { ...item, quantity: item.quantity + delta } : item))
+        .filter((item) => item.quantity > 0)
+    );
+  };
+
   useEffect(() => {
     if (!canPublishStories && activeView === 'share') setActiveView('library');
     if (!canManageContent && ['voices', 'control'].includes(activeView)) setActiveView('library');
   }, [canPublishStories, canManageContent, activeView]);
 
+  const isBn = locale === 'bn';
+  const totalBagCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+  const isStorySection = ['library', 'reader', 'voices', 'share', 'kindness', 'wisdom'].includes(
+    activeView
+  );
+
   return (
-    <div className="min-h-screen bg-[#FAF9F6] text-[#1F2421] transition-colors duration-200 dark:bg-[#11161B] dark:text-[#F2EFE9]">
+    <div className="min-h-screen bg-[#F4EBDD] text-[#49372D] transition-colors duration-200 dark:bg-[#1B1512] dark:text-[#F4EBDD]">
       {/* Top Navigation Bar: Strict 3-Zone Contract */}
-      <header className="sticky top-0 z-30 border-b border-[#E2DDD3] bg-[#FAF9F6]/95 backdrop-blur-sm dark:border-[#2A343D] dark:bg-[#11161B]/95">
+      <header className="sticky top-0 z-30 border-b border-[#DDD0BC] bg-[#F4EBDD]/95 backdrop-blur-sm dark:border-[#3B2E26] dark:bg-[#1B1512]/95">
         <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-8 px-4 py-3.5 sm:px-6 lg:px-8">
           {/* Zone 1: Single-element brand wordmark */}
           <button
             type="button"
-            onClick={() => navigateToView('library')}
-            className="font-display text-left text-lg font-semibold tracking-tight text-[#1F2421] whitespace-nowrap shrink-0 sm:text-xl dark:text-[#F2EFE9]"
+            onClick={() => navigateToView('home')}
+            className="font-display text-left text-lg font-semibold tracking-tight text-[#2C1F18] whitespace-nowrap shrink-0 sm:text-xl dark:text-[#F4EBDD]"
           >
-            Zayd’s Storyhouse
+            কল্পনা · Kolpona
           </button>
 
-          {/* Zone 2: Navigation links */}
-          <nav
-            aria-label="Primary"
-            className="hidden items-center gap-5 md:flex"
-          >
+          {/* Zone 2: 5 concise single-line nav links */}
+          <nav aria-label="Primary" className="hidden items-center gap-6 md:flex">
+            <button
+              type="button"
+              onClick={() => navigateToView('home')}
+              className={`font-ui text-sm font-medium whitespace-nowrap shrink-0 transition-colors hover:underline hover:underline-offset-4 ${
+                activeView === 'home'
+                  ? 'text-[#A95F43] underline underline-offset-4 dark:text-[#D6AD68]'
+                  : 'text-[#5E4A3E] hover:text-[#2C1F18] dark:text-[#C5B4A0] dark:hover:text-[#F4EBDD]'
+              }`}
+            >
+              {isBn ? 'নীড়' : 'Home'}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setShopDepartment('all');
+                navigateToView('shop');
+              }}
+              className={`font-ui text-sm font-medium whitespace-nowrap shrink-0 transition-colors hover:underline hover:underline-offset-4 ${
+                activeView === 'shop'
+                  ? 'text-[#A95F43] underline underline-offset-4 dark:text-[#D6AD68]'
+                  : 'text-[#5E4A3E] hover:text-[#2C1F18] dark:text-[#C5B4A0] dark:hover:text-[#F4EBDD]'
+              }`}
+            >
+              {isBn ? 'শপ' : 'Shop'}
+            </button>
             <button
               type="button"
               onClick={() => navigateToView('library')}
               className={`font-ui text-sm font-medium whitespace-nowrap shrink-0 transition-colors hover:underline hover:underline-offset-4 ${
-                activeView === 'library'
-                  ? 'text-[#1B5E43] underline underline-offset-4 dark:text-[#4CA882]'
-                  : 'text-[#5C635E] hover:text-[#1F2421] dark:text-[#A7B0B7] dark:hover:text-[#F2EFE9]'
+                isStorySection
+                  ? 'text-[#A95F43] underline underline-offset-4 dark:text-[#D6AD68]'
+                  : 'text-[#5E4A3E] hover:text-[#2C1F18] dark:text-[#C5B4A0] dark:hover:text-[#F4EBDD]'
               }`}
             >
-              Library
+              {isBn ? 'গল্পঘর' : 'Stories'}
             </button>
             <button
               type="button"
-              onClick={() => navigateToView('reader')}
+              onClick={() => navigateToView('custom')}
               className={`font-ui text-sm font-medium whitespace-nowrap shrink-0 transition-colors hover:underline hover:underline-offset-4 ${
-                activeView === 'reader'
-                  ? 'text-[#1B5E43] underline underline-offset-4 dark:text-[#4CA882]'
-                  : 'text-[#5C635E] hover:text-[#1F2421] dark:text-[#A7B0B7] dark:hover:text-[#F2EFE9]'
+                activeView === 'custom'
+                  ? 'text-[#A95F43] underline underline-offset-4 dark:text-[#D6AD68]'
+                  : 'text-[#5E4A3E] hover:text-[#2C1F18] dark:text-[#C5B4A0] dark:hover:text-[#F4EBDD]'
               }`}
             >
-              Read Story
-            </button>
-            {canManageContent && <button
-              type="button"
-              onClick={() => handleOpenVoiceStudio()}
-              className={`font-ui text-sm font-medium whitespace-nowrap shrink-0 transition-colors hover:underline hover:underline-offset-4 ${
-                activeView === 'voices'
-                  ? 'text-[#1B5E43] underline underline-offset-4 dark:text-[#4CA882]'
-                  : 'text-[#5C635E] hover:text-[#1F2421] dark:text-[#A7B0B7] dark:hover:text-[#F2EFE9]'
-              }`}
-            >
-              Voice Studio
-            </button>}
-            <button
-              type="button"
-              onClick={() => navigateToView('kindness')}
-              className={`font-ui text-sm font-medium whitespace-nowrap shrink-0 transition-colors hover:underline hover:underline-offset-4 ${
-                activeView === 'kindness'
-                  ? 'text-[#1B5E43] underline underline-offset-4 dark:text-[#4CA882]'
-                  : 'text-[#5C635E] hover:text-[#1F2421] dark:text-[#A7B0B7] dark:hover:text-[#F2EFE9]'
-              }`}
-            >
-              Kindness Tree
+              {isBn ? 'কাস্টম অর্ডার' : 'Custom Orders'}
             </button>
             <button
               type="button"
-              onClick={() => navigateToView('wisdom')}
-              className={`font-ui text-sm font-medium whitespace-nowrap shrink-0 transition-colors hover:underline hover:underline-offset-4 flex items-center gap-1 ${
-                activeView === 'wisdom'
-                  ? 'text-[#1B5E43] underline underline-offset-4 dark:text-[#4CA882]'
-                  : 'text-[#5C635E] hover:text-[#1F2421] dark:text-[#A7B0B7] dark:hover:text-[#F2EFE9]'
+              onClick={() => navigateToView('studio')}
+              className={`font-ui text-sm font-medium whitespace-nowrap shrink-0 transition-colors hover:underline hover:underline-offset-4 ${
+                activeView === 'studio' || activeView === 'control'
+                  ? 'text-[#A95F43] underline underline-offset-4 dark:text-[#D6AD68]'
+                  : 'text-[#5E4A3E] hover:text-[#2C1F18] dark:text-[#C5B4A0] dark:hover:text-[#F4EBDD]'
               }`}
             >
-              <BookOpenText className="h-3.5 w-3.5" />
-              <span>Ayats &amp; Hadiths</span>
+              {isBn ? 'আমাদের স্টুডিও' : 'Our Studio'}
             </button>
-            {canManageContent && (
-              <button
-                type="button"
-                onClick={() => navigateToView('control')}
-                className={`font-ui text-sm font-medium whitespace-nowrap shrink-0 transition-colors hover:underline hover:underline-offset-4 flex items-center gap-1 ${
-                  activeView === 'control'
-                    ? 'text-[#1B5E43] underline underline-offset-4 dark:text-[#4CA882]'
-                    : 'text-[#5C635E] hover:text-[#1F2421] dark:text-[#A7B0B7] dark:hover:text-[#F2EFE9]'
-                }`}
-              >
-                <ShieldCheck className="h-3.5 w-3.5" />
-                <span>Control Panel</span>
-              </button>
-            )}
           </nav>
 
-          {/* Zone 3: 1 primary CTA & AuthBar */}
-          <div className="flex items-center gap-3 shrink-0">
-            <AuthBar onAuthChange={(u) => setAuthUser(u)} />
-            {canPublishStories && <button
+          {/* Zone 3: 1 primary action button */}
+          <div className="flex items-center shrink-0">
+            <button
               type="button"
-              onClick={() => navigateToView('share')}
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-[#1B5E43] px-4 py-2 text-xs font-medium text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#144834] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B5E43] dark:bg-[#4CA882] dark:text-[#11161B] dark:hover:bg-[#3D9370]"
+              onClick={() => setIsCartOpen(true)}
+              className="inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-[#A95F43] px-4 py-2 text-xs font-medium text-[#FFFDF9] whitespace-nowrap shrink-0 transition-colors hover:bg-[#8E4C34]"
             >
-              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Share Story</span>
-            </button>}
+              <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="tabular-nums">
+                {isBn ? `ব্যাগ (${totalBagCount})` : `Bag (${totalBagCount})`}
+              </span>
+            </button>
           </div>
         </div>
 
+        {/* Mobile Nav */}
         <nav
           aria-label="Mobile navigation"
-          className={"grid " + (canManageContent ? "grid-cols-5" : "grid-cols-4") + " border-t border-[#E2DDD3]/70 px-2 py-2 md:hidden dark:border-[#2A343D]/70"}
+          className="grid grid-cols-5 border-t border-[#DDD0BC]/70 px-2 py-1.5 md:hidden dark:border-[#3B2E26]/70"
         >
-          <button
-            type="button"
-            onClick={() => navigateToView('library')}
-            className={`font-ui min-h-[34px] rounded-md text-center text-xs font-medium transition-colors ${
-              activeView === 'library'
-                ? 'text-[#1B5E43] underline underline-offset-4 dark:text-[#4CA882]'
-                : 'text-[#5C635E] dark:text-[#A7B0B7]'
-            }`}
-          >
-            Library
-          </button>
-          <button
-            type="button"
-            onClick={() => navigateToView('reader')}
-            className={`font-ui min-h-[34px] rounded-md text-center text-xs font-medium transition-colors ${
-              activeView === 'reader'
-                ? 'text-[#1B5E43] underline underline-offset-4 dark:text-[#4CA882]'
-                : 'text-[#5C635E] dark:text-[#A7B0B7]'
-            }`}
-          >
-            Read
-          </button>
-          {canManageContent && (
+          {(
+            [
+              { id: 'home', en: 'Home', bn: 'নীড়' },
+              { id: 'shop', en: 'Shop', bn: 'শপ' },
+              { id: 'library', en: 'Stories', bn: 'গল্প' },
+              { id: 'custom', en: 'Custom', bn: 'কাস্টম' },
+              { id: 'studio', en: 'Studio', bn: 'স্টুডিও' },
+            ] as const
+          ).map((tab) => (
             <button
-            type="button"
-            onClick={() => handleOpenVoiceStudio()}
-            className={`font-ui min-h-[34px] rounded-md text-center text-xs font-medium transition-colors ${
-              activeView === 'voices'
-                ? 'text-[#1B5E43] underline underline-offset-4 dark:text-[#4CA882]'
-                : 'text-[#5C635E] dark:text-[#A7B0B7]'
-            }`}
-          >
-            Voices
+              key={tab.id}
+              type="button"
+              onClick={() => navigateToView(tab.id)}
+              className={`font-ui min-h-[34px] rounded-md text-center text-xs font-medium transition-colors ${
+                activeView === tab.id || (tab.id === 'library' && isStorySection)
+                  ? 'text-[#A95F43] underline underline-offset-4 dark:text-[#D6AD68]'
+                  : 'text-[#5E4A3E] dark:text-[#C5B4A0]'
+              }`}
+            >
+              {isBn ? tab.bn : tab.en}
             </button>
-          )}
-          <button
-            type="button"
-            onClick={() => navigateToView('kindness')}
-            className={`font-ui min-h-[34px] rounded-md text-center text-xs font-medium transition-colors ${
-              activeView === 'kindness'
-                ? 'text-[#1B5E43] underline underline-offset-4 dark:text-[#4CA882]'
-                : 'text-[#5C635E] dark:text-[#A7B0B7]'
-            }`}
-          >
-            Kindness
-          </button>
-          <button
-            type="button"
-            onClick={() => navigateToView('wisdom')}
-            className={`font-ui min-h-[34px] rounded-md text-center text-xs font-medium transition-colors ${
-              activeView === 'wisdom'
-                ? 'text-[#1B5E43] underline underline-offset-4 dark:text-[#4CA882]'
-                : 'text-[#5C635E] dark:text-[#A7B0B7]'
-            }`}
-          >
-            Wisdom
-          </button>
+          ))}
         </nav>
       </header>
 
+      {/* Quiet Utility Strip below header: Language Switcher + Story Sub-tools */}
+      <div className="border-b border-[#DDD0BC]/60 bg-[#FAF5EC]/70 dark:border-[#3B2E26]/60 dark:bg-[#251D18]/60">
+        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8">
+          <div className="flex flex-wrap items-center gap-4 text-xs">
+            {isStorySection ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() => navigateToView('library')}
+                  className={`font-medium hover:underline ${
+                    activeView === 'library'
+                      ? 'text-[#A95F43] dark:text-[#D6AD68]'
+                      : 'text-[#5E4A3E] dark:text-[#C5B4A0]'
+                  }`}
+                >
+                  {isBn ? 'গল্পের লাইব্রেরি' : 'Story Library'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigateToView('reader')}
+                  className={`font-medium hover:underline ${
+                    activeView === 'reader'
+                      ? 'text-[#A95F43] dark:text-[#D6AD68]'
+                      : 'text-[#5E4A3E] dark:text-[#C5B4A0]'
+                  }`}
+                >
+                  {isBn ? 'গল্প পড়ুন' : 'Story Reader'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigateToView('kindness')}
+                  className={`font-medium hover:underline ${
+                    activeView === 'kindness'
+                      ? 'text-[#A95F43] dark:text-[#D6AD68]'
+                      : 'text-[#5E4A3E] dark:text-[#C5B4A0]'
+                  }`}
+                >
+                  {isBn ? 'দয়ার বাগান' : 'Kindness Tree'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigateToView('wisdom')}
+                  className={`font-medium hover:underline ${
+                    activeView === 'wisdom'
+                      ? 'text-[#A95F43] dark:text-[#D6AD68]'
+                      : 'text-[#5E4A3E] dark:text-[#C5B4A0]'
+                  }`}
+                >
+                  {isBn ? 'আয়াত ও হাদিস' : 'Ayats & Hadiths'}
+                </button>
+                {canManageContent && (
+                  <button
+                    type="button"
+                    onClick={() => handleOpenVoiceStudio()}
+                    className={`font-medium hover:underline ${
+                      activeView === 'voices'
+                        ? 'text-[#A95F43] dark:text-[#D6AD68]'
+                        : 'text-[#5E4A3E] dark:text-[#C5B4A0]'
+                    }`}
+                  >
+                    Voice Studio
+                  </button>
+                )}
+              </>
+            ) : (
+              <span className="text-[#6E5A4F] dark:text-[#B9A795]">
+                {isBn
+                  ? 'ভাবনা থেকে সৃষ্টি · বাংলাদেশ ও আন্তর্জাতিক অর্ডার'
+                  : 'From imagination to creation · Handmade in Bangladesh'}
+              </span>
+            )}
+          </div>
+
+          <div className="flex items-center gap-3">
+            {isStorySection && <AuthBar onAuthChange={(u) => setAuthUser(u)} />}
+
+            <div
+              role="group"
+              aria-label="Language switch"
+              className="inline-flex items-center rounded-md border border-[#DDD0BC] bg-[#FFFDF9] p-0.5 dark:border-[#3B2E26] dark:bg-[#1B1512]"
+            >
+              <button
+                type="button"
+                onClick={() => setLocale('en')}
+                className={`rounded px-2 py-1 text-[11px] font-medium whitespace-nowrap transition-colors ${
+                  locale === 'en'
+                    ? 'bg-[#A95F43] text-[#FFFDF9]'
+                    : 'text-[#5E4A3E] dark:text-[#C5B4A0]'
+                }`}
+              >
+                EN
+              </button>
+              <button
+                type="button"
+                onClick={() => setLocale('bn')}
+                className={`font-bengali rounded px-2 py-1 text-[11px] font-medium whitespace-nowrap transition-colors ${
+                  locale === 'bn'
+                    ? 'bg-[#A95F43] text-[#FFFDF9]'
+                    : 'text-[#5E4A3E] dark:text-[#C5B4A0]'
+                }`}
+              >
+                বাংলা
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setIsDark((prev) => !prev)}
+              aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
+              className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[#DDD0BC] bg-[#FFFDF9] text-[#49372D] hover:bg-[#EFE3D0] dark:border-[#3B2E26] dark:bg-[#1B1512] dark:text-[#F4EBDD]"
+            >
+              {isDark ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+            </button>
+          </div>
+        </div>
+      </div>
+
       <main id="top">
+        {activeView === 'home' && (
+          <KolponaHome
+            locale={locale}
+            onSelectDepartment={(dept) => {
+              setShopDepartment(dept);
+              navigateToView('shop');
+            }}
+            onSelectProduct={() => {
+              setShopDepartment('all');
+              navigateToView('shop');
+            }}
+            onOpenCustomOrder={() => navigateToView('custom')}
+            onOpenStories={() => navigateToView('library')}
+          />
+        )}
+
+        {activeView === 'shop' && (
+          <KolponaShop
+            locale={locale}
+            initialDepartment={shopDepartment}
+            onAddToCart={handleAddToCart}
+            onOpenCustomOrder={(preset) => {
+              setCustomOrderPreset(preset || '');
+              navigateToView('custom');
+            }}
+            onOpenStory={handleOpenStory}
+          />
+        )}
+
+        {activeView === 'custom' && (
+          <KolponaCustomOrder
+            locale={locale}
+            initialTheme={customOrderPreset}
+            onBackToShop={() => navigateToView('shop')}
+          />
+        )}
+
+        {activeView === 'studio' && (
+          <KolponaStudio
+            locale={locale}
+            onAuthChange={(u) => setAuthUser(u)}
+            canPublishStories={canPublishStories}
+            canManageContent={canManageContent}
+            onNavigate={navigateToView}
+          />
+        )}
+
         {activeView === 'library' && (
           <StoryLibrary
             stories={allStories}
@@ -464,12 +669,12 @@ export default function App() {
         {activeView === 'kindness' && (
           <>
             <KindnessGarden
-                  communityWisdom={communityWisdom}
-                  pinnedHadithId={pinnedHadithId}
-                  isAuthorizedAdmin={canManageContent}
-                  onRefreshWisdom={fetchServerData}
-                  onPinnedChange={setPinnedHadithId}
-                />
+              communityWisdom={communityWisdom}
+              pinnedHadithId={pinnedHadithId}
+              isAuthorizedAdmin={canManageContent}
+              onRefreshWisdom={fetchServerData}
+              onPinnedChange={setPinnedHadithId}
+            />
             <FamilyGuide />
           </>
         )}
@@ -490,41 +695,61 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t border-[#E2DDD3] bg-[#FAF9F6] py-8 dark:border-[#2A343D] dark:bg-[#11161B]">
-        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-4 px-4 text-xs text-[#5C635E] sm:px-6 lg:px-8 dark:text-[#A7B0B7]">
-          <p className="font-prose italic">
-            “Even a tiny act of kindness is like planting a seed.”
+      <KolponaCartDrawer
+        isOpen={isCartOpen}
+        locale={locale}
+        items={cartItems}
+        onClose={() => setIsCartOpen(false)}
+        onUpdateQty={handleUpdateQty}
+        onRemoveItem={(idx) =>
+          setCartItems((prev) => prev.filter((_, i) => i !== idx))
+        }
+        onClearCart={() => setCartItems([])}
+      />
+
+      <footer className="border-t border-[#DDD0BC] bg-[#FAF5EC] py-8 dark:border-[#3B2E26] dark:bg-[#251D18]">
+        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-4 px-4 text-xs text-[#6E5A4F] sm:px-6 lg:px-8 dark:text-[#B9A795]">
+          <p className="font-prose">
+            {isBn
+              ? 'কল্পনা (Kolpona) · সোর্ড হল-এর একটি সৃজনশীল উদ্যোগ · kolpona.swordhall.tech'
+              : 'কল্পনা · Kolpona — An independent creative venture by Sword Hall · kolpona.swordhall.tech'}
           </p>
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center gap-6">
+            <button
+              type="button"
+              onClick={() => navigateToView('shop')}
+              className="font-ui font-medium text-[#49372D] hover:underline hover:underline-offset-4 dark:text-[#F4EBDD]"
+            >
+              {isBn ? 'শপ' : 'Shop'}
+            </button>
             <button
               type="button"
               onClick={() => navigateToView('library')}
-              className="font-ui font-medium text-[#1F2421] hover:underline hover:underline-offset-4 dark:text-[#F2EFE9]"
+              className="font-ui font-medium text-[#49372D] hover:underline hover:underline-offset-4 dark:text-[#F4EBDD]"
             >
-              Story Library
+              {isBn ? 'গল্পঘর' : 'Storyhouse'}
             </button>
             <button
               type="button"
-              onClick={() => navigateToView('wisdom')}
-              className="font-ui font-medium text-[#1F2421] hover:underline hover:underline-offset-4 dark:text-[#F2EFE9]"
+              onClick={() => navigateToView('custom')}
+              className="font-ui font-medium text-[#49372D] hover:underline hover:underline-offset-4 dark:text-[#F4EBDD]"
             >
-              Ayats &amp; Hadiths
+              {isBn ? 'কাস্টম অর্ডার' : 'Custom Orders'}
             </button>
-            {canManageContent && <button
+            <button
               type="button"
-              onClick={() => handleOpenVoiceStudio()}
-              className="font-ui font-medium text-[#1F2421] hover:underline hover:underline-offset-4 dark:text-[#F2EFE9]"
+              onClick={() => navigateToView('studio')}
+              className="font-ui font-medium text-[#49372D] hover:underline hover:underline-offset-4 dark:text-[#F4EBDD]"
             >
-              Voice Studio
-            </button>}
+              {isBn ? 'আমাদের স্টুডিও' : 'Our Studio'}
+            </button>
             {canManageContent && (
               <button
                 type="button"
                 onClick={() => navigateToView('control')}
-                className="font-ui font-medium text-[#1F2421] hover:underline hover:underline-offset-4 dark:text-[#F2EFE9] flex items-center gap-1"
+                className="font-ui font-medium text-[#A95F43] hover:underline hover:underline-offset-4 dark:text-[#D6AD68]"
               >
-                <ShieldCheck className="h-3 w-3" />
-                <span>Control Panel</span>
+                {isBn ? 'কন্ট্রোল প্যানেল' : 'Control Panel'}
               </button>
             )}
           </div>

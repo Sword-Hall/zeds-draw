@@ -3,9 +3,10 @@
 
 @layer base {
   :root {
-    --font-display: 'Fraunces', Georgia, serif;
-    --font-prose: 'Lora', Georgia, serif;
-    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    --font-display: 'Lora', 'Hind Siliguri', Georgia, serif;
+    --font-prose: 'Lora', 'Hind Siliguri', Georgia, serif;
+    --font-sans: 'Plus Jakarta Sans', 'Hind Siliguri', system-ui, -apple-system, sans-serif;
+    --font-bengali: 'Hind Siliguri', 'Plus Jakarta Sans', sans-serif;
   }
 
   html {
@@ -14,15 +15,15 @@
   }
 
   body {
-    background-color: #faf9f6;
-    color: #1f2421;
+    background-color: #F4EBDD;
+    color: #49372D;
     transition: background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
       color 200ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   html.dark body {
-    background-color: #11161b;
-    color: #f2efe9;
+    background-color: #1B1512;
+    color: #F4EBDD;
   }
 }
 
@@ -36,6 +37,14 @@
 
 .font-ui {
   font-family: var(--font-sans);
+}
+
+.font-bengali {
+  font-family: var(--font-bengali);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
 @media (prefers-reduced-motion: reduce) {
