@@ -20,6 +20,7 @@ const MEMBERS_FILE = path.join(DATA_DIR, 'allowed_members.json');
 const WISDOM_FILE = path.join(DATA_DIR, 'wisdom.json');
 const SETTINGS_FILE = path.join(DATA_DIR, 'settings.json');
 const ORDERS_FILE = path.join(DATA_DIR, 'orders.json');
+const ENQUIRIES_FILE = path.join(DATA_DIR, 'enquiries.json');
 const REACTIONS_FILE = path.join(DATA_DIR, 'reactions.json');
 
 export const DEFAULT_OWNER_EMAIL = 'izuku.midoriya.genzi@gmail.com';
@@ -106,14 +107,52 @@ export interface StoredBookOrderImage {
   dataUrl: string;
 }
 
+export type OrderStatus =
+  | 'review'
+  | 'quoted'
+  | 'confirmed'
+  | 'production'
+  | 'dispatched'
+  | 'delivered';
+
+export type OrderEntryType = 'product' | 'custom';
+
 export interface StoredBookOrder {
   id: string;
+  orderType?: OrderEntryType;
+  status?: OrderStatus;
   parentName: string;
   childName: string;
   storyTheme: string;
   specialNotes: string;
   customerEmail: string;
+  phone?: string;
+  department?: string;
+  quantity?: number;
+  deliveryAddress?: string;
+  paymentMethod?: string;
+  estimatedTotalBdt?: number;
+  adminNotes?: string;
+  notificationStatus?: 'sent' | 'logged' | 'failed';
   childImages: StoredBookOrderImage[];
+  createdAt: string;
+}
+
+export type EnquiryTopic = 'general' | 'partnership' | 'support';
+export type EnquiryStatus = 'open' | 'replied' | 'resolved';
+
+export interface StoredEnquiryRecord {
+  id: string;
+  topic: EnquiryTopic;
+  routedEmail: string;
+  name: string;
+  email: string;
+  phone?: string;
+  orderRef?: string;
+  subject: string;
+  message: string;
+  status: EnquiryStatus;
+  notificationStatus?: 'sent' | 'logged' | 'failed';
   createdAt: string;
 }
 
@@ -124,6 +163,7 @@ export interface StorageStats {
   commentsCount: number;
   wisdomCount: number;
   ordersCount: number;
+  enquiriesCount: number;
   membersCount: number;
   estimatedBytes: number;
   quotaBytes: number;
@@ -284,12 +324,48 @@ export async function ensureNeonSchema(): Promise<void> {
       await sql`
         CREATE TABLE IF NOT EXISTS book_orders (
           id TEXT PRIMARY KEY,
+          order_type TEXT NOT NULL DEFAULT 'custom',
+          status TEXT NOT NULL DEFAULT 'review',
           parent_name TEXT NOT NULL,
           child_name TEXT NOT NULL,
           story_theme TEXT NOT NULL,
           special_notes TEXT NOT NULL DEFAULT '',
           customer_email TEXT NOT NULL,
+          phone TEXT,
+          department TEXT,
+          quantity INTEGER NOT NULL DEFAULT 1,
+          delivery_address TEXT,
+          payment_method TEXT,
+          estimated_total_bdt INTEGER,
+          admin_notes TEXT,
+          notification_status TEXT,
           child_images JSONB NOT NULL DEFAULT '[]'::jsonb,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+        )
+      `;
+      await sql`ALTER TABLE book_orders ADD COLUMN IF NOT EXISTS order_type TEXT NOT NULL DEFAULT 'custom'`;
+      await sql`ALTER TABLE book_orders ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'review'`;
+      await sql`ALTER TABLE book_orders ADD COLUMN IF NOT EXISTS phone TEXT`;
+      await sql`ALTER TABLE book_orders ADD COLUMN IF NOT EXISTS department TEXT`;
+      await sql`ALTER TABLE book_orders ADD COLUMN IF NOT EXISTS quantity INTEGER NOT NULL DEFAULT 1`;
+      await sql`ALTER TABLE book_orders ADD COLUMN IF NOT EXISTS delivery_address TEXT`;
+      await sql`ALTER TABLE book_orders ADD COLUMN IF NOT EXISTS payment_method TEXT`;
+      await sql`ALTER TABLE book_orders ADD COLUMN IF NOT EXISTS estimated_total_bdt INTEGER`;
+      await sql`ALTER TABLE book_orders ADD COLUMN IF NOT EXISTS admin_notes TEXT`;
+      await sql`ALTER TABLE book_orders ADD COLUMN IF NOT EXISTS notification_status TEXT`;
+      await sql`
+        CREATE TABLE IF NOT EXISTS enquiries (
+          id TEXT PRIMARY KEY,
+          topic TEXT NOT NULL,
+          routed_email TEXT NOT NULL,
+          name TEXT NOT NULL,
+          email TEXT NOT NULL,
+          phone TEXT,
+          order_ref TEXT,
+          subject TEXT NOT NULL,
+          message TEXT NOT NULL,
+          status TEXT NOT NULL DEFAULT 'open',
+          notification_status TEXT,
           created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
         )
       `;
@@ -1235,33 +1311,75 @@ export async function setAppSetting(key: string, value: string): Promise<void> {
   writeLocalJson(SETTINGS_FILE, settings);
 }
 
-// ---------- Custom Storybook Orders ----------
+// ---------- Custom Orders & Product Orders ----------
+
+function normalizeOrderStatus(raw: unknown): OrderStatus {
+  const s = String(raw || 'review');
+  if (
+    s === 'review' ||
+    s === 'quoted' ||
+    s === 'confirmed' ||
+    s === 'production' ||
+    s === 'dispatched' ||
+    s === 'delivered'
+  ) {
+    return s;
+  }
+  return 'review';
+}
+
+function mapBookOrderRow(r: Record<string, unknown>): StoredBookOrder {
+  return {
+    id: String(r.id),
+    orderType: r.order_type === 'product' ? 'product' : 'custom',
+    status: normalizeOrderStatus(r.status),
+    parentName: String(r.parent_name),
+    childName: String(r.child_name),
+    storyTheme: String(r.story_theme),
+    specialNotes: String(r.special_notes || ''),
+    customerEmail: String(r.customer_email || ''),
+    phone: r.phone ? String(r.phone) : undefined,
+    department: r.department ? String(r.department) : undefined,
+    quantity: r.quantity != null ? Number(r.quantity) : 1,
+    deliveryAddress: r.delivery_address ? String(r.delivery_address) : undefined,
+    paymentMethod: r.payment_method ? String(r.payment_method) : undefined,
+    estimatedTotalBdt:
+      r.estimated_total_bdt != null ? Number(r.estimated_total_bdt) : undefined,
+    adminNotes: r.admin_notes ? String(r.admin_notes) : undefined,
+    notificationStatus:
+      r.notification_status === 'sent' ||
+      r.notification_status === 'logged' ||
+      r.notification_status === 'failed'
+        ? r.notification_status
+        : undefined,
+    childImages: Array.isArray(r.child_images)
+      ? (r.child_images as StoredBookOrderImage[])
+      : [],
+    createdAt: new Date(String(r.created_at)).toISOString(),
+  };
+}
 
 export async function listBookOrders(): Promise<StoredBookOrder[]> {
   if (isNeonEnabled()) {
     await ensureNeonSchema();
     const sql = getSql();
     const rows = await sql`
-      SELECT id, parent_name, child_name, story_theme, special_notes, customer_email, child_images, created_at
+      SELECT id, order_type, status, parent_name, child_name, story_theme, special_notes,
+             customer_email, phone, department, quantity, delivery_address, payment_method,
+             estimated_total_bdt, admin_notes, notification_status, child_images, created_at
       FROM book_orders
       ORDER BY created_at DESC
-      LIMIT 100
+      LIMIT 150
     `;
-    return rows.map((r) => ({
-      id: String(r.id),
-      parentName: String(r.parent_name),
-      childName: String(r.child_name),
-      storyTheme: String(r.story_theme),
-      specialNotes: String(r.special_notes || ''),
-      customerEmail: String(r.customer_email),
-      childImages: Array.isArray(r.child_images)
-        ? (r.child_images as StoredBookOrderImage[])
-        : [],
-      createdAt: new Date(String(r.created_at)).toISOString(),
-    }));
+    return rows.map((r) => mapBookOrderRow(r as Record<string, unknown>));
   }
 
-  return readLocalJson<StoredBookOrder[]>(ORDERS_FILE, []);
+  return readLocalJson<StoredBookOrder[]>(ORDERS_FILE, []).map((o) => ({
+    ...o,
+    orderType: o.orderType === 'product' ? 'product' : 'custom',
+    status: normalizeOrderStatus(o.status),
+    quantity: o.quantity ?? 1,
+  }));
 }
 
 export async function createBookOrder(order: StoredBookOrder): Promise<void> {
@@ -1270,15 +1388,27 @@ export async function createBookOrder(order: StoredBookOrder): Promise<void> {
     const sql = getSql();
     await sql`
       INSERT INTO book_orders (
-        id, parent_name, child_name, story_theme, special_notes, customer_email, child_images, created_at
+        id, order_type, status, parent_name, child_name, story_theme, special_notes,
+        customer_email, phone, department, quantity, delivery_address, payment_method,
+        estimated_total_bdt, admin_notes, notification_status, child_images, created_at
       )
       VALUES (
         ${order.id},
+        ${order.orderType ?? 'custom'},
+        ${order.status ?? 'review'},
         ${order.parentName},
         ${order.childName},
         ${order.storyTheme},
         ${order.specialNotes},
         ${order.customerEmail},
+        ${order.phone ?? null},
+        ${order.department ?? null},
+        ${order.quantity ?? 1},
+        ${order.deliveryAddress ?? null},
+        ${order.paymentMethod ?? null},
+        ${order.estimatedTotalBdt ?? null},
+        ${order.adminNotes ?? null},
+        ${order.notificationStatus ?? null},
         ${JSON.stringify(order.childImages)}::jsonb,
         ${order.createdAt}
       )
@@ -1288,7 +1418,71 @@ export async function createBookOrder(order: StoredBookOrder): Promise<void> {
 
   const orders = readLocalJson<StoredBookOrder[]>(ORDERS_FILE, []);
   orders.unshift(order);
-  writeLocalJson(ORDERS_FILE, orders.slice(0, 100));
+  writeLocalJson(ORDERS_FILE, orders.slice(0, 150));
+}
+
+export async function updateBookOrderStatus(
+  id: string,
+  status: OrderStatus,
+  adminNotes?: string
+): Promise<StoredBookOrder | null> {
+  if (isNeonEnabled()) {
+    await ensureNeonSchema();
+    const sql = getSql();
+    const rows =
+      adminNotes !== undefined
+        ? await sql`
+            UPDATE book_orders
+            SET status = ${status}, admin_notes = ${adminNotes}
+            WHERE id = ${id}
+            RETURNING id, order_type, status, parent_name, child_name, story_theme, special_notes,
+                      customer_email, phone, department, quantity, delivery_address, payment_method,
+                      estimated_total_bdt, admin_notes, notification_status, child_images, created_at
+          `
+        : await sql`
+            UPDATE book_orders
+            SET status = ${status}
+            WHERE id = ${id}
+            RETURNING id, order_type, status, parent_name, child_name, story_theme, special_notes,
+                      customer_email, phone, department, quantity, delivery_address, payment_method,
+                      estimated_total_bdt, admin_notes, notification_status, child_images, created_at
+          `;
+    if (rows.length === 0) return null;
+    return mapBookOrderRow(rows[0] as Record<string, unknown>);
+  }
+
+  const orders = readLocalJson<StoredBookOrder[]>(ORDERS_FILE, []);
+  const idx = orders.findIndex((o) => o.id === id);
+  if (idx < 0) return null;
+  const updated: StoredBookOrder = {
+    ...orders[idx],
+    status,
+    adminNotes: adminNotes !== undefined ? adminNotes : orders[idx].adminNotes,
+  };
+  orders[idx] = updated;
+  writeLocalJson(ORDERS_FILE, orders);
+  return updated;
+}
+
+export async function updateBookOrderNotification(
+  id: string,
+  notificationStatus: 'sent' | 'logged' | 'failed'
+): Promise<void> {
+  if (isNeonEnabled()) {
+    await ensureNeonSchema();
+    const sql = getSql();
+    await sql`
+      UPDATE book_orders SET notification_status = ${notificationStatus} WHERE id = ${id}
+    `;
+    return;
+  }
+
+  const orders = readLocalJson<StoredBookOrder[]>(ORDERS_FILE, []);
+  const idx = orders.findIndex((o) => o.id === id);
+  if (idx >= 0) {
+    orders[idx] = { ...orders[idx], notificationStatus };
+    writeLocalJson(ORDERS_FILE, orders);
+  }
 }
 
 export async function deleteBookOrder(id: string): Promise<boolean> {
@@ -1308,14 +1502,174 @@ export async function deleteBookOrder(id: string): Promise<boolean> {
   return true;
 }
 
+// ---------- Customer Enquiries ----------
+
+function normalizeEnquiryStatus(raw: unknown): EnquiryStatus {
+  const s = String(raw || 'open');
+  if (s === 'open' || s === 'replied' || s === 'resolved') return s;
+  return 'open';
+}
+
+function normalizeEnquiryTopic(raw: unknown): EnquiryTopic {
+  const t = String(raw || 'general');
+  if (t === 'general' || t === 'partnership' || t === 'support') return t;
+  return 'general';
+}
+
+export async function listEnquiries(): Promise<StoredEnquiryRecord[]> {
+  if (isNeonEnabled()) {
+    await ensureNeonSchema();
+    const sql = getSql();
+    const rows = await sql`
+      SELECT id, topic, routed_email, name, email, phone, order_ref, subject, message, status, notification_status, created_at
+      FROM enquiries
+      ORDER BY created_at DESC
+      LIMIT 150
+    `;
+    return rows.map((r) => ({
+      id: String(r.id),
+      topic: normalizeEnquiryTopic(r.topic),
+      routedEmail: String(r.routed_email),
+      name: String(r.name),
+      email: String(r.email),
+      phone: r.phone ? String(r.phone) : undefined,
+      orderRef: r.order_ref ? String(r.order_ref) : undefined,
+      subject: String(r.subject),
+      message: String(r.message),
+      status: normalizeEnquiryStatus(r.status),
+      notificationStatus:
+        r.notification_status === 'sent' ||
+        r.notification_status === 'logged' ||
+        r.notification_status === 'failed'
+          ? r.notification_status
+          : undefined,
+      createdAt: new Date(String(r.created_at)).toISOString(),
+    }));
+  }
+
+  return readLocalJson<StoredEnquiryRecord[]>(ENQUIRIES_FILE, []);
+}
+
+export async function createEnquiry(enquiry: StoredEnquiryRecord): Promise<void> {
+  if (isNeonEnabled()) {
+    await ensureNeonSchema();
+    const sql = getSql();
+    await sql`
+      INSERT INTO enquiries (
+        id, topic, routed_email, name, email, phone, order_ref, subject, message, status, notification_status, created_at
+      )
+      VALUES (
+        ${enquiry.id},
+        ${enquiry.topic},
+        ${enquiry.routedEmail},
+        ${enquiry.name},
+        ${enquiry.email},
+        ${enquiry.phone ?? null},
+        ${enquiry.orderRef ?? null},
+        ${enquiry.subject},
+        ${enquiry.message},
+        ${enquiry.status},
+        ${enquiry.notificationStatus ?? null},
+        ${enquiry.createdAt}
+      )
+    `;
+    return;
+  }
+
+  const list = readLocalJson<StoredEnquiryRecord[]>(ENQUIRIES_FILE, []);
+  list.unshift(enquiry);
+  writeLocalJson(ENQUIRIES_FILE, list.slice(0, 150));
+}
+
+export async function updateEnquiryStatus(
+  id: string,
+  status: EnquiryStatus
+): Promise<StoredEnquiryRecord | null> {
+  if (isNeonEnabled()) {
+    await ensureNeonSchema();
+    const sql = getSql();
+    const rows = await sql`
+      UPDATE enquiries
+      SET status = ${status}
+      WHERE id = ${id}
+      RETURNING id, topic, routed_email, name, email, phone, order_ref, subject, message, status, notification_status, created_at
+    `;
+    if (rows.length === 0) return null;
+    const r = rows[0];
+    return {
+      id: String(r.id),
+      topic: normalizeEnquiryTopic(r.topic),
+      routedEmail: String(r.routed_email),
+      name: String(r.name),
+      email: String(r.email),
+      phone: r.phone ? String(r.phone) : undefined,
+      orderRef: r.order_ref ? String(r.order_ref) : undefined,
+      subject: String(r.subject),
+      message: String(r.message),
+      status: normalizeEnquiryStatus(r.status),
+      notificationStatus:
+        r.notification_status === 'sent' ||
+        r.notification_status === 'logged' ||
+        r.notification_status === 'failed'
+          ? r.notification_status
+          : undefined,
+      createdAt: new Date(String(r.created_at)).toISOString(),
+    };
+  }
+
+  const list = readLocalJson<StoredEnquiryRecord[]>(ENQUIRIES_FILE, []);
+  const idx = list.findIndex((item) => item.id === id);
+  if (idx < 0) return null;
+  list[idx] = { ...list[idx], status };
+  writeLocalJson(ENQUIRIES_FILE, list);
+  return list[idx];
+}
+
+export async function updateEnquiryNotification(
+  id: string,
+  notificationStatus: 'sent' | 'logged' | 'failed'
+): Promise<void> {
+  if (isNeonEnabled()) {
+    await ensureNeonSchema();
+    const sql = getSql();
+    await sql`
+      UPDATE enquiries SET notification_status = ${notificationStatus} WHERE id = ${id}
+    `;
+    return;
+  }
+
+  const list = readLocalJson<StoredEnquiryRecord[]>(ENQUIRIES_FILE, []);
+  const idx = list.findIndex((item) => item.id === id);
+  if (idx >= 0) {
+    list[idx] = { ...list[idx], notificationStatus };
+    writeLocalJson(ENQUIRIES_FILE, list);
+  }
+}
+
+export async function deleteEnquiry(id: string): Promise<boolean> {
+  if (isNeonEnabled()) {
+    await ensureNeonSchema();
+    const sql = getSql();
+    const deleted = await sql`DELETE FROM enquiries WHERE id = ${id} RETURNING id`;
+    return deleted.length > 0;
+  }
+
+  const list = readLocalJson<StoredEnquiryRecord[]>(ENQUIRIES_FILE, []);
+  const next = list.filter((item) => item.id !== id);
+  if (next.length === list.length) return false;
+  writeLocalJson(ENQUIRIES_FILE, next);
+  return true;
+}
+
 // ---------- Authoritative Storage & Quota Stats ----------
 
 export async function getStorageStats(): Promise<StorageStats> {
-  const [stories, voices, wisdom, orders, members] = await Promise.all([
+  const [stories, voices, wisdom, orders, enquiries, members] = await Promise.all([
     listStories(),
     listVoices(),
     listWisdomItems(),
     listBookOrders(),
+    listEnquiries(),
     listAllowedMembers(),
   ]);
 
@@ -1338,6 +1692,7 @@ export async function getStorageStats(): Promise<StorageStats> {
       commentsCount,
       wisdomCount: wisdom.length,
       ordersCount: orders.length,
+      enquiriesCount: enquiries.length,
       membersCount: members.length,
       estimatedBytes,
       quotaBytes: 512 * 1024 * 1024, // Neon 512MB free tier reference
@@ -1352,6 +1707,7 @@ export async function getStorageStats(): Promise<StorageStats> {
     Buffer.byteLength(JSON.stringify(stories), 'utf8') +
     Buffer.byteLength(JSON.stringify(wisdom), 'utf8') +
     Buffer.byteLength(JSON.stringify(orders), 'utf8') +
+    Buffer.byteLength(JSON.stringify(enquiries), 'utf8') +
     Buffer.byteLength(JSON.stringify(comments), 'utf8');
   estimatedBytes = voiceBytes + jsonBytes;
 
@@ -1362,6 +1718,7 @@ export async function getStorageStats(): Promise<StorageStats> {
     commentsCount,
     wisdomCount: wisdom.length,
     ordersCount: orders.length,
+    enquiriesCount: enquiries.length,
     membersCount: members.length,
     estimatedBytes,
     quotaBytes: 100 * 1024 * 1024, // 100MB local app budget reference

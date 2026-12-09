@@ -1,22 +1,36 @@
-import { useMemo, useState } from 'react';
-import { BookOpen, Check, Search, ShoppingBag, Sparkles, X } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { BookOpen, Check, Heart, Search, ShoppingBag, Sparkles, X } from 'lucide-react';
 import { AppLocale, KolponaProduct, ProductDepartment } from '@/types/story';
 import { formatBdt, KOLPONA_PRODUCTS } from '@/data/kolponaData';
 
 interface KolponaShopProps {
   locale: AppLocale;
   initialDepartment?: ProductDepartment | 'all';
+  onDepartmentChange?: (dept: ProductDepartment | 'all') => void;
   onAddToCart: (product: KolponaProduct, option: string, personalizationNote: string) => void;
-  onOpenCustomOrder: (presetTheme?: string) => void;
+  onOpenCustomOrder: (presetTheme?: string, productId?: string, department?: ProductDepartment) => void;
   onOpenStory?: (storyId: string) => void;
+  isProductWishlisted: (productId: string) => boolean;
+  onToggleProductWishlist: (
+    product: KolponaProduct,
+    selectedOption?: string,
+    personalizationNote?: string
+  ) => void;
+  onOpenWishlist?: () => void;
+  wishlistCount?: number;
 }
 
 export function KolponaShop({
   locale,
   initialDepartment = 'all',
+  onDepartmentChange,
   onAddToCart,
   onOpenCustomOrder,
   onOpenStory,
+  isProductWishlisted,
+  onToggleProductWishlist,
+  onOpenWishlist,
+  wishlistCount = 0,
 }: KolponaShopProps) {
   const isBn = locale === 'bn';
   const [department, setDepartment] = useState<ProductDepartment | 'all'>(initialDepartment);
@@ -25,6 +39,15 @@ export function KolponaShop({
   const [selectedOption, setSelectedOption] = useState('');
   const [personalizationNote, setPersonalizationNote] = useState('');
   const [justAddedId, setJustAddedId] = useState<string | null>(null);
+
+  useEffect(() => {
+    setDepartment(initialDepartment);
+  }, [initialDepartment]);
+
+  const handleSelectDepartmentTab = (nextDept: ProductDepartment | 'all') => {
+    setDepartment(nextDept);
+    onDepartmentChange?.(nextDept);
+  };
 
   const openProductModal = (product: KolponaProduct) => {
     setSelectedProduct(product);
@@ -86,14 +109,28 @@ export function KolponaShop({
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => onOpenCustomOrder()}
-            className="inline-flex min-h-[42px] items-center gap-2 self-start rounded-lg border border-[#CBBBA3] bg-[#FAF5EC] px-4 py-2 text-xs font-medium text-[#49372D] whitespace-nowrap shrink-0 hover:bg-[#EFE3D0] dark:border-[#3B2E26] dark:bg-[#251D18] dark:text-[#F4EBDD]"
-          >
-            <Sparkles className="h-3.5 w-3.5 text-[#A95F43] dark:text-[#D6AD68]" aria-hidden="true" />
-            <span>{isBn ? 'নিজের মতো করে তৈরি করান' : 'Need Something Custom?'}</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-2.5 self-start">
+            {onOpenWishlist && (
+              <button
+                type="button"
+                onClick={onOpenWishlist}
+                className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#CBBBA3] bg-[#FFFDF9] px-4 py-2 text-xs font-medium text-[#49372D] whitespace-nowrap shrink-0 hover:bg-[#EFE3D0] dark:border-[#3B2E26] dark:bg-[#1B1512] dark:text-[#F4EBDD]"
+              >
+                <Heart className="h-3.5 w-3.5 text-[#A95F43] dark:text-[#D6AD68]" aria-hidden="true" />
+                <span className="tabular-nums">
+                  {isBn ? `পছন্দ (${wishlistCount})` : `Wishlist (${wishlistCount})`}
+                </span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => onOpenCustomOrder()}
+              className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#CBBBA3] bg-[#FAF5EC] px-4 py-2 text-xs font-medium text-[#49372D] whitespace-nowrap shrink-0 hover:bg-[#EFE3D0] dark:border-[#3B2E26] dark:bg-[#251D18] dark:text-[#F4EBDD]"
+            >
+              <Sparkles className="h-3.5 w-3.5 text-[#A95F43] dark:text-[#D6AD68]" aria-hidden="true" />
+              <span>{isBn ? 'নিজের মতো করে তৈরি করান' : 'Need Something Custom?'}</span>
+            </button>
+          </div>
         </div>
       </section>
 
@@ -110,7 +147,7 @@ export function KolponaShop({
               type="button"
               role="tab"
               aria-selected={department === tab.id}
-              onClick={() => setDepartment(tab.id)}
+              onClick={() => handleSelectDepartmentTab(tab.id)}
               className={`min-h-[36px] rounded-md px-3.5 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
                 department === tab.id
                   ? 'bg-[#FFFDF9] text-[#2C1F18] shadow-xs dark:bg-[#1B1512] dark:text-[#F4EBDD]'
@@ -147,7 +184,7 @@ export function KolponaShop({
             <button
               type="button"
               onClick={() => {
-                setDepartment('all');
+                handleSelectDepartmentTab('all');
                 setSearchQuery('');
               }}
               className="mt-4 inline-flex min-h-[40px] items-center rounded-lg border border-[#CBBBA3] px-4 py-2 text-xs font-medium text-[#49372D] dark:border-[#3B2E26] dark:text-[#F4EBDD]"
@@ -157,23 +194,47 @@ export function KolponaShop({
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-            {filteredProducts.map((product) => (
-              <article
-                key={product.id}
-                className="flex flex-col overflow-hidden rounded-xl border border-[#DDD0BC] bg-[#FAF5EC] transition-transform duration-200 hover:-translate-y-0.5 dark:border-[#3B2E26] dark:bg-[#251D18]"
-              >
-                <button
-                  type="button"
-                  onClick={() => openProductModal(product)}
-                  className="aspect-[4/3] w-full overflow-hidden border-b border-[#DDD0BC] bg-[#EFE3D0] text-left dark:border-[#3B2E26] dark:bg-[#1B1512]"
+            {filteredProducts.map((product) => {
+              const wishlisted = isProductWishlisted(product.id);
+              return (
+                <article
+                  key={product.id}
+                  className="flex flex-col overflow-hidden rounded-xl border border-[#DDD0BC] bg-[#FAF5EC] transition-transform duration-200 hover:-translate-y-0.5 dark:border-[#3B2E26] dark:bg-[#251D18]"
                 >
-                  <img
-                    src={product.image}
-                    alt={isBn ? product.nameBn : product.nameEn}
-                    referrerPolicy="no-referrer"
-                    className="h-full w-full object-cover transition-transform duration-300 hover:scale-[1.03]"
-                  />
-                </button>
+                  <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-[#DDD0BC] bg-[#EFE3D0] dark:border-[#3B2E26] dark:bg-[#1B1512]">
+                    <button
+                      type="button"
+                      onClick={() => openProductModal(product)}
+                      className="h-full w-full text-left"
+                    >
+                      <img
+                        src={product.image}
+                        alt={isBn ? product.nameBn : product.nameEn}
+                        referrerPolicy="no-referrer"
+                        className="h-full w-full object-cover transition-transform duration-300 hover:scale-[1.03]"
+                      />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onToggleProductWishlist(product)}
+                      aria-pressed={wishlisted}
+                      aria-label={
+                        wishlisted
+                          ? `Remove ${isBn ? product.nameBn : product.nameEn} from wishlist`
+                          : `Save ${isBn ? product.nameBn : product.nameEn} to wishlist`
+                      }
+                      className={`absolute top-3 right-3 inline-flex h-9 w-9 items-center justify-center rounded-full border shadow-sm backdrop-blur-xs transition-all hover:scale-105 ${
+                        wishlisted
+                          ? 'border-[#A95F43]/30 bg-[#FFFDF9]/95 text-[#A95F43] dark:border-[#D6AD68]/40 dark:bg-[#1B1512]/95 dark:text-[#D6AD68]'
+                          : 'border-[#DDD0BC]/80 bg-[#FFFDF9]/90 text-[#5E4A3E] hover:text-[#A95F43] dark:border-[#3B2E26] dark:bg-[#1B1512]/85 dark:text-[#C5B4A0] dark:hover:text-[#D6AD68]'
+                      }`}
+                    >
+                      <Heart
+                        className={`h-4 w-4 ${wishlisted ? 'fill-current' : ''}`}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </div>
 
                 <div className="flex flex-1 flex-col justify-between p-6">
                   <div>
@@ -243,8 +304,9 @@ export function KolponaShop({
                     </div>
                   </div>
                 </div>
-              </article>
-            ))}
+                </article>
+              );
+            })}
           </div>
         )}
       </section>
@@ -401,6 +463,39 @@ export function KolponaShop({
                   <span>{isBn ? 'অর্ডার ব্যাগে যোগ করুন' : 'Add to Order Bag'}</span>
                 </button>
 
+                <button
+                  type="button"
+                  onClick={() =>
+                    onToggleProductWishlist(
+                      selectedProduct,
+                      selectedOption,
+                      personalizationNote.trim()
+                    )
+                  }
+                  aria-pressed={isProductWishlisted(selectedProduct.id)}
+                  className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border px-4 py-2.5 text-xs font-medium whitespace-nowrap transition-colors ${
+                    isProductWishlisted(selectedProduct.id)
+                      ? 'border-[#A95F43] bg-[#A95F43]/10 text-[#A95F43] dark:border-[#D6AD68] dark:text-[#D6AD68]'
+                      : 'border-[#CBBBA3] bg-[#FFFDF9] text-[#49372D] hover:bg-[#EFE3D0] dark:border-[#3B2E26] dark:bg-[#1B1512] dark:text-[#F4EBDD]'
+                  }`}
+                >
+                  <Heart
+                    className={`h-4 w-4 ${
+                      isProductWishlisted(selectedProduct.id) ? 'fill-current' : ''
+                    }`}
+                    aria-hidden="true"
+                  />
+                  <span>
+                    {isProductWishlisted(selectedProduct.id)
+                      ? isBn
+                        ? 'পছন্দে আছে'
+                        : 'Saved'
+                      : isBn
+                      ? 'পছন্দে রাখুন'
+                      : 'Save'}
+                  </span>
+                </button>
+
                 {selectedProduct.linkedStoryId && onOpenStory && (
                   <button
                     type="button"
@@ -420,12 +515,14 @@ export function KolponaShop({
                   type="button"
                   onClick={() => {
                     const name = isBn ? selectedProduct.nameBn : selectedProduct.nameEn;
+                    const pid = selectedProduct.id;
+                    const dept = selectedProduct.department;
                     setSelectedProduct(null);
-                    onOpenCustomOrder(name);
+                    onOpenCustomOrder(name, pid, dept);
                   }}
                   className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#CBBBA3] px-4 py-2.5 text-xs font-medium text-[#49372D] hover:bg-[#EFE3D0] dark:border-[#3B2E26] dark:text-[#F4EBDD]"
                 >
-                  <span>{isBn ? 'কাস্টম কোটেশন' : 'Custom Quote'}</span>
+                  <span>{isBn ? 'অর্ডার পোর্টাল / কোটেশন' : 'Order Portal / Quote'}</span>
                 </button>
               </div>
             </div>

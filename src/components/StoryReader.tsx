@@ -10,6 +10,7 @@ import {
   ChevronLeft,
   ChevronRight,
   FileDown,
+  Heart,
   Loader2,
   Moon,
   Pause,
@@ -50,6 +51,8 @@ interface StoryReaderProps {
   onOpenVoiceStudio: (storyId?: string) => void;
   canManageContent: boolean;
   onBackToLibrary: () => void;
+  isWishlisted: boolean;
+  onToggleWishlist: () => void;
   narration: {
     isPlaying: boolean;
     isPaused: boolean;
@@ -83,6 +86,8 @@ export function StoryReader({
   onOpenVoiceStudio,
   canManageContent,
   onBackToLibrary,
+  isWishlisted,
+  onToggleWishlist,
   narration,
 }: StoryReaderProps) {
   const [readingMode, setReadingMode] = useState<ReadingMode>('spread');
@@ -164,24 +169,43 @@ export function StoryReader({
           <span>Back to Story Library</span>
         </button>
 
-        {stories.length > 1 && (
-          <div className="flex items-center gap-2">
-            <span className="font-ui text-xs text-[#5C635E] dark:text-[#A7B0B7]">
-              Switch Story:
-            </span>
-            <select
-              value={story.id}
-              onChange={(e) => onSelectStory(e.target.value)}
-              className="min-h-[38px] rounded-lg border border-[#E2DDD3] bg-white px-3 py-1.5 text-xs font-medium text-[#1F2421] focus:border-[#1B5E43] focus:outline-none dark:border-[#2A343D] dark:bg-[#182026] dark:text-[#F2EFE9]"
-            >
-              {stories.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.title}
-                </option>
-              ))}
-            </select>
-          </div>
-        )}
+        <div className="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={onToggleWishlist}
+            aria-pressed={isWishlisted}
+            className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
+              isWishlisted
+                ? 'border-[#A95F43]/40 bg-[#A95F43]/10 text-[#A95F43] dark:border-[#D6AD68]/40 dark:bg-[#D6AD68]/10 dark:text-[#D6AD68]'
+                : 'border-[#E2DDD3] bg-white text-[#5C635E] hover:text-[#A95F43] dark:border-[#2A343D] dark:bg-[#182026] dark:text-[#A7B0B7] dark:hover:text-[#D6AD68]'
+            }`}
+          >
+            <Heart
+              className={`h-3.5 w-3.5 ${isWishlisted ? 'fill-current' : ''}`}
+              aria-hidden="true"
+            />
+            <span>{isWishlisted ? 'Saved to Wishlist' : 'Save to Wishlist'}</span>
+          </button>
+
+          {stories.length > 1 && (
+            <div className="flex items-center gap-2">
+              <span className="font-ui text-xs text-[#5C635E] dark:text-[#A7B0B7]">
+                Switch Story:
+              </span>
+              <select
+                value={story.id}
+                onChange={(e) => onSelectStory(e.target.value)}
+                className="min-h-[38px] rounded-lg border border-[#E2DDD3] bg-white px-3 py-1.5 text-xs font-medium text-[#1F2421] focus:border-[#1B5E43] focus:outline-none dark:border-[#2A343D] dark:bg-[#182026] dark:text-[#F2EFE9]"
+              >
+                {stories.map((s) => (
+                  <option key={s.id} value={s.id}>
+                    {s.title}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Story Header & Voice Track Player */}

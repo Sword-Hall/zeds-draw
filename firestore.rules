@@ -1,22 +1,103 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidWishlistEntry(data, entryId) {
+      return data.keys().hasAll(['key', 'kind', 'itemId', 'addedAt'])
+        && data.keys().hasOnly(['key', 'kind', 'itemId', 'selectedOption', 'personalizationNote', 'addedAt'])
+        && data.key is string
+        && data.key.size() >= 3
+        && data.key.size() <= 128
+        && data.key.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.key == entryId
+        && data.kind in ['product', 'story']
+        && data.itemId is string
+        && data.itemId.size() >= 1
+        && data.itemId.size() <= 120
+        && data.itemId.matches('^[a-zA-Z0-9_\\-]+$')
+        && (!('selectedOption' in data) || (data.selectedOption is string && data.selectedOption.size() <= 120))
+        && (!('personalizationNote' in data) || (data.personalizationNote is string && data.personalizationNote.size() <= 300))
+        && data.addedAt is string
+        && data.addedAt.size() >= 10
+        && data.addedAt.size() <= 40;
+    }
+
     // Public story reading is served by the application API.
     // Do not allow client-side Firestore writes from visitors or signed-in users.
     match /stories/{storyId} {
-      allow read: if true;
+      allow get: if isValidId(storyId);
+      allow list: if true;
       allow create, update, delete: if false;
     }
 
     // Community notes are also managed by the trusted application API.
     match /contributions/{docId} {
-      allow read: if true;
+      allow get: if isValidId(docId);
+      allow list: if true;
       allow create, update, delete: if false;
     }
 
     // A signed-in user may access only their own private profile.
     match /users/{userId} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create, update: if isOwner(userId)
+        && isVerifiedUser()
+        && isValidId(userId)
+        && incoming().keys().hasAll(['uid'])
+        && incoming().keys().hasOnly(['uid', 'updatedAt'])
+        && incoming().uid is string
+        && incoming().uid == userId
+        && (!('updatedAt' in incoming()) || (incoming().updatedAt is string && incoming().updatedAt.size() <= 40));
+      allow delete: if isOwner(userId) && isVerifiedUser() && isValidId(userId);
+
+      // Personal wishlist items (Kolpona products & storybooks)
+      match /wishlist/{entryId} {
+        allow get: if isOwner(userId) && isValidId(entryId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId)
+          && isVerifiedUser()
+          && isValidId(entryId)
+          && isValidWishlistEntry(incoming(), entryId);
+        allow update: if isOwner(userId)
+          && isVerifiedUser()
+          && isValidId(entryId)
+          && isValidWishlistEntry(incoming(), entryId)
+          && incoming().addedAt == existing().addedAt
+          && incoming().key == existing().key
+          && incoming().kind == existing().kind
+          && incoming().itemId == existing().itemId
+          && incoming().diff(existing()).affectedKeys().hasOnly(['selectedOption', 'personalizationNote']);
+        allow delete: if isOwner(userId) && isVerifiedUser() && isValidId(entryId);
+      }
     }
   }
 }

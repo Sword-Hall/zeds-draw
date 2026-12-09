@@ -85,14 +85,52 @@ export interface BookOrderImage {
   dataUrl: string;
 }
 
+export type OrderStatus =
+  | 'review'
+  | 'quoted'
+  | 'confirmed'
+  | 'production'
+  | 'dispatched'
+  | 'delivered';
+
+export type OrderEntryType = 'product' | 'custom';
+
 export interface BookOrderRecord {
   id: string;
+  orderType?: OrderEntryType;
+  status?: OrderStatus;
   parentName: string;
   childName: string;
   storyTheme: string;
   specialNotes: string;
   customerEmail: string;
+  phone?: string;
+  department?: string;
+  quantity?: number;
+  deliveryAddress?: string;
+  paymentMethod?: string;
+  estimatedTotalBdt?: number;
+  adminNotes?: string;
+  notificationStatus?: 'sent' | 'logged' | 'failed';
   childImages: BookOrderImage[];
+  createdAt: string;
+}
+
+export type EnquiryTopic = 'general' | 'partnership' | 'support';
+export type EnquiryStatus = 'open' | 'replied' | 'resolved';
+
+export interface EnquiryRecord {
+  id: string;
+  topic: EnquiryTopic;
+  routedEmail: string;
+  name: string;
+  email: string;
+  phone?: string;
+  orderRef?: string;
+  subject: string;
+  message: string;
+  status: EnquiryStatus;
+  notificationStatus?: 'sent' | 'logged' | 'failed';
   createdAt: string;
 }
 
@@ -103,6 +141,7 @@ export interface AdminStats {
   commentsCount: number;
   wisdomCount: number;
   ordersCount: number;
+  enquiriesCount?: number;
   membersCount: number;
   estimatedBytes: number;
   quotaBytes: number;
@@ -183,16 +222,29 @@ export interface CartItem {
   personalizationNote: string;
 }
 
+export type WishlistItemKind = 'product' | 'story';
+
+export interface WishlistItem {
+  key: string;
+  kind: WishlistItemKind;
+  itemId: string;
+  selectedOption?: string;
+  personalizationNote?: string;
+  addedAt: string;
+}
+
 export type AppView =
   | 'home'
   | 'shop'
   | 'custom'
+  | 'order'
   | 'studio'
+  | 'contact'
   | 'library'
   | 'reader'
   | 'voices'
   | 'share'
   | 'kindness'
   | 'control'
-  | 'wisdom';
-
+  | 'wisdom'
+  | 'wishlist';

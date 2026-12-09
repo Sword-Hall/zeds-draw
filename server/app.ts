@@ -7,8 +7,10 @@ import { GoogleGenAI } from '@google/genai';
 import {
   assembleVoiceChunks,
   createBookOrder,
+  createEnquiry,
   createStoryComment,
   deleteBookOrder,
+  deleteEnquiry,
   deleteStoryComment,
   deleteVoiceRecord,
   deleteWisdomItem,
@@ -22,6 +24,7 @@ import {
   listAttachments,
   listAllStoryComments,
   listBookOrders,
+  listEnquiries,
   listStories,
   listStoryComments,
   listVoices,
@@ -36,11 +39,19 @@ import {
   saveWisdomItem,
   setAppSetting,
   setStoryAttachment,
+  updateBookOrderNotification,
+  updateBookOrderStatus,
+  updateEnquiryNotification,
+  updateEnquiryStatus,
+  type EnquiryStatus,
+  type EnquiryTopic,
+  type OrderStatus,
   type StoredBookOrderImage,
   type StoredVoiceRecord,
   type StoredWisdomItem,
   type PostReactionKind,
 } from './storage.ts';
+import { KOLPONA_ROUTING_EMAILS, sendNotificationEmail } from './notify.ts';
 import {
   type AuthenticatedRequest,
   requireAuth,
@@ -1132,41 +1143,109 @@ export function createApiApp(): express.Express {
     }
   });
 
-  // ---------- Custom Storybook Orders ----------
+  // ---------- Orders & Custom Commissions ----------
 
-  app.post('/api/orders', requireAuth, requirePersistentStorage, async (req: AuthenticatedRequest, res) => {
+  const VALID_ORDER_STATUSES = new Set<OrderStatus>([
+    'review',
+    'quoted',
+    'confirmed',
+    'production',
+    'dispatched',
+    'delivered',
+  ]);
+
+  const VALID_ENQUIRY_TOPICS = new Set<EnquiryTopic>([
+    'general',
+    'partnership',
+    'support',
+  ]);
+
+  const VALID_ENQUIRY_STATUSES = new Set<EnquiryStatus>([
+    'open',
+    'replied',
+    'resolved',
+  ]);
+
+  app.post('/api/orders', optionalAuth, requirePersistentStorage, async (req: AuthenticatedRequest, res) => {
     try {
       const rateKey = `orders:${req.user?.uid || req.ip}`;
-      if (!checkRateLimit(rateKey, 10, 60 * 60 * 1000)) {
+      if (!checkRateLimit(rateKey, 15, 60 * 60 * 1000)) {
         res.status(429).json({
           error: 'Too many order submissions this hour. Please try again later.',
         });
         return;
       }
 
-      const { parentName, childName, storyTheme, specialNotes, childImages } =
-        req.body as {
-          parentName?: string;
-          childName?: string;
-          storyTheme?: string;
-          specialNotes?: string;
-          childImages?: StoredBookOrderImage[];
-        };
+      const body = req.body as {
+        website?: string;
+        orderType?: 'product' | 'custom';
+        customerName?: string;
+        parentName?: string;
+        childName?: string;
+        phone?: string;
+        customerEmail?: string;
+        department?: string;
+        productName?: string;
+        storyTheme?: string;
+        quantity?: number;
+        personalizationDetails?: string;
+        specialNotes?: string;
+        deliveryAddress?: string;
+        deliveryZone?: string;
+        paymentMethod?: string;
+        estimatedTotalBdt?: number;
+        agreedTerms?: boolean;
+        childImages?: StoredBookOrderImage[];
+      };
 
-      const cleanParent = (parentName || '').trim().slice(0, 80);
-      const cleanChild = (childName || '').trim().slice(0, 80);
-      const cleanTheme = (storyTheme || '').trim().slice(0, 160);
-      const cleanNotes = (specialNotes || '').trim().slice(0, 1000);
+      if (typeof body.website === 'string' && body.website.trim().length > 0) {
+        res.status(400).json({ error: 'Invalid order submission.' });
+        return;
+      }
 
-      if (cleanParent.length < 2 || cleanChild.length < 1 || cleanTheme.length < 3) {
+      const cleanName = (body.customerName || body.parentName || '').trim().slice(0, 80);
+      const cleanRecipient = (body.childName || body.productName || cleanName).trim().slice(0, 80);
+      const cleanTheme = (body.productName || body.storyTheme || '').trim().slice(0, 160);
+      const cleanNotes = (body.personalizationDetails || body.specialNotes || '').trim().slice(0, 1000);
+      const cleanPhone = (body.phone || '').trim().slice(0, 40);
+      const rawEmail = (body.customerEmail || req.user?.email || '').trim().slice(0, 120);
+      const cleanEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rawEmail) ? rawEmail : '';
+      const cleanDept = (body.department || '').trim().slice(0, 80) || undefined;
+      const cleanAddress = (body.deliveryAddress || '').trim().slice(0, 300) || undefined;
+      const cleanZone = (body.deliveryZone || '').trim().slice(0, 60);
+      const cleanPayment = (body.paymentMethod || '').trim().slice(0, 40) || undefined;
+      const cleanOrderType: 'product' | 'custom' =
+        body.orderType === 'product' ? 'product' : 'custom';
+      const cleanQty = Number.isFinite(Number(body.quantity))
+        ? Math.min(100, Math.max(1, Math.round(Number(body.quantity))))
+        : 1;
+      const cleanTotal = Number.isFinite(Number(body.estimatedTotalBdt))
+        ? Math.max(0, Math.round(Number(body.estimatedTotalBdt)))
+        : undefined;
+
+      if (cleanName.length < 2 || cleanTheme.length < 2) {
         res.status(400).json({
-          error: 'Parent name, child name, and story theme are required.',
+          error: 'Customer name and selected product or custom idea are required.',
         });
         return;
       }
 
-      const safeImages: StoredBookOrderImage[] = Array.isArray(childImages)
-        ? childImages
+      if (body.agreedTerms === false) {
+        res.status(400).json({
+          error: 'Please review and agree to the order and revision terms before submitting.',
+        });
+        return;
+      }
+
+      if (!cleanPhone && !cleanEmail) {
+        res.status(400).json({
+          error: 'Please provide at least a phone / WhatsApp number or an email address.',
+        });
+        return;
+      }
+
+      const safeImages: StoredBookOrderImage[] = Array.isArray(body.childImages)
+        ? body.childImages
             .slice(0, 2)
             .filter(
               (img) =>
@@ -1182,30 +1261,278 @@ export function createApiApp(): express.Express {
             }))
         : [];
 
+      const dateTag = new Date().toISOString().slice(2, 10).replace(/-/g, '');
+      const orderId = `KLP-${dateTag}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+
+      const fullDeliveryAddress = [cleanAddress, cleanZone].filter(Boolean).join(' · ') || undefined;
+
       const order = {
-        id: `order-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        parentName: cleanParent,
-        childName: cleanChild,
+        id: orderId,
+        orderType: cleanOrderType,
+        status: 'review' as OrderStatus,
+        parentName: cleanName,
+        childName: cleanRecipient,
         storyTheme: cleanTheme,
         specialNotes: cleanNotes,
-        customerEmail: req.user?.email || 'verified-user@gmail.com',
+        customerEmail: cleanEmail || 'phone-only-customer',
+        phone: cleanPhone || undefined,
+        department: cleanDept,
+        quantity: cleanQty,
+        deliveryAddress: fullDeliveryAddress,
+        paymentMethod: cleanPayment,
+        estimatedTotalBdt: cleanTotal,
         childImages: safeImages,
         createdAt: new Date().toISOString(),
       };
 
       await createBookOrder(order);
-      res.json({ order });
+
+      const teamNotification = await sendNotificationEmail({
+        to: KOLPONA_ROUTING_EMAILS.orders,
+        replyTo: cleanEmail || undefined,
+        subject: `[Kolpona Order ${order.id}] ${cleanOrderType === 'product' ? 'Product Order' : 'Custom Request'} — ${cleanTheme}`,
+        text: [
+          `Order ID: ${order.id}`,
+          `Type: ${cleanOrderType}`,
+          `Customer: ${cleanName}`,
+          cleanPhone ? `Phone/WhatsApp: ${cleanPhone}` : '',
+          cleanEmail ? `Email: ${cleanEmail}` : '',
+          cleanDept ? `Category: ${cleanDept}` : '',
+          `Item / Concept: ${cleanTheme}`,
+          `Quantity: ${cleanQty}`,
+          cleanTotal != null ? `Estimated Total: ৳${cleanTotal}` : '',
+          cleanPayment ? `Preferred Payment: ${cleanPayment}` : '',
+          fullDeliveryAddress ? `Delivery: ${fullDeliveryAddress}` : '',
+          cleanNotes ? `Details:\n${cleanNotes}` : '',
+          `Reference images attached: ${safeImages.length}`,
+        ]
+          .filter(Boolean)
+          .join('\n'),
+      });
+
+      if (cleanEmail) {
+        void sendNotificationEmail({
+          to: cleanEmail,
+          replyTo: KOLPONA_ROUTING_EMAILS.orders,
+          subject: `We received your Kolpona order (${order.id})`,
+          text: [
+            `Dear ${cleanName},`,
+            '',
+            `Thank you for your order with Kolpona (${order.id}).`,
+            `Item / Request: ${cleanTheme} (Qty: ${cleanQty})`,
+            cleanTotal != null ? `Estimated Total: ৳${cleanTotal}` : 'Status: Under studio review for quotation',
+            '',
+            `Our team will confirm details shortly via ${cleanPhone || cleanEmail}. For updates, reply to ${KOLPONA_ROUTING_EMAILS.orders}.`,
+            '',
+            'Warmly,',
+            'Kolpona Studio · kolpona.swordhall.tech',
+          ].join('\n'),
+        });
+      }
+
+      await updateBookOrderNotification(order.id, teamNotification);
+      res.status(201).json({
+        order: { ...order, notificationStatus: teamNotification },
+      });
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : 'Failed to submit storybook order.';
+        err instanceof Error ? err.message : 'Failed to submit order.';
       res.status(500).json({ error: message });
+    }
+  });
+
+  app.get('/api/orders', requireOwnerOrAdmin, async (_req: AuthenticatedRequest, res) => {
+    try {
+      const orders = await listBookOrders();
+      res.json({ orders });
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : 'Failed to load orders.';
+      res.status(500).json({ error: message });
+    }
+  });
+
+  app.patch('/api/orders/:id', requireOwnerOrAdmin, requirePersistentStorage, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { status, adminNotes } = req.body as {
+        status?: OrderStatus;
+        adminNotes?: string;
+      };
+      if (!status || !VALID_ORDER_STATUSES.has(status)) {
+        res.status(400).json({ error: 'Choose a valid order status stage.' });
+        return;
+      }
+      const cleanAdminNotes =
+        typeof adminNotes === 'string' ? adminNotes.trim().slice(0, 1000) : undefined;
+      const updated = await updateBookOrderStatus(req.params.id, status, cleanAdminNotes);
+      if (!updated) {
+        res.status(404).json({ error: 'Order not found.' });
+        return;
+      }
+      res.json({ order: updated });
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : 'Failed to update order status.';
+      res.status(500).json({ error: message });
+    }
+  });
+
+  app.delete('/api/orders/:id', requireOwnerOrAdmin, requirePersistentStorage, async (req: AuthenticatedRequest, res) => {
+    try {
+      const ok = await deleteBookOrder(req.params.id);
+      if (!ok) {
+        res.status(404).json({ error: 'Order not found.' });
+        return;
+      }
+      res.json({ ok: true });
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : 'Failed to delete order.';
+      res.status(500).json({ error: message });
+    }
+  });
+
+  // ---------- Customer Enquiries & Routing ----------
+
+  app.post('/api/enquiries', optionalAuth, requirePersistentStorage, async (req: AuthenticatedRequest, res) => {
+    try {
+      const rateKey = `enquiries:${req.user?.uid || req.ip}`;
+      if (!checkRateLimit(rateKey, 12, 60 * 60 * 1000)) {
+        res.status(429).json({
+          error: 'Too many messages sent this hour. Please try again later.',
+        });
+        return;
+      }
+
+      const body = req.body as {
+        website?: string;
+        topic?: EnquiryTopic;
+        name?: string;
+        email?: string;
+        phone?: string;
+        orderRef?: string;
+        subject?: string;
+        message?: string;
+      };
+
+      if (typeof body.website === 'string' && body.website.trim().length > 0) {
+        res.status(400).json({ error: 'Invalid submission.' });
+        return;
+      }
+
+      const topic: EnquiryTopic =
+        body.topic && VALID_ENQUIRY_TOPICS.has(body.topic) ? body.topic : 'general';
+      const cleanName = (body.name || '').trim().slice(0, 80);
+      const cleanEmail = (body.email || req.user?.email || '').trim().slice(0, 120);
+      const cleanPhone = (body.phone || '').trim().slice(0, 40) || undefined;
+      const cleanOrderRef = (body.orderRef || '').trim().slice(0, 60) || undefined;
+      const cleanSubject = (body.subject || '').trim().slice(0, 140);
+      const cleanMessage = (body.message || '').trim().slice(0, 2000);
+
+      if (cleanName.length < 2) {
+        res.status(400).json({ error: 'Please enter your name.' });
+        return;
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+        res.status(400).json({ error: 'Please enter a valid email address so we can reply.' });
+        return;
+      }
+      if (cleanSubject.length < 2 || cleanMessage.length < 6) {
+        res.status(400).json({ error: 'Please enter a subject and message.' });
+        return;
+      }
+
+      const routedEmail = KOLPONA_ROUTING_EMAILS[topic];
+      const dateTag = new Date().toISOString().slice(2, 10).replace(/-/g, '');
+      const enquiryId = `ENQ-${dateTag}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+
+      const enquiry = {
+        id: enquiryId,
+        topic,
+        routedEmail,
+        name: cleanName,
+        email: cleanEmail,
+        phone: cleanPhone,
+        orderRef: cleanOrderRef,
+        subject: cleanSubject,
+        message: cleanMessage,
+        status: 'open' as EnquiryStatus,
+        createdAt: new Date().toISOString(),
+      };
+
+      await createEnquiry(enquiry);
+
+      const notif = await sendNotificationEmail({
+        to: routedEmail,
+        replyTo: cleanEmail,
+        subject: `[Kolpona ${topic.toUpperCase()} ${enquiry.id}] ${cleanSubject}`,
+        text: [
+          `Enquiry ID: ${enquiry.id}`,
+          `Routed Inbox: ${routedEmail}`,
+          `From: ${cleanName} <${cleanEmail}>`,
+          cleanPhone ? `Phone/WhatsApp: ${cleanPhone}` : '',
+          cleanOrderRef ? `Order Reference: ${cleanOrderRef}` : '',
+          '',
+          cleanMessage,
+        ]
+          .filter(Boolean)
+          .join('\n'),
+      });
+
+      await updateEnquiryNotification(enquiry.id, notif);
+      res.status(201).json({
+        enquiry: { ...enquiry, notificationStatus: notif },
+      });
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : 'Failed to submit enquiry.';
+      res.status(500).json({ error: message });
+    }
+  });
+
+  app.get('/api/enquiries', requireOwnerOrAdmin, async (_req: AuthenticatedRequest, res) => {
+    try {
+      res.json({ enquiries: await listEnquiries() });
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to load enquiries.' });
+    }
+  });
+
+  app.patch('/api/enquiries/:id', requireOwnerOrAdmin, requirePersistentStorage, async (req: AuthenticatedRequest, res) => {
+    try {
+      const { status } = req.body as { status?: EnquiryStatus };
+      if (!status || !VALID_ENQUIRY_STATUSES.has(status)) {
+        res.status(400).json({ error: 'Choose a valid enquiry status.' });
+        return;
+      }
+      const updated = await updateEnquiryStatus(req.params.id, status);
+      if (!updated) {
+        res.status(404).json({ error: 'Enquiry not found.' });
+        return;
+      }
+      res.json({ enquiry: updated });
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to update enquiry.' });
+    }
+  });
+
+  app.delete('/api/enquiries/:id', requireOwnerOrAdmin, requirePersistentStorage, async (req: AuthenticatedRequest, res) => {
+    try {
+      const ok = await deleteEnquiry(req.params.id);
+      if (!ok) {
+        res.status(404).json({ error: 'Enquiry not found.' });
+        return;
+      }
+      res.json({ ok: true });
+    } catch (err) {
+      res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to delete enquiry.' });
     }
   });
 
   app.get('/api/admin/overview', requireOwnerOrAdmin, async (_req: AuthenticatedRequest, res) => {
     try {
-      const [stories, wisdom, comments, voices, orders, stats] = await Promise.all([
-        listStories(), listWisdomItems(), listAllStoryComments(), listVoices(), listBookOrders(), getStorageStats(),
+      const [_stories, wisdom, comments, _voices, orders, enquiries, stats] = await Promise.all([
+        listStories(), listWisdomItems(), listAllStoryComments(), listVoices(), listBookOrders(), listEnquiries(), getStorageStats(),
       ]);
       res.json({
         counts: {
@@ -1214,11 +1541,13 @@ export function createApiApp(): express.Express {
           comments: stats.commentsCount,
           voices: stats.voicesCount,
           orders: stats.ordersCount,
+          enquiries: stats.enquiriesCount,
         },
         stats,
         recentWisdom: wisdom.slice(0, 50).map(({ authorUid: _authorUid, ...item }) => item),
         recentComments: comments.slice(0, 100).map(({ authorUid: _authorUid, authorEmail: _authorEmail, ...comment }) => comment),
-        recentOrders: orders.slice(0, 50),
+        recentOrders: orders.slice(0, 80),
+        recentEnquiries: enquiries.slice(0, 80),
       });
     } catch (err) {
       res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to load admin overview.' });
@@ -1261,32 +1590,6 @@ export function createApiApp(): express.Express {
       res.json({ ok: true });
     } catch (err) {
       res.status(500).json({ error: err instanceof Error ? err.message : 'Failed to remove community post.' });
-    }
-  });
-
-  app.get('/api/orders', requireOwnerOrAdmin, async (_req: AuthenticatedRequest, res) => {
-    try {
-      const orders = await listBookOrders();
-      res.json({ orders });
-    } catch (err) {
-      const message =
-        err instanceof Error ? err.message : 'Failed to load orders.';
-      res.status(500).json({ error: message });
-    }
-  });
-
-  app.delete('/api/orders/:id', requireOwnerOrAdmin, requirePersistentStorage, async (req: AuthenticatedRequest, res) => {
-    try {
-      const ok = await deleteBookOrder(req.params.id);
-      if (!ok) {
-        res.status(404).json({ error: 'Order not found.' });
-        return;
-      }
-      res.json({ ok: true });
-    } catch (err) {
-      const message =
-        err instanceof Error ? err.message : 'Failed to delete order.';
-      res.status(500).json({ error: message });
     }
   });
 

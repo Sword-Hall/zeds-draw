@@ -8,6 +8,7 @@ import {
   BookOpen,
   Check,
   CheckCircle2,
+  Heart,
   Mic,
   Plus,
   Search,
@@ -42,6 +43,8 @@ interface StoryLibraryProps {
   canManageContent: boolean;
   canPublishStories: boolean;
   onDeleteStory: (storyId: string) => void;
+  isStoryWishlisted: (storyId: string) => boolean;
+  onToggleStoryWishlist: (story: StoryRecord) => void;
 }
 
 type LibraryFilter = 'all' | 'audio' | 'bedtime' | 'sadaqah' | 'storyboard' | 'finished';
@@ -62,6 +65,8 @@ export function StoryLibrary({
   canManageContent,
   canPublishStories,
   onDeleteStory,
+  isStoryWishlisted,
+  onToggleStoryWishlist,
 }: StoryLibraryProps) {
   const [filter, setFilter] = useState<LibraryFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -442,6 +447,30 @@ export function StoryLibrary({
                       </div>
 
                       <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => onToggleStoryWishlist(story)}
+                          aria-pressed={isStoryWishlisted(story.id)}
+                          aria-label={
+                            isStoryWishlisted(story.id)
+                              ? `Remove ${story.title} from wishlist`
+                              : `Save ${story.title} to wishlist`
+                          }
+                          className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
+                            isStoryWishlisted(story.id)
+                              ? 'border-[#A95F43]/40 bg-[#A95F43]/10 text-[#A95F43] dark:border-[#D6AD68]/40 dark:bg-[#D6AD68]/10 dark:text-[#D6AD68]'
+                              : 'border-[#E2DDD3] bg-white text-[#5C635E] hover:text-[#A95F43] dark:border-[#2A343D] dark:bg-[#182026] dark:text-[#A7B0B7] dark:hover:text-[#D6AD68]'
+                          }`}
+                        >
+                          <Heart
+                            className={`h-3.5 w-3.5 ${
+                              isStoryWishlisted(story.id) ? 'fill-current' : ''
+                            }`}
+                            aria-hidden="true"
+                          />
+                          <span>{isStoryWishlisted(story.id) ? 'Saved' : 'Save'}</span>
+                        </button>
+
                         <button
                           type="button"
                           onClick={() => handleCopyShareLink(story)}

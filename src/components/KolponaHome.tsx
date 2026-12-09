@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, Sparkles } from 'lucide-react';
+import { ArrowRight, BookOpen, Heart, Sparkles } from 'lucide-react';
 import { AppLocale, KolponaProduct, ProductDepartment } from '@/types/story';
 import {
   formatBdt,
@@ -13,6 +13,8 @@ interface KolponaHomeProps {
   onSelectProduct: (product: KolponaProduct) => void;
   onOpenCustomOrder: () => void;
   onOpenStories: () => void;
+  isProductWishlisted: (productId: string) => boolean;
+  onToggleProductWishlist: (product: KolponaProduct) => void;
 }
 
 export function KolponaHome({
@@ -21,6 +23,8 @@ export function KolponaHome({
   onSelectProduct,
   onOpenCustomOrder,
   onOpenStories,
+  isProductWishlisted,
+  onToggleProductWishlist,
 }: KolponaHomeProps) {
   const isBn = locale === 'bn';
   const featuredProducts = KOLPONA_PRODUCTS.slice(0, 6);
@@ -188,23 +192,47 @@ export function KolponaHome({
         </div>
 
         <div className="mt-8 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-          {featuredProducts.map((product) => (
-            <article
-              key={product.id}
-              className="group flex flex-col overflow-hidden rounded-xl border border-[#DDD0BC] bg-[#FAF5EC] transition-transform duration-200 hover:-translate-y-0.5 dark:border-[#3B2E26] dark:bg-[#251D18]"
-            >
-              <button
-                type="button"
-                onClick={() => onSelectProduct(product)}
-                className="aspect-[4/3] w-full overflow-hidden border-b border-[#DDD0BC] bg-[#EFE3D0] text-left dark:border-[#3B2E26] dark:bg-[#1B1512]"
+          {featuredProducts.map((product) => {
+            const wishlisted = isProductWishlisted(product.id);
+            return (
+              <article
+                key={product.id}
+                className="group flex flex-col overflow-hidden rounded-xl border border-[#DDD0BC] bg-[#FAF5EC] transition-transform duration-200 hover:-translate-y-0.5 dark:border-[#3B2E26] dark:bg-[#251D18]"
               >
-                <img
-                  src={product.image}
-                  alt={isBn ? product.nameBn : product.nameEn}
-                  referrerPolicy="no-referrer"
-                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                />
-              </button>
+                <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-[#DDD0BC] bg-[#EFE3D0] dark:border-[#3B2E26] dark:bg-[#1B1512]">
+                  <button
+                    type="button"
+                    onClick={() => onSelectProduct(product)}
+                    className="h-full w-full text-left"
+                  >
+                    <img
+                      src={product.image}
+                      alt={isBn ? product.nameBn : product.nameEn}
+                      referrerPolicy="no-referrer"
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                    />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onToggleProductWishlist(product)}
+                    aria-pressed={wishlisted}
+                    aria-label={
+                      wishlisted
+                        ? `Remove ${isBn ? product.nameBn : product.nameEn} from wishlist`
+                        : `Save ${isBn ? product.nameBn : product.nameEn} to wishlist`
+                    }
+                    className={`absolute top-3 right-3 inline-flex h-9 w-9 items-center justify-center rounded-full border shadow-sm backdrop-blur-xs transition-all hover:scale-105 ${
+                      wishlisted
+                        ? 'border-[#A95F43]/30 bg-[#FFFDF9]/95 text-[#A95F43] dark:border-[#D6AD68]/40 dark:bg-[#1B1512]/95 dark:text-[#D6AD68]'
+                        : 'border-[#DDD0BC]/80 bg-[#FFFDF9]/90 text-[#5E4A3E] hover:text-[#A95F43] dark:border-[#3B2E26] dark:bg-[#1B1512]/85 dark:text-[#C5B4A0] dark:hover:text-[#D6AD68]'
+                    }`}
+                  >
+                    <Heart
+                      className={`h-4 w-4 ${wishlisted ? 'fill-current' : ''}`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                </div>
 
               <div className="flex flex-1 flex-col justify-between p-6">
                 <div>
@@ -258,7 +286,8 @@ export function KolponaHome({
                 </div>
               </div>
             </article>
-          ))}
+            );
+          })}
         </div>
       </section>
 
