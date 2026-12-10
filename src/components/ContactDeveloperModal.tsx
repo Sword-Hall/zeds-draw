@@ -168,41 +168,44 @@ export function ContactDeveloperModal({
     }
   };
 
+  const inputClass =
+    'w-full rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3.5 py-2 text-xs text-[#3B3328] placeholder:text-[#736553]/70 focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9] dark:focus:border-[#879A78]';
+
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="contact-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/50 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#161C18]/60 p-4 backdrop-blur-xs"
     >
-      <div className="relative my-8 w-full max-w-[600px] rounded-2xl border border-[#E2DDD3] bg-white p-6 shadow-xl sm:p-8 dark:border-[#2A343D] dark:bg-[#182026]">
+      <div className="relative my-8 w-full max-w-[600px] rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] p-6 shadow-xl sm:p-8 dark:border-[#334137] dark:bg-[#1E2620]">
         <button
           type="button"
           onClick={onClose}
           aria-label="Close modal"
-          className="absolute top-4 right-4 inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#5C635E] hover:bg-[#FAF9F6] dark:text-[#A7B0B7] dark:hover:bg-[#11161B]"
+          className="absolute top-4 right-4 inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#645847] hover:bg-[#E6D7B6] dark:text-[#B8AC96] dark:hover:bg-[#161C18]"
         >
           <X className="h-4 w-4" />
         </button>
 
         <div className="mb-2 flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1B5E43] text-white dark:bg-[#4CA882] dark:text-[#11161B]">
-            <Sparkles className="h-4 w-4" />
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#244B37] text-[#F7EFE0] dark:bg-[#3A6F52]">
+            <Sparkles className="h-4 w-4 text-[#C99F61]" />
           </div>
           <h3
             id="contact-modal-title"
-            className="font-display text-xl font-normal text-[#1F2421] dark:text-[#F2EFE9]"
+            className="font-display text-xl font-normal text-[#244B37] dark:text-[#F0E5C9]"
           >
             Order Custom Story &amp; Book
           </h3>
         </div>
-        <p className="font-prose mb-6 text-xs text-[#5C635E] dark:text-[#A7B0B7]">
+        <p className="font-prose mb-6 text-xs text-[#645847] dark:text-[#DED2B8]">
           Commission a personalized illustrated storybook featuring your child’s name, custom values, and character illustrations based on their photos.
         </p>
 
         {!user ? (
-          <div className="rounded-xl border border-[#E2DDD3] bg-[#FAF9F6] p-6 text-center dark:border-[#2A343D] dark:bg-[#11161B]">
-            <p className="font-prose mb-4 text-sm text-[#5C635E] dark:text-[#A7B0B7]">
+          <div className="rounded-xl border border-[#D4C3A3] bg-[#FBF6EA] p-6 text-center dark:border-[#334137] dark:bg-[#161C18]">
+            <p className="font-prose mb-4 text-sm text-[#645847] dark:text-[#DED2B8]">
               Please sign in with your verified Gmail account to submit a custom storybook order request.
             </p>
             <button
@@ -218,20 +221,20 @@ export function ContactDeveloperModal({
                   setIsSigningIn(false);
                 }
               }}
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-[#1B5E43] px-5 py-2 text-xs font-medium text-white transition-colors hover:bg-[#144834] dark:bg-[#4CA882] dark:text-[#11161B]"
+              className="btn-organic inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-[#244B37] px-5 py-2 text-xs font-medium text-[#F7EFE0] transition-colors hover:bg-[#1B3A2A] dark:bg-[#3A6F52] dark:hover:bg-[#2E5A42]"
             >
               <LogIn className="h-4 w-4" />
               <span>Sign In with Gmail</span>
             </button>
           </div>
         ) : isSubmitted ? (
-          <div className="rounded-xl border border-[#1B5E43]/30 bg-[#1B5E43]/5 p-8 text-center dark:border-[#4CA882]/30 dark:bg-[#4CA882]/10">
-            <CheckCircle2 className="mx-auto h-12 w-12 text-[#1B5E43] dark:text-[#4CA882]" />
-            <h4 className="font-display mt-3 text-lg font-normal text-[#1F2421] dark:text-[#F2EFE9]">
+          <div className="rounded-xl border border-[#879A78]/40 bg-[#879A78]/12 p-8 text-center dark:border-[#879A78]/30 dark:bg-[#879A78]/10">
+            <CheckCircle2 className="mx-auto h-12 w-12 text-[#244B37] dark:text-[#879A78]" />
+            <h4 className="font-display mt-3 text-lg font-normal text-[#244B37] dark:text-[#F0E5C9]">
               Order Request Saved!
             </h4>
-            <p className="font-prose mt-2 text-xs text-[#5C635E] dark:text-[#A7B0B7]">
-              JazakAllah Khair, {parentName}! Your custom book request for {childName} has been saved for the developer, who will reach out to {user.email}.
+            <p className="font-prose mt-2 text-xs text-[#645847] dark:text-[#DED2B8]">
+              JazakAllah Khair, {parentName}! Your custom book request for {childName} has been saved for the studio team, who will reach out to {user.email}.
             </p>
             <button
               type="button"
@@ -239,14 +242,14 @@ export function ContactDeveloperModal({
                 setIsSubmitted(false);
                 onClose();
               }}
-              className="mt-6 inline-flex items-center rounded-lg bg-[#1B5E43] px-5 py-2 text-xs font-medium text-white dark:bg-[#4CA882] dark:text-[#11161B]"
+              className="btn-organic mt-6 inline-flex items-center rounded-lg bg-[#244B37] px-5 py-2 text-xs font-medium text-[#F7EFE0] dark:bg-[#3A6F52]"
             >
               Close
             </button>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="flex items-center gap-2 rounded-lg bg-[#1B5E43]/5 px-3.5 py-2 text-xs text-[#1B5E43] dark:bg-[#4CA882]/10 dark:text-[#4CA882]">
+            <div className="flex items-center gap-2 rounded-lg bg-[#879A78]/12 px-3.5 py-2 text-xs text-[#244B37] dark:text-[#B8D1A8]">
               <ShieldCheck className="h-4 w-4 shrink-0" />
               <span>
                 Ordering as Verified Gmail: <strong>{user.email}</strong>
@@ -254,13 +257,13 @@ export function ContactDeveloperModal({
             </div>
 
             {error && (
-              <p className="rounded-lg bg-[#9A3412]/10 px-3.5 py-2 text-xs font-medium text-[#9A3412] dark:text-[#FBBF24]">
+              <p className="rounded-lg bg-[#9B442E]/12 px-3.5 py-2 text-xs font-medium text-[#9B442E] dark:text-[#F3B59B]">
                 {error}
               </p>
             )}
 
             <div>
-              <label className="font-ui mb-1 block text-xs font-medium text-[#5C635E] dark:text-[#A7B0B7]">
+              <label className="font-ui mb-1 block text-xs font-medium text-[#645847] dark:text-[#DED2B8]">
                 Parent / Guardian Name *
               </label>
               <input
@@ -269,12 +272,12 @@ export function ContactDeveloperModal({
                 value={parentName}
                 onChange={(e) => setParentName(e.target.value)}
                 placeholder="e.g. Fatima & Tariq"
-                className="w-full rounded-lg border border-[#E2DDD3] bg-[#FAF9F6] px-3.5 py-2 text-xs text-[#1F2421] focus:border-[#1B5E43] focus:outline-none dark:border-[#2A343D] dark:bg-[#11161B] dark:text-[#F2EFE9]"
+                className={inputClass}
               />
             </div>
 
             <div>
-              <label className="font-ui mb-1 block text-xs font-medium text-[#5C635E] dark:text-[#A7B0B7]">
+              <label className="font-ui mb-1 block text-xs font-medium text-[#645847] dark:text-[#DED2B8]">
                 Child’s Name &amp; Age (for the Story) *
               </label>
               <input
@@ -283,12 +286,12 @@ export function ContactDeveloperModal({
                 value={childName}
                 onChange={(e) => setChildName(e.target.value)}
                 placeholder="e.g. Zayd or Maryam (Age 6)"
-                className="w-full rounded-lg border border-[#E2DDD3] bg-[#FAF9F6] px-3.5 py-2 text-xs text-[#1F2421] focus:border-[#1B5E43] focus:outline-none dark:border-[#2A343D] dark:bg-[#11161B] dark:text-[#F2EFE9]"
+                className={inputClass}
               />
             </div>
 
             <div>
-              <label className="font-ui mb-1 block text-xs font-medium text-[#5C635E] dark:text-[#A7B0B7]">
+              <label className="font-ui mb-1 block text-xs font-medium text-[#645847] dark:text-[#DED2B8]">
                 Story Theme / Moral / Setting *
               </label>
               <input
@@ -297,17 +300,17 @@ export function ContactDeveloperModal({
                 value={storyTheme}
                 onChange={(e) => setStoryTheme(e.target.value)}
                 placeholder="e.g. Planting a garden in Medina, sharing toys, bedtime gratitude"
-                className="w-full rounded-lg border border-[#E2DDD3] bg-[#FAF9F6] px-3.5 py-2 text-xs text-[#1F2421] focus:border-[#1B5E43] focus:outline-none dark:border-[#2A343D] dark:bg-[#11161B] dark:text-[#F2EFE9]"
+                className={inputClass}
               />
             </div>
 
             <div>
-              <label className="font-ui mb-1 block text-xs font-medium text-[#5C635E] dark:text-[#A7B0B7]">
+              <label className="font-ui mb-1 block text-xs font-medium text-[#645847] dark:text-[#DED2B8]">
                 Child’s Reference Photos for Illustration (Optional, up to 2)
               </label>
               <div className="flex flex-wrap items-center gap-3">
                 {childImages.length < 2 && (
-                  <label className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg border border-dashed border-[#1B5E43]/50 bg-[#FAF9F6] px-3.5 py-2 text-xs font-medium text-[#1B5E43] hover:bg-[#1B5E43]/5 dark:border-[#4CA882]/50 dark:bg-[#11161B] dark:text-[#4CA882]">
+                  <label className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg border border-dashed border-[#B18A52] bg-[#FBF6EA] px-3.5 py-2 text-xs font-medium text-[#8B6735] hover:bg-[#B18A52]/10 dark:border-[#C99F61]/50 dark:bg-[#161C18] dark:text-[#C99F61]">
                     <ImagePlus className="h-3.5 w-3.5" />
                     <span>Add Child Photo</span>
                     <input
@@ -323,21 +326,21 @@ export function ContactDeveloperModal({
                 {childImages.map((img, idx) => (
                   <div
                     key={`${img.fileName}-${idx}`}
-                    className="relative flex items-center gap-2 rounded-lg border border-[#E2DDD3] bg-[#FAF9F6] p-1.5 pr-2 dark:border-[#2A343D] dark:bg-[#11161B]"
+                    className="relative flex items-center gap-2 rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] p-1.5 pr-2 dark:border-[#334137] dark:bg-[#161C18]"
                   >
                     <img
                       src={img.dataUrl}
                       alt={img.fileName}
                       className="h-9 w-9 rounded object-cover"
                     />
-                    <span className="max-w-[100px] truncate text-[11px] text-[#5C635E] dark:text-[#A7B0B7]">
+                    <span className="max-w-[100px] truncate text-[11px] text-[#645847] dark:text-[#DED2B8]">
                       {img.fileName}
                     </span>
                     <button
                       type="button"
                       onClick={() => removePhoto(idx)}
                       aria-label={`Remove ${img.fileName}`}
-                      className="text-[#9A3412] hover:opacity-80 dark:text-[#FBBF24]"
+                      className="text-[#9B442E] hover:opacity-80 dark:text-[#F3B59B]"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -347,7 +350,7 @@ export function ContactDeveloperModal({
             </div>
 
             <div>
-              <label className="font-ui mb-1 block text-xs font-medium text-[#5C635E] dark:text-[#A7B0B7]">
+              <label className="font-ui mb-1 block text-xs font-medium text-[#645847] dark:text-[#DED2B8]">
                 Special Instructions &amp; Illustration Notes
               </label>
               <textarea
@@ -355,7 +358,7 @@ export function ContactDeveloperModal({
                 value={specialNotes}
                 onChange={(e) => setSpecialNotes(e.target.value)}
                 placeholder="Describe clothing, favorite toys, siblings, or dedicated message..."
-                className="w-full rounded-lg border border-[#E2DDD3] bg-[#FAF9F6] px-3.5 py-2 text-xs text-[#1F2421] focus:border-[#1B5E43] focus:outline-none dark:border-[#2A343D] dark:bg-[#11161B] dark:text-[#F2EFE9]"
+                className={inputClass}
               />
             </div>
 
@@ -363,14 +366,14 @@ export function ContactDeveloperModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-lg border border-[#E2DDD3] bg-white px-4 py-2 text-xs font-medium text-[#5C635E] hover:text-[#1F2421] dark:border-[#2A343D] dark:bg-[#182026] dark:text-[#A7B0B7]"
+                className="rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-4 py-2 text-xs font-medium text-[#645847] hover:text-[#244B37] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#B8AC96]"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#1B5E43] px-5 py-2 text-xs font-medium text-white transition-colors hover:bg-[#144834] disabled:opacity-60 dark:bg-[#4CA882] dark:text-[#11161B]"
+                className="btn-organic inline-flex items-center gap-1.5 rounded-lg bg-[#244B37] px-5 py-2 text-xs font-medium text-[#F7EFE0] transition-colors hover:bg-[#1B3A2A] disabled:opacity-60 dark:bg-[#3A6F52] dark:hover:bg-[#2E5A42]"
               >
                 <Send className="h-3.5 w-3.5" />
                 <span>

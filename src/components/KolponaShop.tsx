@@ -89,20 +89,20 @@ export function KolponaShop({
   return (
     <div className="mx-auto max-w-[1200px] px-4 py-10 sm:px-6 lg:px-8">
       {/* Header */}
-      <section className="border-b border-[#DDD0BC] pb-8 dark:border-[#3B2E26]">
-        <p className="font-ui text-xs font-medium text-[#A95F43] dark:text-[#D6AD68]">
+      <section className="border-b border-[#D4C3A3] pb-8 dark:border-[#334137]">
+        <p className="font-ui text-xs font-medium text-[#8B6735] dark:text-[#C99F61]">
           {isBn ? 'কল্পনা ক্যাটালগ · মূল্য বাংলাদেশি টাকায় (BDT)' : 'Kolpona Catalogue · Priced in BDT'}
         </p>
         <div className="mt-2 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div>
             <h1
-              className={`text-3xl font-normal text-[#2C1F18] sm:text-4xl dark:text-[#F4EBDD] ${
+              className={`text-3xl font-normal text-[#244B37] sm:text-4xl dark:text-[#F0E5C9] ${
                 isBn ? 'font-bengali' : 'font-display'
               }`}
             >
               {isBn ? 'গল্প, বাঁশ ও কাঠের তৈরি পণ্য' : 'Handcrafted Works & Personal Editions'}
             </h1>
-            <p className="mt-2 max-w-2xl text-sm text-[#5E4A3E] sm:text-base dark:text-[#D7C8B5]">
+            <p className="mt-2 max-w-2xl text-sm text-[#3B3328] sm:text-base dark:text-[#DED2B8]">
               {isBn
                 ? 'প্রতিটি পণ্য স্টুডিওতে পরীক্ষা করা। নাম খোদাই, বিশেষ শুভেচ্ছা বা ভিন্ন মাপের জন্য বিস্তারিত পেজে গিয়ে নোট যোগ করুন।'
                 : 'Select any item to view materials, dimensions, care guide, and personalization options—or add directly to your order bag.'}
@@ -114,9 +114,9 @@ export function KolponaShop({
               <button
                 type="button"
                 onClick={onOpenWishlist}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#CBBBA3] bg-[#FFFDF9] px-4 py-2 text-xs font-medium text-[#49372D] whitespace-nowrap shrink-0 hover:bg-[#EFE3D0] dark:border-[#3B2E26] dark:bg-[#1B1512] dark:text-[#F4EBDD]"
+                className="btn-organic inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-4 py-2 text-xs font-medium text-[#3B3328] whitespace-nowrap shrink-0 hover:bg-[#E6D7B6] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
               >
-                <Heart className="h-3.5 w-3.5 text-[#A95F43] dark:text-[#D6AD68]" aria-hidden="true" />
+                <Heart className="h-3.5 w-3.5 text-[#B18A52] dark:text-[#C99F61]" aria-hidden="true" />
                 <span className="tabular-nums">
                   {isBn ? `পছন্দ (${wishlistCount})` : `Wishlist (${wishlistCount})`}
                 </span>
@@ -125,9 +125,9 @@ export function KolponaShop({
             <button
               type="button"
               onClick={() => onOpenCustomOrder()}
-              className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#CBBBA3] bg-[#FAF5EC] px-4 py-2 text-xs font-medium text-[#49372D] whitespace-nowrap shrink-0 hover:bg-[#EFE3D0] dark:border-[#3B2E26] dark:bg-[#251D18] dark:text-[#F4EBDD]"
+              className="btn-organic inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#B18A52]/70 bg-[#F7EFE0] px-4 py-2 text-xs font-medium text-[#3B3328] whitespace-nowrap shrink-0 hover:bg-[#E6D7B6] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
             >
-              <Sparkles className="h-3.5 w-3.5 text-[#A95F43] dark:text-[#D6AD68]" aria-hidden="true" />
+              <Sparkles className="h-3.5 w-3.5 text-[#B18A52] dark:text-[#C99F61]" aria-hidden="true" />
               <span>{isBn ? 'নিজের মতো করে তৈরি করান' : 'Need Something Custom?'}</span>
             </button>
           </div>
@@ -139,7 +139,7 @@ export function KolponaShop({
         <div
           role="tablist"
           aria-label="Product departments"
-          className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-[#DDD0BC] bg-[#EFE3D0]/70 p-1 dark:border-[#3B2E26] dark:bg-[#251D18]"
+          className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-[#D4C3A3] bg-[#E6D7B6]/60 p-1 dark:border-[#334137] dark:bg-[#1E2620]"
         >
           {tabs.map((tab) => (
             <button
@@ -150,8 +150,8 @@ export function KolponaShop({
               onClick={() => handleSelectDepartmentTab(tab.id)}
               className={`min-h-[36px] rounded-md px-3.5 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
                 department === tab.id
-                  ? 'bg-[#FFFDF9] text-[#2C1F18] shadow-xs dark:bg-[#1B1512] dark:text-[#F4EBDD]'
-                  : 'text-[#5E4A3E] hover:text-[#2C1F18] dark:text-[#C5B4A0] dark:hover:text-[#F4EBDD]'
+                  ? 'bg-[#244B37] text-[#F0E5C9] shadow-xs dark:bg-[#879A78] dark:text-[#161C18]'
+                  : 'text-[#645847] hover:text-[#244B37] dark:text-[#B8AC96] dark:hover:text-[#F0E5C9]'
               }`}
             >
               {isBn ? tab.bn : tab.en}
@@ -161,7 +161,7 @@ export function KolponaShop({
 
         <div className="relative w-full lg:w-72">
           <Search
-            className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#6E5A4F]"
+            className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#645847] dark:text-[#B8AC96]"
             aria-hidden="true"
           />
           <input
@@ -169,7 +169,7 @@ export function KolponaShop({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={isBn ? 'পণ্য বা সংগ্রহ খুঁজুন...' : 'Search bamboo, box, story...'}
-            className="min-h-[40px] w-full rounded-lg border border-[#DDD0BC] bg-[#FFFDF9] pr-4 pl-9 text-sm text-[#2C1F18] placeholder:text-[#8A7568] focus:border-[#A95F43] focus:outline-none dark:border-[#3B2E26] dark:bg-[#251D18] dark:text-[#F4EBDD]"
+            className="min-h-[40px] w-full rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] pr-4 pl-9 text-sm text-[#3B3328] placeholder:text-[#736553] focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
           />
         </div>
       </section>
@@ -177,8 +177,8 @@ export function KolponaShop({
       {/* Product Grid */}
       <section className="mt-8">
         {filteredProducts.length === 0 ? (
-          <div className="rounded-xl border border-dashed border-[#DDD0BC] bg-[#FAF5EC] p-12 text-center dark:border-[#3B2E26] dark:bg-[#251D18]">
-            <p className="font-display text-lg text-[#2C1F18] dark:text-[#F4EBDD]">
+          <div className="rounded-xl border border-dashed border-[#D4C3A3] bg-[#F7EFE0] p-12 text-center dark:border-[#334137] dark:bg-[#1E2620]">
+            <p className="font-display text-lg text-[#244B37] dark:text-[#F0E5C9]">
               {isBn ? 'কোনো পণ্য পাওয়া যায়নি' : 'No matching creations found'}
             </p>
             <button
@@ -187,7 +187,7 @@ export function KolponaShop({
                 handleSelectDepartmentTab('all');
                 setSearchQuery('');
               }}
-              className="mt-4 inline-flex min-h-[40px] items-center rounded-lg border border-[#CBBBA3] px-4 py-2 text-xs font-medium text-[#49372D] dark:border-[#3B2E26] dark:text-[#F4EBDD]"
+              className="btn-organic mt-4 inline-flex min-h-[40px] items-center rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-4 py-2 text-xs font-medium text-[#3B3328] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
             >
               {isBn ? 'সব পণ্য দেখুন' : 'Reset Filters'}
             </button>
@@ -199,9 +199,9 @@ export function KolponaShop({
               return (
                 <article
                   key={product.id}
-                  className="flex flex-col overflow-hidden rounded-xl border border-[#DDD0BC] bg-[#FAF5EC] transition-transform duration-200 hover:-translate-y-0.5 dark:border-[#3B2E26] dark:bg-[#251D18]"
+                  className="paper-card group flex flex-col overflow-hidden rounded-xl border border-[#D4C3A3] bg-[#F7EFE0] dark:border-[#334137] dark:bg-[#1E2620]"
                 >
-                  <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-[#DDD0BC] bg-[#EFE3D0] dark:border-[#3B2E26] dark:bg-[#1B1512]">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-[#D4C3A3] bg-[#E6D7B6] dark:border-[#334137] dark:bg-[#161C18]">
                     <button
                       type="button"
                       onClick={() => openProductModal(product)}
@@ -211,7 +211,7 @@ export function KolponaShop({
                         src={product.image}
                         alt={isBn ? product.nameBn : product.nameEn}
                         referrerPolicy="no-referrer"
-                        className="h-full w-full object-cover transition-transform duration-300 hover:scale-[1.03]"
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                       />
                     </button>
                     <button
@@ -223,10 +223,10 @@ export function KolponaShop({
                           ? `Remove ${isBn ? product.nameBn : product.nameEn} from wishlist`
                           : `Save ${isBn ? product.nameBn : product.nameEn} to wishlist`
                       }
-                      className={`absolute top-3 right-3 inline-flex h-9 w-9 items-center justify-center rounded-full border shadow-sm backdrop-blur-xs transition-all hover:scale-105 ${
+                      className={`btn-organic absolute top-3 right-3 inline-flex h-9 w-9 items-center justify-center rounded-lg border shadow-sm backdrop-blur-xs ${
                         wishlisted
-                          ? 'border-[#A95F43]/30 bg-[#FFFDF9]/95 text-[#A95F43] dark:border-[#D6AD68]/40 dark:bg-[#1B1512]/95 dark:text-[#D6AD68]'
-                          : 'border-[#DDD0BC]/80 bg-[#FFFDF9]/90 text-[#5E4A3E] hover:text-[#A95F43] dark:border-[#3B2E26] dark:bg-[#1B1512]/85 dark:text-[#C5B4A0] dark:hover:text-[#D6AD68]'
+                          ? 'border-[#B18A52] bg-[#FBF6EA]/95 text-[#B18A52] dark:border-[#C99F61] dark:bg-[#161C18]/95 dark:text-[#C99F61]'
+                          : 'border-[#D4C3A3]/90 bg-[#FBF6EA]/90 text-[#645847] hover:text-[#244B37] dark:border-[#334137] dark:bg-[#161C18]/85 dark:text-[#B8AC96] dark:hover:text-[#F0E5C9]'
                       }`}
                     >
                       <Heart
@@ -236,74 +236,74 @@ export function KolponaShop({
                     </button>
                   </div>
 
-                <div className="flex flex-1 flex-col justify-between p-6">
-                  <div>
-                    <p className="font-ui text-xs text-[#6E5A4F] dark:text-[#B9A795]">
-                      {product.collectionName || product.department}
-                      <span className="mx-1.5" aria-hidden="true">·</span>
-                      <span>{isBn ? product.leadTimeBn : product.leadTimeEn}</span>
-                    </p>
-                    <h2
-                      className={`mt-2 text-lg font-medium text-[#2C1F18] dark:text-[#F4EBDD] ${
-                        isBn ? 'font-bengali' : 'font-display'
-                      }`}
-                    >
-                      {isBn ? product.nameBn : product.nameEn}
-                    </h2>
-                    <p className="mt-1.5 line-clamp-2 text-sm text-[#5E4A3E] dark:text-[#D7C8B5]">
-                      {isBn ? product.subtitleBn : product.subtitleEn}
-                    </p>
-                  </div>
-
-                  <div className="mt-5 border-t border-[#DDD0BC] pt-4 dark:border-[#3B2E26]">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <p className="font-ui text-base font-semibold text-[#2C1F18] tabular-nums dark:text-[#F4EBDD]">
-                        {product.isStartingPrice && (
-                          <span className="mr-1 text-xs font-normal text-[#6E5A4F] dark:text-[#B9A795]">
-                            {isBn ? 'শুরু' : 'From'}
-                          </span>
-                        )}
-                        {formatBdt(product.priceBdt, locale)}
+                  <div className="flex flex-1 flex-col justify-between p-6">
+                    <div>
+                      <p className="font-ui text-xs text-[#645847] dark:text-[#B8AC96]">
+                        {product.collectionName || product.department}
+                        <span className="mx-1.5 text-[#B18A52]" aria-hidden="true">·</span>
+                        <span>{isBn ? product.leadTimeBn : product.leadTimeEn}</span>
                       </p>
-                      <span className="font-ui text-xs text-[#64765B] dark:text-[#9BB090]">
-                        {product.availability === 'ready-stock'
-                          ? isBn
-                            ? 'স্টকে প্রস্তুত'
-                            : 'Ready to ship'
-                          : isBn
-                          ? 'অর্ডারে তৈরি'
-                          : 'Made to order'}
-                      </span>
+                      <h2
+                        className={`mt-2 text-lg font-medium text-[#244B37] dark:text-[#F0E5C9] ${
+                          isBn ? 'font-bengali' : 'font-display'
+                        }`}
+                      >
+                        {isBn ? product.nameBn : product.nameEn}
+                      </h2>
+                      <p className="mt-1.5 line-clamp-2 text-sm text-[#3B3328] dark:text-[#DED2B8]">
+                        {isBn ? product.subtitleBn : product.subtitleEn}
+                      </p>
                     </div>
 
-                    <div className="mt-4 flex items-center gap-2.5">
-                      <button
-                        type="button"
-                        onClick={() => openProductModal(product)}
-                        className="inline-flex min-h-[40px] flex-1 items-center justify-center rounded-lg border border-[#CBBBA3] bg-[#FFFDF9] px-3 py-2 text-xs font-medium text-[#49372D] whitespace-nowrap transition-colors hover:bg-[#EFE3D0] dark:border-[#3B2E26] dark:bg-[#1B1512] dark:text-[#F4EBDD]"
-                      >
-                        {isBn ? 'বিস্তারিত দেখুন' : 'Details'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleQuickAdd(product)}
-                        className="inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#A95F43] px-3 py-2 text-xs font-medium text-[#FFFDF9] whitespace-nowrap transition-colors hover:bg-[#8E4C34]"
-                      >
-                        {justAddedId === product.id ? (
-                          <>
-                            <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>{isBn ? 'যোগ হয়েছে' : 'Added'}</span>
-                          </>
-                        ) : (
-                          <>
-                            <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>{isBn ? 'ব্যাগে যোগ করুন' : 'Add to Bag'}</span>
-                          </>
-                        )}
-                      </button>
+                    <div className="mt-5 border-t border-[#D4C3A3] pt-4 dark:border-[#334137]">
+                      <div className="flex items-baseline justify-between gap-2">
+                        <p className="font-ui text-base font-semibold text-[#3B3328] tabular-nums dark:text-[#F0E5C9]">
+                          {product.isStartingPrice && (
+                            <span className="mr-1 text-xs font-normal text-[#645847] dark:text-[#B8AC96]">
+                              {isBn ? 'শুরু' : 'From'}
+                            </span>
+                          )}
+                          {formatBdt(product.priceBdt, locale)}
+                        </p>
+                        <span className="font-ui text-xs text-[#516446] dark:text-[#879A78]">
+                          {product.availability === 'ready-stock'
+                            ? isBn
+                              ? 'স্টকে প্রস্তুত'
+                              : 'Ready to ship'
+                            : isBn
+                            ? 'অর্ডারে তৈরি'
+                            : 'Made to order'}
+                        </span>
+                      </div>
+
+                      <div className="mt-4 flex items-center gap-2.5">
+                        <button
+                          type="button"
+                          onClick={() => openProductModal(product)}
+                          className="btn-organic inline-flex min-h-[40px] flex-1 items-center justify-center rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3 py-2 text-xs font-medium text-[#3B3328] whitespace-nowrap hover:bg-[#E6D7B6] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
+                        >
+                          {isBn ? 'বিস্তারিত দেখুন' : 'Details'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleQuickAdd(product)}
+                          className="btn-organic inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#244B37] px-3 py-2 text-xs font-medium text-[#F0E5C9] whitespace-nowrap hover:bg-[#1B3A2A] dark:bg-[#3A6F52] dark:hover:bg-[#2E5B43]"
+                        >
+                          {justAddedId === product.id ? (
+                            <>
+                              <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>{isBn ? 'যোগ হয়েছে' : 'Added'}</span>
+                            </>
+                          ) : (
+                            <>
+                              <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>{isBn ? 'ব্যাগে যোগ করুন' : 'Add to Bag'}</span>
+                            </>
+                          )}
+                        </button>
+                      </div>
                     </div>
                   </div>
-                </div>
                 </article>
               );
             })}
@@ -319,17 +319,17 @@ export function KolponaShop({
           aria-labelledby="pdp-title"
           className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/55 p-4 backdrop-blur-xs"
         >
-          <div className="relative my-8 grid w-full max-w-[920px] grid-cols-1 overflow-hidden rounded-2xl border border-[#DDD0BC] bg-[#FAF5EC] shadow-2xl md:grid-cols-12 dark:border-[#3B2E26] dark:bg-[#251D18]">
+          <div className="relative my-8 grid w-full max-w-[920px] grid-cols-1 overflow-hidden rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] shadow-2xl md:grid-cols-12 dark:border-[#334137] dark:bg-[#1E2620]">
             <button
               type="button"
               onClick={() => setSelectedProduct(null)}
               aria-label="Close product details"
-              className="absolute top-4 right-4 z-10 inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#FFFDF9]/90 text-[#49372D] hover:bg-[#EFE3D0] dark:bg-[#1B1512]/90 dark:text-[#F4EBDD]"
+              className="btn-organic absolute top-4 right-4 z-10 inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#FBF6EA]/90 text-[#3B3328] hover:bg-[#E6D7B6] dark:bg-[#161C18]/90 dark:text-[#F0E5C9]"
             >
               <X className="h-4 w-4" />
             </button>
 
-            <div className="bg-[#EFE3D0] md:col-span-6 dark:bg-[#1B1512]">
+            <div className="bg-[#E6D7B6] md:col-span-6 dark:bg-[#161C18]">
               <img
                 src={selectedProduct.image}
                 alt={isBn ? selectedProduct.nameBn : selectedProduct.nameEn}
@@ -340,9 +340,9 @@ export function KolponaShop({
 
             <div className="flex flex-col justify-between p-6 sm:p-8 md:col-span-6">
               <div>
-                <p className="font-ui text-xs text-[#6E5A4F] dark:text-[#B9A795]">
+                <p className="font-ui text-xs text-[#645847] dark:text-[#B8AC96]">
                   {selectedProduct.collectionName || selectedProduct.department}
-                  <span className="mx-1.5" aria-hidden="true">·</span>
+                  <span className="mx-1.5 text-[#B18A52]" aria-hidden="true">·</span>
                   <span>
                     {selectedProduct.availability === 'ready-stock'
                       ? isBn
@@ -356,48 +356,48 @@ export function KolponaShop({
 
                 <h2
                   id="pdp-title"
-                  className={`mt-2 text-2xl font-normal text-[#2C1F18] dark:text-[#F4EBDD] ${
+                  className={`mt-2 text-2xl font-normal text-[#244B37] dark:text-[#F0E5C9] ${
                     isBn ? 'font-bengali' : 'font-display'
                   }`}
                 >
                   {isBn ? selectedProduct.nameBn : selectedProduct.nameEn}
                 </h2>
 
-                <p className="font-ui mt-2 text-xl font-semibold text-[#A95F43] tabular-nums dark:text-[#D6AD68]">
+                <p className="font-ui mt-2 text-xl font-semibold text-[#8B6735] tabular-nums dark:text-[#C99F61]">
                   {selectedProduct.isStartingPrice && (
-                    <span className="mr-1.5 text-xs font-normal text-[#6E5A4F] dark:text-[#B9A795]">
+                    <span className="mr-1.5 text-xs font-normal text-[#645847] dark:text-[#B8AC96]">
                       {isBn ? 'শুরু' : 'Starting from'}
                     </span>
                   )}
                   {formatBdt(selectedProduct.priceBdt, locale)}
                 </p>
 
-                <p className="mt-4 text-sm leading-relaxed text-[#5E4A3E] dark:text-[#D7C8B5]">
+                <p className="mt-4 text-sm leading-relaxed text-[#3B3328] dark:text-[#DED2B8]">
                   {isBn ? selectedProduct.descriptionBn : selectedProduct.descriptionEn}
                 </p>
 
-                <dl className="mt-5 space-y-2 border-t border-b border-[#DDD0BC] py-4 text-xs dark:border-[#3B2E26]">
+                <dl className="mt-5 space-y-2 border-t border-b border-[#D4C3A3] py-4 text-xs dark:border-[#334137]">
                   <div className="flex justify-between gap-4">
-                    <dt className="text-[#6E5A4F] dark:text-[#B9A795]">{isBn ? 'উপাদান' : 'Materials'}</dt>
-                    <dd className="text-right font-medium text-[#2C1F18] dark:text-[#F4EBDD]">
+                    <dt className="text-[#645847] dark:text-[#B8AC96]">{isBn ? 'উপাদান' : 'Materials'}</dt>
+                    <dd className="text-right font-medium text-[#3B3328] dark:text-[#F0E5C9]">
                       {isBn ? selectedProduct.materialsBn : selectedProduct.materialsEn}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-4">
-                    <dt className="text-[#6E5A4F] dark:text-[#B9A795]">{isBn ? 'মাপ ও ওজন' : 'Dimensions'}</dt>
-                    <dd className="text-right font-medium text-[#2C1F18] dark:text-[#F4EBDD]">
+                    <dt className="text-[#645847] dark:text-[#B8AC96]">{isBn ? 'মাপ ও ওজন' : 'Dimensions'}</dt>
+                    <dd className="text-right font-medium text-[#3B3328] dark:text-[#F0E5C9]">
                       {isBn ? selectedProduct.dimensionsBn : selectedProduct.dimensionsEn}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-4">
-                    <dt className="text-[#6E5A4F] dark:text-[#B9A795]">{isBn ? 'প্রস্তুত সময়' : 'Lead time'}</dt>
-                    <dd className="text-right font-medium text-[#2C1F18] dark:text-[#F4EBDD]">
+                    <dt className="text-[#645847] dark:text-[#B8AC96]">{isBn ? 'প্রস্তুত সময়' : 'Lead time'}</dt>
+                    <dd className="text-right font-medium text-[#3B3328] dark:text-[#F0E5C9]">
                       {isBn ? selectedProduct.leadTimeBn : selectedProduct.leadTimeEn}
                     </dd>
                   </div>
                   <div className="flex justify-between gap-4">
-                    <dt className="text-[#6E5A4F] dark:text-[#B9A795]">{isBn ? 'যত্ন' : 'Care'}</dt>
-                    <dd className="text-right text-[#5E4A3E] dark:text-[#D7C8B5]">
+                    <dt className="text-[#645847] dark:text-[#B8AC96]">{isBn ? 'যত্ন' : 'Care'}</dt>
+                    <dd className="text-right text-[#3B3328] dark:text-[#DED2B8]">
                       {isBn ? selectedProduct.careBn : selectedProduct.careEn}
                     </dd>
                   </div>
@@ -405,7 +405,7 @@ export function KolponaShop({
 
                 {/* Options */}
                 <div className="mt-4">
-                  <label className="font-ui mb-1.5 block text-xs font-medium text-[#49372D] dark:text-[#E7D8C5]">
+                  <label className="font-ui mb-1.5 block text-xs font-medium text-[#3B3328] dark:text-[#DED2B8]">
                     {isBn ? 'সংস্করণ / ফিনিশ বেছে নিন' : 'Choose Variant / Finish'}
                   </label>
                   <div className="flex flex-wrap gap-2">
@@ -416,8 +416,8 @@ export function KolponaShop({
                         onClick={() => setSelectedOption(opt)}
                         className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
                           selectedOption === opt
-                            ? 'border-[#A95F43] bg-[#A95F43]/10 text-[#A95F43] dark:border-[#D6AD68] dark:text-[#D6AD68]'
-                            : 'border-[#DDD0BC] bg-[#FFFDF9] text-[#5E4A3E] dark:border-[#3B2E26] dark:bg-[#1B1512] dark:text-[#D7C8B5]'
+                            ? 'border-[#244B37] bg-[#244B37]/10 text-[#244B37] dark:border-[#879A78] dark:bg-[#879A78]/15 dark:text-[#F0E5C9]'
+                            : 'border-[#D4C3A3] bg-[#FBF6EA] text-[#645847] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#DED2B8]'
                         }`}
                       >
                         {opt}
@@ -429,7 +429,7 @@ export function KolponaShop({
                 <div className="mt-4">
                   <label
                     htmlFor="pdp-note"
-                    className="font-ui mb-1.5 block text-xs font-medium text-[#49372D] dark:text-[#E7D8C5]"
+                    className="font-ui mb-1.5 block text-xs font-medium text-[#3B3328] dark:text-[#DED2B8]"
                   >
                     {isBn
                       ? 'ব্যক্তিগত নাম, তারিখ বা লেখা (ঐচ্ছিক)'
@@ -445,7 +445,7 @@ export function KolponaShop({
                         ? 'যেমন: রায়ান · জন্মদিন ২০২৬ · ভালোবাসায় আম্মু-আব্বু'
                         : 'e.g., Name to engrave, dedication line, preferred color...'
                     }
-                    className="min-h-[40px] w-full rounded-lg border border-[#DDD0BC] bg-[#FFFDF9] px-3 py-2 text-xs text-[#2C1F18] focus:border-[#A95F43] focus:outline-none dark:border-[#3B2E26] dark:bg-[#1B1512] dark:text-[#F4EBDD]"
+                    className="min-h-[40px] w-full rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3 py-2 text-xs text-[#3B3328] focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
                   />
                 </div>
               </div>
@@ -457,7 +457,7 @@ export function KolponaShop({
                     onAddToCart(selectedProduct, selectedOption, personalizationNote.trim());
                     setSelectedProduct(null);
                   }}
-                  className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg bg-[#A95F43] px-5 py-2.5 text-sm font-medium text-[#FFFDF9] whitespace-nowrap transition-colors hover:bg-[#8E4C34]"
+                  className="btn-organic inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg bg-[#244B37] px-5 py-2.5 text-sm font-medium text-[#F0E5C9] whitespace-nowrap hover:bg-[#1B3A2A] dark:bg-[#3A6F52] dark:hover:bg-[#2E5B43]"
                 >
                   <ShoppingBag className="h-4 w-4" aria-hidden="true" />
                   <span>{isBn ? 'অর্ডার ব্যাগে যোগ করুন' : 'Add to Order Bag'}</span>
@@ -473,10 +473,10 @@ export function KolponaShop({
                     )
                   }
                   aria-pressed={isProductWishlisted(selectedProduct.id)}
-                  className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border px-4 py-2.5 text-xs font-medium whitespace-nowrap transition-colors ${
+                  className={`btn-organic inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border px-4 py-2.5 text-xs font-medium whitespace-nowrap ${
                     isProductWishlisted(selectedProduct.id)
-                      ? 'border-[#A95F43] bg-[#A95F43]/10 text-[#A95F43] dark:border-[#D6AD68] dark:text-[#D6AD68]'
-                      : 'border-[#CBBBA3] bg-[#FFFDF9] text-[#49372D] hover:bg-[#EFE3D0] dark:border-[#3B2E26] dark:bg-[#1B1512] dark:text-[#F4EBDD]'
+                      ? 'border-[#B18A52] bg-[#B18A52]/15 text-[#8B6735] dark:border-[#C99F61] dark:text-[#C99F61]'
+                      : 'border-[#D4C3A3] bg-[#FBF6EA] text-[#3B3328] hover:bg-[#E6D7B6] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]'
                   }`}
                 >
                   <Heart
@@ -504,7 +504,7 @@ export function KolponaShop({
                       setSelectedProduct(null);
                       onOpenStory(sid);
                     }}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#64765B] px-4 py-2.5 text-xs font-medium text-[#64765B] hover:bg-[#64765B]/10 dark:text-[#9BB090]"
+                    className="btn-organic inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#879A78] px-4 py-2.5 text-xs font-medium text-[#244B37] hover:bg-[#879A78]/15 dark:text-[#879A78]"
                   >
                     <BookOpen className="h-4 w-4" aria-hidden="true" />
                     <span>{isBn ? 'নমুনা গল্প পড়ুন' : 'Preview Digital Story'}</span>
@@ -520,7 +520,7 @@ export function KolponaShop({
                     setSelectedProduct(null);
                     onOpenCustomOrder(name, pid, dept);
                   }}
-                  className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#CBBBA3] px-4 py-2.5 text-xs font-medium text-[#49372D] hover:bg-[#EFE3D0] dark:border-[#3B2E26] dark:text-[#F4EBDD]"
+                  className="btn-organic inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-4 py-2.5 text-xs font-medium text-[#3B3328] hover:bg-[#E6D7B6] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
                 >
                   <span>{isBn ? 'অর্ডার পোর্টাল / কোটেশন' : 'Order Portal / Quote'}</span>
                 </button>

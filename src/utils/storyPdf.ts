@@ -23,7 +23,7 @@ function createCanvas(): { canvas: HTMLCanvasElement; ctx: CanvasRenderingContex
   canvas.height = PAGE_HEIGHT;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Your browser could not prepare the PDF pages.');
-  ctx.fillStyle = '#FBF8F1';
+  ctx.fillStyle = '#F7EFE0';
   ctx.fillRect(0, 0, PAGE_WIDTH, PAGE_HEIGHT);
   return { canvas, ctx };
 }
@@ -113,16 +113,16 @@ function drawWrappedText(
 }
 
 function drawFooter(ctx: CanvasRenderingContext2D, pageNumber: number, totalPages: number) {
-  ctx.strokeStyle = '#DCD5C8';
+  ctx.strokeStyle = '#D4C3A3';
   ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(88, 1650);
   ctx.lineTo(PAGE_WIDTH - 88, 1650);
   ctx.stroke();
   ctx.font = `21px ${UI_FONT}`;
-  ctx.fillStyle = '#69736B';
+  ctx.fillStyle = '#645847';
   ctx.textAlign = 'left';
-  ctx.fillText('Zayd’s Story Library', 90, 1692);
+  ctx.fillText('Kolpona Storyhouse', 90, 1692);
   ctx.textAlign = 'right';
   ctx.fillText(`${pageNumber} / ${totalPages}`, PAGE_WIDTH - 90, 1692);
   ctx.textAlign = 'left';
@@ -135,13 +135,13 @@ async function renderStoryPages(story: StoryRecord): Promise<HTMLCanvasElement[]
   // Cover
   {
     const { canvas, ctx } = createCanvas();
-    ctx.fillStyle = '#1B5E43';
-    roundedRect(ctx, 88, 82, 270, 54, 27);
-    ctx.fillStyle = '#FFFFFF';
+    ctx.fillStyle = '#244B37';
+    roundedRect(ctx, 88, 82, 270, 54, 12);
+    ctx.fillStyle = '#FBF6EA';
     ctx.font = `bold 21px ${UI_FONT}`;
     ctx.fillText('ILLUSTRATED STORYBOOK', 112, 117);
 
-    ctx.fillStyle = '#21352A';
+    ctx.fillStyle = '#244B37';
     ctx.font = `bold 66px ${FONT}`;
     let y = 260;
     for (const line of wrapText(ctx, story.title, 1060)) {
@@ -149,7 +149,7 @@ async function renderStoryPages(story: StoryRecord): Promise<HTMLCanvasElement[]
       y += 82;
     }
 
-    ctx.fillStyle = '#687168';
+    ctx.fillStyle = '#645847';
     ctx.font = `30px ${FONT}`;
     y += 8;
     for (const line of wrapText(ctx, story.subtitle || story.description, 1040)) {
@@ -160,17 +160,17 @@ async function renderStoryPages(story: StoryRecord): Promise<HTMLCanvasElement[]
     if (coverImage) {
       drawImageCover(ctx, coverImage, 90, 570, 1060, 650);
     } else {
-      ctx.fillStyle = '#E8EDE6';
+      ctx.fillStyle = '#E6D7B6';
       roundedRect(ctx, 90, 570, 1060, 650, 24);
-      ctx.fillStyle = '#1B5E43';
+      ctx.fillStyle = '#244B37';
       ctx.font = `bold 46px ${FONT}`;
       ctx.fillText('A story to read and share', 140, 900);
     }
 
-    ctx.fillStyle = '#526257';
+    ctx.fillStyle = '#516446';
     ctx.font = `25px ${UI_FONT}`;
     ctx.fillText(`${story.authorName}  ·  ${story.ageRange}`, 96, 1295);
-    ctx.fillStyle = '#6E756E';
+    ctx.fillStyle = '#645847';
     ctx.font = `25px ${FONT}`;
     let descY = 1365;
     for (const line of wrapText(ctx, story.description, 1040).slice(0, 4)) {
@@ -187,7 +187,7 @@ async function renderStoryPages(story: StoryRecord): Promise<HTMLCanvasElement[]
     const image = chapter.imageSrc ? await loadImage(chapter.imageSrc) : coverImage;
     const { canvas, ctx } = createCanvas();
 
-    ctx.fillStyle = '#1B5E43';
+    ctx.fillStyle = '#8B6735';
     ctx.font = `bold 22px ${UI_FONT}`;
     ctx.fillText(
       `CHAPTER ${String(chapter.chapterNumber).padStart(2, '0')}  ·  ${chapter.timeOfDay.toUpperCase()}`,
@@ -195,7 +195,7 @@ async function renderStoryPages(story: StoryRecord): Promise<HTMLCanvasElement[]
       105
     );
 
-    ctx.fillStyle = '#25362C';
+    ctx.fillStyle = '#244B37';
     ctx.font = `bold 50px ${FONT}`;
     let titleY = 185;
     for (const line of wrapText(ctx, chapter.title, 1050)) {
@@ -206,14 +206,14 @@ async function renderStoryPages(story: StoryRecord): Promise<HTMLCanvasElement[]
     if (image) {
       drawImageCover(ctx, image, 90, 245, 1060, 570);
     } else {
-      ctx.fillStyle = '#E8EDE6';
+      ctx.fillStyle = '#E6D7B6';
       roundedRect(ctx, 90, 245, 1060, 570, 24);
-      ctx.fillStyle = '#1B5E43';
+      ctx.fillStyle = '#244B37';
       ctx.font = `36px ${FONT}`;
       ctx.fillText('A moment in the story', 140, 545);
     }
 
-    ctx.fillStyle = '#718074';
+    ctx.fillStyle = '#645847';
     ctx.font = `italic 22px ${FONT}`;
     const captionLines = wrapText(ctx, chapter.caption || chapter.imageAlt, 1040).slice(0, 2);
     let bodyY = 865;
@@ -222,7 +222,7 @@ async function renderStoryPages(story: StoryRecord): Promise<HTMLCanvasElement[]
       bodyY += 32;
     }
 
-    ctx.fillStyle = '#303A32';
+    ctx.fillStyle = '#3B3328';
     ctx.font = `28px ${FONT}`;
     bodyY += 20;
     for (const paragraph of chapter.paragraphs) {

@@ -173,16 +173,16 @@ export function PostEngagementPanel({ postId, title }: PostEngagementPanelProps)
   const count = comments.length;
 
   return (
-    <section className="mt-4 border-t border-[#E2DDD3]/80 pt-3 dark:border-[#2A343D]/80">
+    <section className="mt-4 border-t border-[#D4C3A3]/80 pt-3 dark:border-[#334137]/80">
       <button
         type="button"
         onClick={() => setIsOpen((value) => !value)}
         aria-expanded={isOpen}
-        className="inline-flex min-h-[38px] items-center gap-2 rounded-lg px-2 text-sm font-medium text-[#1B5E43] transition-colors hover:bg-[#1B5E43]/5 dark:text-[#4CA882] dark:hover:bg-[#4CA882]/10"
+        className="inline-flex min-h-[38px] items-center gap-2 rounded-lg px-2 text-sm font-medium text-[#244B37] transition-colors hover:bg-[#244B37]/8 dark:text-[#879A78] dark:hover:bg-[#879A78]/12"
       >
         <MessageCircle className="h-4 w-4" />
         <span>{isOpen ? 'Hide discussion' : 'React & discuss'}</span>
-        <span className="text-xs font-normal text-[#787F7A] dark:text-[#88929A]">
+        <span className="text-xs font-normal text-[#736553] dark:text-[#A49884]">
           {count} {count === 1 ? 'comment' : 'comments'}
         </span>
       </button>
@@ -201,10 +201,10 @@ export function PostEngagementPanel({ postId, title }: PostEngagementPanelProps)
                 onClick={() => void saveReaction(kind)}
                 disabled={isReacting}
                 aria-pressed={reactions.mine === kind}
-                className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+                className={`btn-organic inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
                   reactions.mine === kind
-                    ? 'border-[#1B5E43] bg-[#1B5E43]/10 text-[#1B5E43] dark:border-[#4CA882] dark:bg-[#4CA882]/15 dark:text-[#4CA882]'
-                    : 'border-[#E2DDD3] bg-white text-[#5C635E] hover:border-[#1B5E43] dark:border-[#2A343D] dark:bg-[#11161B] dark:text-[#A7B0B7]'
+                    ? 'border-[#244B37] bg-[#244B37]/10 text-[#244B37] dark:border-[#879A78] dark:bg-[#879A78]/15 dark:text-[#879A78]'
+                    : 'border-[#D4C3A3] bg-[#FBF6EA] text-[#645847] hover:border-[#244B37] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#B8AC96]'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -224,12 +224,12 @@ export function PostEngagementPanel({ postId, title }: PostEngagementPanelProps)
                 required
                 aria-label={`Comment on ${title}`}
                 placeholder="Write a thoughtful comment..."
-                className="min-h-[42px] min-w-0 flex-1 rounded-lg border border-[#E2DDD3] bg-white px-3.5 py-2 text-sm text-[#1F2421] outline-none focus:border-[#1B5E43] dark:border-[#2A343D] dark:bg-[#11161B] dark:text-[#F2EFE9]"
+                className="min-h-[42px] min-w-0 flex-1 rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3.5 py-2 text-sm text-[#3B3328] placeholder:text-[#736553] outline-none focus:border-[#244B37] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9] dark:focus:border-[#879A78]"
               />
               <button
                 type="submit"
                 disabled={isSubmitting || body.trim().length < 2}
-                className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg bg-[#1B5E43] px-4 py-2 text-xs font-medium text-white disabled:opacity-50 dark:bg-[#4CA882] dark:text-[#11161B]"
+                className="btn-organic inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg bg-[#244B37] px-4 py-2 text-xs font-medium text-[#FBF6EA] hover:bg-[#1B3A2A] disabled:opacity-50 dark:bg-[#3A6F52] dark:text-[#F0E5C9] dark:hover:bg-[#2E5A42]"
               >
                 {isSubmitting ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
                 Comment
@@ -239,34 +239,34 @@ export function PostEngagementPanel({ postId, title }: PostEngagementPanelProps)
             <button
               type="button"
               onClick={() => void requireSignIn()}
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[#E2DDD3] px-3 py-2 text-xs font-medium text-[#5C635E] dark:border-[#2A343D] dark:text-[#A7B0B7]"
+              className="btn-organic inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3 py-2 text-xs font-medium text-[#645847] hover:border-[#244B37] hover:text-[#244B37] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#B8AC96]"
             >
               <LogIn className="h-3.5 w-3.5" />
               Sign in to react or comment
             </button>
           )}
 
-          {error && <p role="alert" className="text-xs text-[#9A3412] dark:text-[#FBBF24]">{error}</p>}
+          {error && <p role="alert" className="text-xs text-[#9B442E] dark:text-[#F3B59B]">{error}</p>}
           {isLoading ? (
-            <p className="text-xs text-[#787F7A]">Loading discussion...</p>
+            <p className="text-xs text-[#736553] dark:text-[#A49884]">Loading discussion...</p>
           ) : roots.length === 0 ? (
-            <p className="text-xs italic text-[#787F7A] dark:text-[#88929A]">No comments yet. Start a respectful discussion.</p>
+            <p className="text-xs italic text-[#736553] dark:text-[#A49884]">No comments yet. Start a respectful discussion.</p>
           ) : (
             <ul className="space-y-3">
               {roots.map((comment) => {
                 const replies = comments.filter((item) => item.parentId === comment.id);
                 return (
-                  <li key={comment.id} className="rounded-xl bg-[#FAF9F6] px-3.5 py-3 dark:bg-[#11161B]">
+                  <li key={comment.id} className="rounded-xl border border-[#D4C3A3]/70 bg-[#FBF6EA] px-3.5 py-3 dark:border-[#334137] dark:bg-[#161C18]">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="text-xs font-semibold text-[#1F2421] dark:text-[#F2EFE9]">
+                        <p className="text-xs font-semibold text-[#244B37] dark:text-[#F0E5C9]">
                           {comment.displayName}
-                          <span className="ml-2 font-normal text-[#787F7A]">{timeLabel(comment.createdAt)}</span>
+                          <span className="ml-2 font-normal text-[#736553] dark:text-[#A49884]">{timeLabel(comment.createdAt)}</span>
                         </p>
-                        <p className="mt-1.5 whitespace-pre-wrap break-words text-sm leading-relaxed text-[#343A36] dark:text-[#D6DADD]">{comment.body}</p>
+                        <p className="mt-1.5 whitespace-pre-wrap break-words text-sm leading-relaxed text-[#3B3328] dark:text-[#DED2B8]">{comment.body}</p>
                       </div>
                       {comment.isMine && (
-                        <button type="button" onClick={() => void removeComment(comment.id)} aria-label="Delete your comment" className="rounded p-1 text-[#787F7A] hover:text-[#9A3412]">
+                        <button type="button" onClick={() => void removeComment(comment.id)} aria-label="Delete your comment" className="rounded p-1 text-[#736553] hover:text-[#9B442E] dark:text-[#A49884] dark:hover:text-[#F3B59B]">
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
                       )}
@@ -276,23 +276,23 @@ export function PostEngagementPanel({ postId, title }: PostEngagementPanelProps)
                         <button
                           type="button"
                           onClick={() => { setReplyTo(replyTo === comment.id ? null : comment.id); setReplyBody(''); }}
-                          className="inline-flex items-center gap-1 text-xs font-medium text-[#1B5E43] hover:underline dark:text-[#4CA882]"
+                          className="inline-flex items-center gap-1 text-xs font-medium text-[#244B37] hover:underline dark:text-[#879A78]"
                         >
                           <Reply className="h-3.5 w-3.5" /> Reply
                         </button>
                       )}
                     </div>
                     {replies.length > 0 && (
-                      <ul className="mt-3 space-y-2 border-l-2 border-[#D8E4DC] pl-3 dark:border-[#2A493B]">
+                      <ul className="ml-3 mt-3 space-y-2 border-t border-dashed border-[#D4C3A3]/70 pt-2.5 dark:border-[#334137]">
                         {replies.map((reply) => (
-                          <li key={reply.id} className="rounded-lg bg-white/80 px-3 py-2 dark:bg-[#182026]">
-                            <p className="text-xs font-semibold text-[#1F2421] dark:text-[#F2EFE9]">
+                          <li key={reply.id} className="rounded-lg border border-[#D4C3A3]/60 bg-[#F7EFE0] px-3 py-2 dark:border-[#334137] dark:bg-[#1E2620]">
+                            <p className="text-xs font-semibold text-[#244B37] dark:text-[#F0E5C9]">
                               {reply.displayName}
-                              <span className="ml-2 font-normal text-[#787F7A]">{timeLabel(reply.createdAt)}</span>
+                              <span className="ml-2 font-normal text-[#736553] dark:text-[#A49884]">{timeLabel(reply.createdAt)}</span>
                             </p>
-                            <p className="mt-1 whitespace-pre-wrap break-words text-sm text-[#343A36] dark:text-[#D6DADD]">{reply.body}</p>
+                            <p className="mt-1 whitespace-pre-wrap break-words text-sm text-[#3B3328] dark:text-[#DED2B8]">{reply.body}</p>
                             {reply.isMine && (
-                              <button type="button" onClick={() => void removeComment(reply.id)} className="mt-1 text-xs text-[#9A3412] hover:underline">Delete</button>
+                              <button type="button" onClick={() => void removeComment(reply.id)} className="mt-1 text-xs text-[#9B442E] hover:underline dark:text-[#F3B59B]">Delete</button>
                             )}
                           </li>
                         ))}
@@ -309,9 +309,9 @@ export function PostEngagementPanel({ postId, title }: PostEngagementPanelProps)
                           required
                           aria-label={`Reply to ${comment.displayName}`}
                           placeholder="Write a reply..."
-                          className="min-h-[38px] min-w-0 flex-1 rounded-lg border border-[#E2DDD3] bg-white px-3 py-2 text-xs text-[#1F2421] outline-none focus:border-[#1B5E43] dark:border-[#2A343D] dark:bg-[#182026] dark:text-[#F2EFE9]"
+                          className="min-h-[38px] min-w-0 flex-1 rounded-lg border border-[#D4C3A3] bg-[#F7EFE0] px-3 py-2 text-xs text-[#3B3328] outline-none focus:border-[#244B37] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
                         />
-                        <button type="submit" disabled={isSubmitting || replyBody.trim().length < 2} className="rounded-lg bg-[#1B5E43] px-3 text-xs font-medium text-white disabled:opacity-50 dark:bg-[#4CA882] dark:text-[#11161B]">Reply</button>
+                        <button type="submit" disabled={isSubmitting || replyBody.trim().length < 2} className="btn-organic rounded-lg bg-[#244B37] px-3 text-xs font-medium text-[#FBF6EA] hover:bg-[#1B3A2A] disabled:opacity-50 dark:bg-[#3A6F52] dark:text-[#F0E5C9] dark:hover:bg-[#2E5A42]">Reply</button>
                       </form>
                     )}
                   </li>

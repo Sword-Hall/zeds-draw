@@ -37,6 +37,7 @@ import { FamilyGuide } from '@/components/FamilyGuide';
 import { ControlPanel } from '@/components/ControlPanel';
 import { WisdomArchive } from '@/components/WisdomArchive';
 import { AuthBar } from '@/components/AuthBar';
+import { BotanicalPollenCanvas } from '@/components/BotanicalEffects';
 import {
   auth,
   getAuthHeaders,
@@ -75,16 +76,16 @@ class AppErrorBoundary extends Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="flex min-h-screen items-center justify-center bg-[#F4EBDD] p-6 text-[#2C1F18] dark:bg-[#1B1512] dark:text-[#F4EBDD]">
-          <div className="max-w-md rounded-2xl border border-[#DDD0BC] bg-[#FAF5EC] p-8 text-center dark:border-[#3B2E26] dark:bg-[#251D18]">
+        <div className="flex min-h-screen items-center justify-center bg-[#F0E5C9] p-6 text-[#3B3328] dark:bg-[#161C18] dark:text-[#F0E5C9]">
+          <div className="max-w-md rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] p-8 text-center dark:border-[#334137] dark:bg-[#1E2620]">
             <h1 className="font-display text-2xl">Something needed a pause</h1>
-            <p className="mt-2 text-sm text-[#5E4A3E] dark:text-[#D7C8B5]">
+            <p className="mt-2 text-sm text-[#645847] dark:text-[#B8AC96]">
               We hit an unexpected issue while syncing your studio data.
             </p>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="mt-5 inline-flex min-h-[40px] items-center rounded-lg bg-[#A95F43] px-5 py-2 text-xs font-medium text-[#FFFDF9]"
+              className="btn-organic mt-5 inline-flex min-h-[40px] items-center rounded-lg bg-[#244B37] px-5 py-2 text-xs font-medium text-[#F0E5C9] hover:bg-[#1B3A2A]"
             >
               Reload Page
             </button>
@@ -749,26 +750,32 @@ function KolponaAppContent() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#F4EBDD] text-[#49372D] transition-colors duration-200 dark:bg-[#1B1512] dark:text-[#F4EBDD]">
+    <div className="relative min-h-screen bg-[#F0E5C9] text-[#3B3328] transition-colors duration-200 dark:bg-[#161C18] dark:text-[#F0E5C9]">
+      <div
+        className="paper-grain-overlay pointer-events-none fixed inset-0 z-0"
+        aria-hidden="true"
+      />
+      <BotanicalPollenCanvas />
+
       {/* Top Navigation Bar */}
-      <header className="sticky top-0 z-30 border-b border-[#DDD0BC] bg-[#F4EBDD]/95 backdrop-blur-sm dark:border-[#3B2E26] dark:bg-[#1B1512]/95">
+      <header className="sticky top-0 z-30 border-b border-[#D4C3A3] bg-[#F0E5C9]/95 backdrop-blur-sm dark:border-[#334137] dark:bg-[#161C18]/95">
         <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-8 px-4 py-3.5 sm:px-6 lg:px-8">
           <button
             type="button"
             onClick={() => navigateToView('home')}
-            className="font-display text-left text-lg font-semibold tracking-tight text-[#2C1F18] whitespace-nowrap shrink-0 sm:text-xl dark:text-[#F4EBDD]"
+            className="font-display text-left text-lg font-semibold tracking-tight text-[#244B37] whitespace-nowrap shrink-0 sm:text-xl dark:text-[#F0E5C9]"
           >
-            কল্পনা · Kolpona
+            কল্পনা <span className="text-[#B18A52]" aria-hidden="true">·</span> Kolpona
           </button>
 
           <nav aria-label="Primary" className="hidden items-center gap-6 md:flex">
             <button
               type="button"
               onClick={() => navigateToView('home')}
-              className={`font-ui text-sm font-medium whitespace-nowrap shrink-0 transition-colors hover:underline hover:underline-offset-4 ${
+              className={`font-ui text-sm font-medium whitespace-nowrap shrink-0 transition-colors hover:underline hover:underline-offset-4 decoration-[#B18A52] ${
                 activeView === 'home'
-                  ? 'text-[#A95F43] underline underline-offset-4 dark:text-[#D6AD68]'
-                  : 'text-[#5E4A3E] hover:text-[#2C1F18] dark:text-[#C5B4A0] dark:hover:text-[#F4EBDD]'
+                  ? 'text-[#244B37] underline underline-offset-4 dark:text-[#879A78]'
+                  : 'text-[#645847] hover:text-[#244B37] dark:text-[#B8AC96] dark:hover:text-[#F0E5C9]'
               }`}
             >
               {isBn ? 'নীড়' : 'Home'}
@@ -776,10 +783,10 @@ function KolponaAppContent() {
             <button
               type="button"
               onClick={() => navigateToView('shop', { department: 'all' })}
-              className={`font-ui text-sm font-medium whitespace-nowrap shrink-0 transition-colors hover:underline hover:underline-offset-4 ${
+              className={`font-ui text-sm font-medium whitespace-nowrap shrink-0 transition-colors hover:underline hover:underline-offset-4 decoration-[#B18A52] ${
                 activeView === 'shop'
-                  ? 'text-[#A95F43] underline underline-offset-4 dark:text-[#D6AD68]'
-                  : 'text-[#5E4A3E] hover:text-[#2C1F18] dark:text-[#C5B4A0] dark:hover:text-[#F4EBDD]'
+                  ? 'text-[#244B37] underline underline-offset-4 dark:text-[#879A78]'
+                  : 'text-[#645847] hover:text-[#244B37] dark:text-[#B8AC96] dark:hover:text-[#F0E5C9]'
               }`}
             >
               {isBn ? 'শপ' : 'Shop'}
@@ -787,10 +794,10 @@ function KolponaAppContent() {
             <button
               type="button"
               onClick={() => navigateToView('library')}
-              className={`font-ui text-sm font-medium whitespace-nowrap shrink-0 transition-colors hover:underline hover:underline-offset-4 ${
+              className={`font-ui text-sm font-medium whitespace-nowrap shrink-0 transition-colors hover:underline hover:underline-offset-4 decoration-[#B18A52] ${
                 isStorySection
-                  ? 'text-[#A95F43] underline underline-offset-4 dark:text-[#D6AD68]'
-                  : 'text-[#5E4A3E] hover:text-[#2C1F18] dark:text-[#C5B4A0] dark:hover:text-[#F4EBDD]'
+                  ? 'text-[#244B37] underline underline-offset-4 dark:text-[#879A78]'
+                  : 'text-[#645847] hover:text-[#244B37] dark:text-[#B8AC96] dark:hover:text-[#F0E5C9]'
               }`}
             >
               {isBn ? 'গল্পঘর' : 'Storyhouse'}
@@ -798,10 +805,10 @@ function KolponaAppContent() {
             <button
               type="button"
               onClick={() => navigateToView('order', { orderMode: 'product' })}
-              className={`font-ui text-sm font-medium whitespace-nowrap shrink-0 transition-colors hover:underline hover:underline-offset-4 ${
+              className={`font-ui text-sm font-medium whitespace-nowrap shrink-0 transition-colors hover:underline hover:underline-offset-4 decoration-[#B18A52] ${
                 isOrderSection
-                  ? 'text-[#A95F43] underline underline-offset-4 dark:text-[#D6AD68]'
-                  : 'text-[#5E4A3E] hover:text-[#2C1F18] dark:text-[#C5B4A0] dark:hover:text-[#F4EBDD]'
+                  ? 'text-[#244B37] underline underline-offset-4 dark:text-[#879A78]'
+                  : 'text-[#645847] hover:text-[#244B37] dark:text-[#B8AC96] dark:hover:text-[#F0E5C9]'
               }`}
             >
               {isBn ? 'অর্ডার পোর্টাল' : 'Order Portal'}
@@ -809,10 +816,10 @@ function KolponaAppContent() {
             <button
               type="button"
               onClick={() => navigateToView('contact')}
-              className={`font-ui text-sm font-medium whitespace-nowrap shrink-0 transition-colors hover:underline hover:underline-offset-4 ${
+              className={`font-ui text-sm font-medium whitespace-nowrap shrink-0 transition-colors hover:underline hover:underline-offset-4 decoration-[#B18A52] ${
                 activeView === 'contact'
-                  ? 'text-[#A95F43] underline underline-offset-4 dark:text-[#D6AD68]'
-                  : 'text-[#5E4A3E] hover:text-[#2C1F18] dark:text-[#C5B4A0] dark:hover:text-[#F4EBDD]'
+                  ? 'text-[#244B37] underline underline-offset-4 dark:text-[#879A78]'
+                  : 'text-[#645847] hover:text-[#244B37] dark:text-[#B8AC96] dark:hover:text-[#F0E5C9]'
               }`}
             >
               {isBn ? 'যোগাযোগ' : 'Contact'}
@@ -824,15 +831,15 @@ function KolponaAppContent() {
               type="button"
               onClick={() => navigateToView('wishlist')}
               aria-current={activeView === 'wishlist' ? 'page' : undefined}
-              className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
+              className={`btn-organic inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium whitespace-nowrap shrink-0 ${
                 activeView === 'wishlist'
-                  ? 'border-[#A95F43] bg-[#A95F43]/10 text-[#A95F43] dark:border-[#D6AD68] dark:bg-[#D6AD68]/15 dark:text-[#D6AD68]'
-                  : 'border-[#DDD0BC] bg-[#FFFDF9] text-[#49372D] hover:bg-[#EFE3D0] dark:border-[#3B2E26] dark:bg-[#251D18] dark:text-[#F4EBDD]'
+                  ? 'border-[#B18A52] bg-[#B18A52]/15 text-[#244B37] dark:border-[#C99F61] dark:bg-[#C99F61]/15 dark:text-[#F0E5C9]'
+                  : 'border-[#D4C3A3] bg-[#FBF6EA] text-[#3B3328] hover:bg-[#F7EFE0] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9] dark:hover:bg-[#27322A]'
               }`}
             >
               <Heart
                 className={`h-3.5 w-3.5 ${
-                  totalWishlistCount > 0 ? 'fill-[#A95F43] text-[#A95F43] dark:fill-[#D6AD68] dark:text-[#D6AD68]' : ''
+                  totalWishlistCount > 0 ? 'fill-[#B18A52] text-[#B18A52] dark:fill-[#C99F61] dark:text-[#C99F61]' : ''
                 }`}
                 aria-hidden="true"
               />
@@ -846,7 +853,7 @@ function KolponaAppContent() {
             <button
               type="button"
               onClick={() => setIsCartOpen(true)}
-              className="inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-[#A95F43] px-4 py-2 text-xs font-medium text-[#FFFDF9] whitespace-nowrap shrink-0 transition-colors hover:bg-[#8E4C34]"
+              className="btn-organic inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-[#244B37] px-4 py-2 text-xs font-medium text-[#F0E5C9] whitespace-nowrap shrink-0 hover:bg-[#1B3A2A] dark:bg-[#3A6F52] dark:hover:bg-[#2E5B43]"
             >
               <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
               <span className="tabular-nums">
@@ -859,7 +866,7 @@ function KolponaAppContent() {
         {/* Mobile Nav */}
         <nav
           aria-label="Mobile navigation"
-          className="grid grid-cols-5 border-t border-[#DDD0BC]/70 px-2 py-1.5 md:hidden dark:border-[#3B2E26]/70"
+          className="grid grid-cols-5 border-t border-[#D4C3A3]/70 px-2 py-1.5 md:hidden dark:border-[#334137]/70"
         >
           {(
             [
@@ -884,8 +891,8 @@ function KolponaAppContent() {
                 activeView === tab.id ||
                 (tab.id === 'library' && isStorySection) ||
                 (tab.id === 'order' && isOrderSection)
-                  ? 'text-[#A95F43] underline underline-offset-4 dark:text-[#D6AD68]'
-                  : 'text-[#5E4A3E] dark:text-[#C5B4A0]'
+                  ? 'text-[#244B37] underline underline-offset-4 decoration-[#B18A52] dark:text-[#879A78]'
+                  : 'text-[#645847] dark:text-[#B8AC96]'
               }`}
             >
               {isBn ? tab.bn : tab.en}
@@ -895,7 +902,7 @@ function KolponaAppContent() {
       </header>
 
       {/* Quiet Utility Strip: Category Quick Routes + Story Sub-tools + Language/Theme */}
-      <div className="border-b border-[#DDD0BC]/60 bg-[#FAF5EC]/70 dark:border-[#3B2E26]/60 dark:bg-[#251D18]/60">
+      <div className="relative z-20 border-b border-[#D4C3A3]/70 bg-[#F7EFE0]/85 dark:border-[#334137]/70 dark:bg-[#1E2620]/80">
         <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center gap-4 text-xs">
             {isStorySection ? (
@@ -903,10 +910,10 @@ function KolponaAppContent() {
                 <button
                   type="button"
                   onClick={() => navigateToView('library')}
-                  className={`font-medium hover:underline ${
+                  className={`font-medium hover:underline decoration-[#B18A52] ${
                     activeView === 'library'
-                      ? 'text-[#A95F43] dark:text-[#D6AD68]'
-                      : 'text-[#5E4A3E] dark:text-[#C5B4A0]'
+                      ? 'text-[#244B37] dark:text-[#879A78]'
+                      : 'text-[#645847] dark:text-[#B8AC96]'
                   }`}
                 >
                   {isBn ? 'গল্পের লাইব্রেরি' : 'Story Library'}
@@ -914,10 +921,10 @@ function KolponaAppContent() {
                 <button
                   type="button"
                   onClick={() => navigateToView('reader')}
-                  className={`font-medium hover:underline ${
+                  className={`font-medium hover:underline decoration-[#B18A52] ${
                     activeView === 'reader'
-                      ? 'text-[#A95F43] dark:text-[#D6AD68]'
-                      : 'text-[#5E4A3E] dark:text-[#C5B4A0]'
+                      ? 'text-[#244B37] dark:text-[#879A78]'
+                      : 'text-[#645847] dark:text-[#B8AC96]'
                   }`}
                 >
                   {isBn ? 'গল্প পড়ুন' : 'Story Reader'}
@@ -925,10 +932,10 @@ function KolponaAppContent() {
                 <button
                   type="button"
                   onClick={() => navigateToView('kindness')}
-                  className={`font-medium hover:underline ${
+                  className={`font-medium hover:underline decoration-[#B18A52] ${
                     activeView === 'kindness'
-                      ? 'text-[#A95F43] dark:text-[#D6AD68]'
-                      : 'text-[#5E4A3E] dark:text-[#C5B4A0]'
+                      ? 'text-[#244B37] dark:text-[#879A78]'
+                      : 'text-[#645847] dark:text-[#B8AC96]'
                   }`}
                 >
                   {isBn ? 'দয়ার বাগান' : 'Kindness Tree'}
@@ -936,10 +943,10 @@ function KolponaAppContent() {
                 <button
                   type="button"
                   onClick={() => navigateToView('wisdom')}
-                  className={`font-medium hover:underline ${
+                  className={`font-medium hover:underline decoration-[#B18A52] ${
                     activeView === 'wisdom'
-                      ? 'text-[#A95F43] dark:text-[#D6AD68]'
-                      : 'text-[#5E4A3E] dark:text-[#C5B4A0]'
+                      ? 'text-[#244B37] dark:text-[#879A78]'
+                      : 'text-[#645847] dark:text-[#B8AC96]'
                   }`}
                 >
                   {isBn ? 'আয়াত ও হাদিস' : 'Ayats & Hadiths'}
@@ -948,10 +955,10 @@ function KolponaAppContent() {
                   <button
                     type="button"
                     onClick={() => handleOpenVoiceStudio()}
-                    className={`font-medium hover:underline ${
+                    className={`font-medium hover:underline decoration-[#B18A52] ${
                       activeView === 'voices'
-                        ? 'text-[#A95F43] dark:text-[#D6AD68]'
-                        : 'text-[#5E4A3E] dark:text-[#C5B4A0]'
+                        ? 'text-[#244B37] dark:text-[#879A78]'
+                        : 'text-[#645847] dark:text-[#B8AC96]'
                     }`}
                   >
                     Voice Studio
@@ -965,10 +972,10 @@ function KolponaAppContent() {
                     key={cat.dept}
                     type="button"
                     onClick={() => navigateToView('shop', { department: cat.dept })}
-                    className={`font-medium transition-colors hover:underline ${
+                    className={`font-medium transition-colors hover:underline decoration-[#B18A52] ${
                       activeView === 'shop' && shopDepartment === cat.dept
-                        ? 'text-[#A95F43] dark:text-[#D6AD68]'
-                        : 'text-[#6E5A4F] hover:text-[#2C1F18] dark:text-[#B9A795] dark:hover:text-[#F4EBDD]'
+                        ? 'text-[#244B37] dark:text-[#879A78]'
+                        : 'text-[#645847] hover:text-[#244B37] dark:text-[#B8AC96] dark:hover:text-[#F0E5C9]'
                     }`}
                   >
                     {isBn ? cat.bn : cat.en}
@@ -977,10 +984,10 @@ function KolponaAppContent() {
                 <button
                   type="button"
                   onClick={() => navigateToView('custom', { orderMode: 'custom' })}
-                  className={`font-medium transition-colors hover:underline ${
+                  className={`font-medium transition-colors hover:underline decoration-[#B18A52] ${
                     activeView === 'custom'
-                      ? 'text-[#A95F43] dark:text-[#D6AD68]'
-                      : 'text-[#6E5A4F] hover:text-[#2C1F18] dark:text-[#B9A795] dark:hover:text-[#F4EBDD]'
+                      ? 'text-[#244B37] dark:text-[#879A78]'
+                      : 'text-[#645847] hover:text-[#244B37] dark:text-[#B8AC96] dark:hover:text-[#F0E5C9]'
                   }`}
                 >
                   {isBn ? 'কাস্টম তৈরি' : 'Custom Requests'}
@@ -988,10 +995,10 @@ function KolponaAppContent() {
                 <button
                   type="button"
                   onClick={() => navigateToView('studio')}
-                  className={`font-medium transition-colors hover:underline ${
+                  className={`font-medium transition-colors hover:underline decoration-[#B18A52] ${
                     activeView === 'studio'
-                      ? 'text-[#A95F43] dark:text-[#D6AD68]'
-                      : 'text-[#6E5A4F] hover:text-[#2C1F18] dark:text-[#B9A795] dark:hover:text-[#F4EBDD]'
+                      ? 'text-[#244B37] dark:text-[#879A78]'
+                      : 'text-[#645847] hover:text-[#244B37] dark:text-[#B8AC96] dark:hover:text-[#F0E5C9]'
                   }`}
                 >
                   {isBn ? 'আমাদের স্টুডিও' : 'About Studio'}
@@ -1008,15 +1015,15 @@ function KolponaAppContent() {
             <div
               role="group"
               aria-label="Language switch"
-              className="inline-flex items-center rounded-md border border-[#DDD0BC] bg-[#FFFDF9] p-0.5 dark:border-[#3B2E26] dark:bg-[#1B1512]"
+              className="inline-flex items-center rounded-md border border-[#D4C3A3] bg-[#FBF6EA] p-0.5 dark:border-[#334137] dark:bg-[#161C18]"
             >
               <button
                 type="button"
                 onClick={() => setLocale('en')}
                 className={`rounded px-2 py-1 text-[11px] font-medium whitespace-nowrap transition-colors ${
                   locale === 'en'
-                    ? 'bg-[#A95F43] text-[#FFFDF9]'
-                    : 'text-[#5E4A3E] dark:text-[#C5B4A0]'
+                    ? 'bg-[#244B37] text-[#F0E5C9] dark:bg-[#879A78] dark:text-[#161C18]'
+                    : 'text-[#645847] dark:text-[#B8AC96]'
                 }`}
               >
                 EN
@@ -1026,8 +1033,8 @@ function KolponaAppContent() {
                 onClick={() => setLocale('bn')}
                 className={`font-bengali rounded px-2 py-1 text-[11px] font-medium whitespace-nowrap transition-colors ${
                   locale === 'bn'
-                    ? 'bg-[#A95F43] text-[#FFFDF9]'
-                    : 'text-[#5E4A3E] dark:text-[#C5B4A0]'
+                    ? 'bg-[#244B37] text-[#F0E5C9] dark:bg-[#879A78] dark:text-[#161C18]'
+                    : 'text-[#645847] dark:text-[#B8AC96]'
                 }`}
               >
                 বাংলা
@@ -1038,15 +1045,16 @@ function KolponaAppContent() {
               type="button"
               onClick={() => setIsDark((prev) => !prev)}
               aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-              className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[#DDD0BC] bg-[#FFFDF9] text-[#49372D] hover:bg-[#EFE3D0] dark:border-[#3B2E26] dark:bg-[#1B1512] dark:text-[#F4EBDD]"
+              className="btn-organic inline-flex h-7 w-7 items-center justify-center rounded-md border border-[#D4C3A3] bg-[#FBF6EA] text-[#3B3328] hover:bg-[#E6D7B6] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
             >
-              {isDark ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+              {isDark ? <Sun className="h-3.5 w-3.5 text-[#C99F61]" /> : <Moon className="h-3.5 w-3.5 text-[#244B37]" />}
             </button>
           </div>
         </div>
       </div>
 
-      <main id="top">
+      <main id="top" className="relative z-20">
+        <div key={`${activeView}-${shopDepartment}`} className="animate-paper-unfold">
         {activeView === 'home' && (
           <KolponaHome
             locale={locale}
@@ -1248,6 +1256,7 @@ function KolponaAppContent() {
             onBackToLibrary={() => navigateToView('library')}
           />
         )}
+        </div>
       </main>
 
       <KolponaCartDrawer
@@ -1262,8 +1271,8 @@ function KolponaAppContent() {
         onClearCart={() => setCartItems([])}
       />
 
-      <footer className="border-t border-[#DDD0BC] bg-[#FAF5EC] py-8 dark:border-[#3B2E26] dark:bg-[#251D18]">
-        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-4 px-4 text-xs text-[#6E5A4F] sm:px-6 lg:px-8 dark:text-[#B9A795]">
+      <footer className="relative z-20 border-t border-[#D4C3A3] bg-[#F7EFE0] py-9 dark:border-[#334137] dark:bg-[#1E2620]">
+        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-4 px-4 text-xs text-[#645847] sm:px-6 lg:px-8 dark:text-[#B8AC96]">
           <p className="font-prose">
             {isBn
               ? 'কল্পনা (Kolpona) · সোর্ড হল-এর একটি সৃজনশীল উদ্যোগ · kolpona.swordhall.tech'
@@ -1273,49 +1282,49 @@ function KolponaAppContent() {
             <button
               type="button"
               onClick={() => navigateToView('shop', { department: 'all' })}
-              className="font-ui font-medium text-[#49372D] hover:underline hover:underline-offset-4 dark:text-[#F4EBDD]"
+              className="font-ui font-medium text-[#3B3328] hover:text-[#244B37] hover:underline hover:underline-offset-4 decoration-[#B18A52] dark:text-[#F0E5C9]"
             >
               {isBn ? 'শপ' : 'Shop'}
             </button>
             <button
               type="button"
               onClick={() => navigateToView('shop', { department: 'stories' })}
-              className="font-ui font-medium text-[#49372D] hover:underline hover:underline-offset-4 dark:text-[#F4EBDD]"
+              className="font-ui font-medium text-[#3B3328] hover:text-[#244B37] hover:underline hover:underline-offset-4 decoration-[#B18A52] dark:text-[#F0E5C9]"
             >
               {isBn ? 'গল্প ও ছবি' : 'Stories & Art'}
             </button>
             <button
               type="button"
               onClick={() => navigateToView('shop', { department: 'bamboo' })}
-              className="font-ui font-medium text-[#49372D] hover:underline hover:underline-offset-4 dark:text-[#F4EBDD]"
+              className="font-ui font-medium text-[#3B3328] hover:text-[#244B37] hover:underline hover:underline-offset-4 decoration-[#B18A52] dark:text-[#F0E5C9]"
             >
               {isBn ? 'বাঁশ' : 'Bamboo'}
             </button>
             <button
               type="button"
               onClick={() => navigateToView('shop', { department: 'woodcraft' })}
-              className="font-ui font-medium text-[#49372D] hover:underline hover:underline-offset-4 dark:text-[#F4EBDD]"
+              className="font-ui font-medium text-[#3B3328] hover:text-[#244B37] hover:underline hover:underline-offset-4 decoration-[#B18A52] dark:text-[#F0E5C9]"
             >
               {isBn ? 'কাঠ' : 'Woodcraft'}
             </button>
             <button
               type="button"
               onClick={() => navigateToView('order', { orderMode: 'product' })}
-              className="font-ui font-medium text-[#49372D] hover:underline hover:underline-offset-4 dark:text-[#F4EBDD]"
+              className="font-ui font-medium text-[#3B3328] hover:text-[#244B37] hover:underline hover:underline-offset-4 decoration-[#B18A52] dark:text-[#F0E5C9]"
             >
               {isBn ? 'অর্ডার পোর্টাল' : 'Order Portal'}
             </button>
             <button
               type="button"
               onClick={() => navigateToView('contact')}
-              className="font-ui font-medium text-[#49372D] hover:underline hover:underline-offset-4 dark:text-[#F4EBDD]"
+              className="font-ui font-medium text-[#3B3328] hover:text-[#244B37] hover:underline hover:underline-offset-4 decoration-[#B18A52] dark:text-[#F0E5C9]"
             >
               {isBn ? 'যোগাযোগ' : 'Contact'}
             </button>
             <button
               type="button"
               onClick={() => navigateToView('studio')}
-              className="font-ui font-medium text-[#49372D] hover:underline hover:underline-offset-4 dark:text-[#F4EBDD]"
+              className="font-ui font-medium text-[#3B3328] hover:text-[#244B37] hover:underline hover:underline-offset-4 decoration-[#B18A52] dark:text-[#F0E5C9]"
             >
               {isBn ? 'স্টুডিও' : 'About'}
             </button>
@@ -1323,7 +1332,7 @@ function KolponaAppContent() {
               <button
                 type="button"
                 onClick={() => navigateToView('control')}
-                className="font-ui font-medium text-[#A95F43] hover:underline hover:underline-offset-4 dark:text-[#D6AD68]"
+                className="font-ui font-medium text-[#244B37] hover:underline hover:underline-offset-4 decoration-[#B18A52] dark:text-[#879A78]"
               >
                 {isBn ? 'কন্ট্রোল প্যানেল' : 'Control Panel'}
               </button>

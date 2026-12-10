@@ -14,21 +14,21 @@ interface StoryIllustrationProps {
 }
 
 const HUE_BG: Record<StoryHue, string> = {
-  clay: 'from-[#F7ECE3] via-[#F2DFD0] to-[#E9CEBA] dark:from-[#261D19] dark:via-[#2E221D] dark:to-[#3A2B23]',
-  sage: 'from-[#EAF2EC] via-[#DFECE2] to-[#CEE2D4] dark:from-[#17231D] dark:via-[#1B2B23] dark:to-[#21352B]',
-  sky: 'from-[#E9F0F6] via-[#DDE8F3] to-[#CDDCEF] dark:from-[#17212B] dark:via-[#1C2834] dark:to-[#223140]',
-  gold: 'from-[#F7F0DE] via-[#F3E7CC] to-[#EAD7B2] dark:from-[#262015] dark:via-[#2E2618] dark:to-[#392E1C]',
-  dusk: 'from-[#ECEAF4] via-[#E1DDF0] to-[#D4CEEA] dark:from-[#1D1C2B] dark:via-[#232134] dark:to-[#2B2840]',
-  rose: 'from-[#F6E9EB] via-[#F1DCE0] to-[#E8CBD1] dark:from-[#281A1D] dark:via-[#312024] dark:to-[#3B262B]',
+  clay: 'from-[#F7EFE0] via-[#EFE1C6] to-[#E2CBA8] dark:from-[#261F17] dark:via-[#2E251B] dark:to-[#3A2E21]',
+  sage: 'from-[#EAF0E6] via-[#DCE7D8] to-[#CADBC5] dark:from-[#17231C] dark:via-[#1B2B22] dark:to-[#21352A]',
+  sky: 'from-[#E9EFF0] via-[#DCE6E7] to-[#CAD9DC] dark:from-[#172226] dark:via-[#1C2A2F] dark:to-[#22343A]',
+  gold: 'from-[#F7F0DE] via-[#EFE1C0] to-[#E3CFA4] dark:from-[#262015] dark:via-[#2E2618] dark:to-[#392E1C]',
+  dusk: 'from-[#EAEBE6] via-[#DFE1DA] to-[#CFD3CA] dark:from-[#1B201E] dark:via-[#212824] dark:to-[#28312B]',
+  rose: 'from-[#F5E9E4] via-[#ECDCD4] to-[#E1CAC0] dark:from-[#281C19] dark:via-[#31221E] dark:to-[#3B2823]',
 };
 
 const HUE_ACCENT: Record<StoryHue, string> = {
-  clay: 'text-[#8C4A27] dark:text-[#E5A989]',
-  sage: 'text-[#1B5E43] dark:text-[#4CA882]',
-  sky: 'text-[#25587B] dark:text-[#86BCE0]',
-  gold: 'text-[#855B15] dark:text-[#E5BE75]',
-  dusk: 'text-[#4B447A] dark:text-[#B5AFE6]',
-  rose: 'text-[#8B3D4E] dark:text-[#E49AA9]',
+  clay: 'text-[#8B6735] dark:text-[#C99F61]',
+  sage: 'text-[#244B37] dark:text-[#879A78]',
+  sky: 'text-[#244B37] dark:text-[#879A78]',
+  gold: 'text-[#8B6735] dark:text-[#C99F61]',
+  dusk: 'text-[#516446] dark:text-[#879A78]',
+  rose: 'text-[#8B6735] dark:text-[#C99F61]',
 };
 
 export function StoryIllustration({
@@ -51,7 +51,7 @@ export function StoryIllustration({
 
   return (
     <figure className={`flex flex-col ${className}`}>
-      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-[#E2DDD3] bg-[#EFECE6] dark:border-[#2A343D] dark:bg-[#182026]">
+      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-[#D4C3A3] bg-[#E6D7B6] dark:border-[#334137] dark:bg-[#161C18]">
         {showImage ? (
           <img
             src={src}
@@ -74,21 +74,21 @@ export function StoryIllustration({
             </div>
 
             <div className="my-auto py-4">
-              <p className="font-display text-2xl leading-snug text-[#1F2421] sm:text-3xl dark:text-[#F2EFE9]">
+              <p className="font-display text-2xl leading-snug text-[#244B37] sm:text-3xl dark:text-[#F0E5C9]">
                 {chapterTitle}
               </p>
-              <p className="font-prose mt-3 max-w-md text-sm leading-relaxed text-[#464D49] sm:text-base dark:text-[#D1CBC0]">
+              <p className="font-prose mt-3 max-w-md text-sm leading-relaxed text-[#645847] sm:text-base dark:text-[#DED2B8]">
                 {visualNote || alt}
               </p>
             </div>
 
-            <p className="font-ui text-[11px] text-[#5C635E] dark:text-[#A7B0B7]">
+            <p className="font-ui text-[11px] text-[#736553] dark:text-[#B8AC96]">
               Storyboard Plate
             </p>
           </div>
         )}
       </div>
-      <figcaption className="font-prose mt-3 text-xs italic text-[#5C635E] dark:text-[#A7B0B7]">
+      <figcaption className="font-prose mt-3 text-xs italic text-[#736553] dark:text-[#B8AC96]">
         {caption}
       </figcaption>
     </figure>

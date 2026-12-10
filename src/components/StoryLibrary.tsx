@@ -25,12 +25,12 @@ import {
 } from '@/types/story';
 
 const CARD_PLATE_BG: Record<StoryHue, string> = {
-  clay: 'from-[#F7ECE3] via-[#F1DEC9] to-[#E6C9B2] dark:from-[#261D19] dark:via-[#2E221D] dark:to-[#3A2B23]',
-  sage: 'from-[#EAF2EC] via-[#DDEBE0] to-[#CBE0D1] dark:from-[#17231D] dark:via-[#1B2B23] dark:to-[#21352B]',
-  sky: 'from-[#E9F0F6] via-[#DCE7F2] to-[#CBDAEE] dark:from-[#17212B] dark:via-[#1C2834] dark:to-[#223140]',
-  gold: 'from-[#F7F0DE] via-[#F2E5C8] to-[#E7D3AC] dark:from-[#262015] dark:via-[#2E2618] dark:to-[#392E1C]',
-  dusk: 'from-[#ECEAF4] via-[#DFDBF0] to-[#D1CAE8] dark:from-[#1D1C2B] dark:via-[#232134] dark:to-[#2B2840]',
-  rose: 'from-[#F6E9EB] via-[#F0DBDF] to-[#E6C7CE] dark:from-[#281A1D] dark:via-[#312024] dark:to-[#3B262B]',
+  clay: 'from-[#F7EFE0] via-[#EFE1C6] to-[#E2CBA8] dark:from-[#261F17] dark:via-[#2E251B] dark:to-[#3A2E21]',
+  sage: 'from-[#EAF0E6] via-[#DCE7D8] to-[#CADBC5] dark:from-[#17231C] dark:via-[#1B2B22] dark:to-[#21352A]',
+  sky: 'from-[#E9EFF0] via-[#DCE6E7] to-[#CAD9DC] dark:from-[#172226] dark:via-[#1C2A2F] dark:to-[#22343A]',
+  gold: 'from-[#F7F0DE] via-[#EFE1C0] to-[#E3CFA4] dark:from-[#262015] dark:via-[#2E2618] dark:to-[#392E1C]',
+  dusk: 'from-[#EAEBE6] via-[#DFE1DA] to-[#CFD3CA] dark:from-[#1B201E] dark:via-[#212824] dark:to-[#28312B]',
+  rose: 'from-[#F5E9E4] via-[#ECDCD4] to-[#E1CAC0] dark:from-[#281C19] dark:via-[#31221E] dark:to-[#3B2823]',
 };
 
 interface StoryLibraryProps {
@@ -168,10 +168,10 @@ export function StoryLibrary({
   return (
     <div className="mx-auto max-w-[1200px] px-4 py-10 sm:px-6 lg:px-8">
       {/* Editorial Hub Hero */}
-      <section className="border-b border-[#E2DDD3] pb-10 dark:border-[#2A343D]">
+      <section className="border-b border-[#D4C3A3] pb-10 dark:border-[#334137]">
         <div className="grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
           <div className="lg:col-span-8">
-            <p className="font-ui text-xs font-medium tracking-wide text-[#1B5E43] dark:text-[#4CA882]">
+            <p className="font-ui text-xs font-semibold tracking-wider text-[#8B6735] uppercase dark:text-[#C99F61]">
               Children’s Story &amp; Voice Archive
               <span className="mx-2" aria-hidden="true">
                 ·
@@ -182,34 +182,37 @@ export function StoryLibrary({
               </span>
               {voices.length} Uploaded Voice {voices.length === 1 ? 'Track' : 'Tracks'}
             </p>
-            <h1 className="font-display mt-3 text-4xl font-normal tracking-tight text-balance text-[#1F2421] sm:text-5xl dark:text-[#F2EFE9]">
+            <h1 className="font-display mt-3 text-4xl font-normal tracking-tight text-balance text-[#244B37] sm:text-5xl dark:text-[#F0E5C9]">
               Share Stories of Kindness &amp; Gentle Bedtime Voices
             </h1>
-            <p className="font-prose mt-4 max-w-2xl text-base leading-relaxed text-[#5C635E] sm:text-lg dark:text-[#A7B0B7]">
+            <p className="font-prose mt-4 max-w-2xl text-base leading-relaxed text-[#645847] sm:text-lg dark:text-[#DED2B8]">
               Read illustrated stories with your children, track reading progress, upload custom voice
-              recordings from AI Studio per story or chapter, and share warm
-              bedtime tales with families.
+              recordings per story or chapter, and share warm bedtime tales with families.
             </p>
           </div>
 
           {(canManageContent || canPublishStories) && (
             <div className="flex flex-wrap items-center gap-3 lg:col-span-4 lg:justify-end">
-              {canManageContent && <button
-                type="button"
-                onClick={() => onOpenVoiceStudio()}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#E2DDD3] bg-white px-4 py-2 text-sm font-medium text-[#1F2421] whitespace-nowrap shrink-0 transition-colors hover:bg-[#EFECE6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B5E43] dark:border-[#2A343D] dark:bg-[#182026] dark:text-[#F2EFE9] dark:hover:bg-[#1D2730]"
-              >
-                <Mic className="h-4 w-4 text-[#1B5E43] dark:text-[#4CA882]" aria-hidden="true" />
-                <span>Voice Studio</span>
-              </button>}
-              {canPublishStories && <button
-                type="button"
-                onClick={onOpenShareStory}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[#1B5E43] px-5 py-2 text-sm font-medium text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#144834] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B5E43] dark:bg-[#4CA882] dark:text-[#11161B] dark:hover:bg-[#3D9370]"
-              >
-                <Plus className="h-4 w-4" aria-hidden="true" />
-                <span>Share New Story</span>
-              </button>}
+              {canManageContent && (
+                <button
+                  type="button"
+                  onClick={() => onOpenVoiceStudio()}
+                  className="btn-organic inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-4 py-2 text-sm font-medium text-[#3B3328] whitespace-nowrap transition-colors hover:bg-[#E6D7B6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#244B37] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9] dark:hover:bg-[#161C18]"
+                >
+                  <Mic className="h-4 w-4 text-[#244B37] dark:text-[#879A78]" aria-hidden="true" />
+                  <span>Voice Studio</span>
+                </button>
+              )}
+              {canPublishStories && (
+                <button
+                  type="button"
+                  onClick={onOpenShareStory}
+                  className="btn-organic inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-lg bg-[#244B37] px-5 py-2 text-sm font-medium text-[#F7EFE0] whitespace-nowrap transition-colors hover:bg-[#1B3A2A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#244B37] dark:bg-[#3A6F52] dark:hover:bg-[#2E5A42]"
+                >
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  <span>Share New Story</span>
+                </button>
+              )}
             </div>
           )}
         </div>
@@ -220,7 +223,7 @@ export function StoryLibrary({
         <div
           role="tablist"
           aria-label="Story collections"
-          className="inline-flex w-full flex-wrap items-center gap-1 rounded-lg border border-[#E2DDD3] bg-[#F4F1EA] p-1 lg:w-auto dark:border-[#2A343D] dark:bg-[#182026]"
+          className="inline-flex w-full flex-wrap items-center gap-1 rounded-lg border border-[#D4C3A3] bg-[#E6D7B6]/70 p-1 lg:w-auto dark:border-[#334137] dark:bg-[#1E2620]"
         >
           {(
             [
@@ -238,10 +241,10 @@ export function StoryLibrary({
               role="tab"
               aria-selected={filter === tab.id}
               onClick={() => setFilter(tab.id)}
-              className={`min-h-[36px] rounded-md px-3.5 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
+              className={`min-h-[36px] shrink-0 rounded-md px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
                 filter === tab.id
-                  ? 'bg-white text-[#1F2421] shadow-xs dark:bg-[#11161B] dark:text-[#F2EFE9]'
-                  : 'text-[#5C635E] hover:text-[#1F2421] dark:text-[#A7B0B7] dark:hover:text-[#F2EFE9]'
+                  ? 'bg-[#FBF6EA] text-[#244B37] shadow-xs dark:bg-[#161C18] dark:text-[#F0E5C9]'
+                  : 'text-[#645847] hover:text-[#244B37] dark:text-[#B8AC96] dark:hover:text-[#F0E5C9]'
               }`}
             >
               {tab.label}
@@ -251,7 +254,7 @@ export function StoryLibrary({
 
         <div className="relative w-full lg:w-72 lg:shrink-0">
           <Search
-            className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#5C635E] dark:text-[#A7B0B7]"
+            className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[#736553] dark:text-[#B8AC96]"
             aria-hidden="true"
           />
           <label htmlFor="library-search" className="sr-only">
@@ -263,7 +266,7 @@ export function StoryLibrary({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search stories, themes, narrators..."
-            className="min-h-[40px] w-full rounded-lg border border-[#E2DDD3] bg-white pr-4 pl-9 text-sm text-[#1F2421] placeholder:text-[#787F7A] focus:border-[#1B5E43] focus:outline-none dark:border-[#2A343D] dark:bg-[#182026] dark:text-[#F2EFE9] dark:placeholder:text-[#7B858D] dark:focus:border-[#4CA882]"
+            className="min-h-[40px] w-full rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] pr-4 pl-9 text-sm text-[#3B3328] placeholder:text-[#736553]/70 focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9] dark:placeholder:text-[#B8AC96]/70 dark:focus:border-[#879A78]"
           />
         </div>
       </section>
@@ -271,12 +274,12 @@ export function StoryLibrary({
       {/* Stories Grid */}
       <section aria-label="Published stories" className="mt-8">
         {filteredStories.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-[#E2DDD3] bg-white p-12 text-center dark:border-[#2A343D] dark:bg-[#182026]">
-            <p className="font-display text-xl text-[#1F2421] dark:text-[#F2EFE9]">
+          <div className="rounded-2xl border border-dashed border-[#D4C3A3] bg-[#F7EFE0] p-12 text-center dark:border-[#334137] dark:bg-[#1E2620]">
+            <p className="font-display text-xl text-[#244B37] dark:text-[#F0E5C9]">
               No matching stories found
             </p>
-            <p className="font-prose mt-2 text-sm text-[#5C635E] dark:text-[#A7B0B7]">
-              Try clearing your filter, or publish a new story with your AI Studio voice file.
+            <p className="font-prose mt-2 text-sm text-[#645847] dark:text-[#DED2B8]">
+              Try clearing your filter, or publish a new story with a narration voice file.
             </p>
             <button
               type="button"
@@ -284,7 +287,7 @@ export function StoryLibrary({
                 setFilter('all');
                 setSearchQuery('');
               }}
-              className="mt-5 inline-flex min-h-[40px] items-center rounded-lg border border-[#E2DDD3] bg-[#FAF9F6] px-4 py-2 text-xs font-medium text-[#1F2421] hover:bg-[#EFECE6] dark:border-[#2A343D] dark:bg-[#11161B] dark:text-[#F2EFE9]"
+              className="btn-organic mt-5 inline-flex min-h-[40px] items-center rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-4 py-2 text-xs font-medium text-[#3B3328] hover:bg-[#E6D7B6] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
             >
               Show All Stories
             </button>
@@ -299,15 +302,15 @@ export function StoryLibrary({
               return (
                 <article
                   key={story.id}
-                  className="flex flex-col overflow-hidden rounded-2xl border border-[#E2DDD3] bg-white dark:border-[#2A343D] dark:bg-[#182026]"
+                  className="paper-card group flex flex-col overflow-hidden rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] dark:border-[#334137] dark:bg-[#1E2620]"
                 >
-                  <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[#E2DDD3] bg-[#EFECE6] dark:border-[#2A343D] dark:bg-[#11161B]">
+                  <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[#D4C3A3] bg-[#E6D7B6] dark:border-[#334137] dark:bg-[#161C18]">
                     {story.coverImage ? (
                       <img
                         src={story.coverImage}
                         alt={`Cover illustration for ${story.title}`}
                         referrerPolicy="no-referrer"
-                        className="h-full w-full object-cover transition-transform duration-500 ease-out hover:scale-[1.02]"
+                        className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                       />
                     ) : (
                       <div
@@ -316,37 +319,37 @@ export function StoryLibrary({
                         }`}
                       >
                         <div className="flex items-center justify-between">
-                          <span className="font-ui text-[11px] font-semibold tracking-wider text-[#5C635E] uppercase dark:text-[#C5BEB3]">
+                          <span className="font-ui text-[11px] font-semibold tracking-wider text-[#645847] uppercase dark:text-[#B8AC96]">
                             {story.vibe || 'Storyboard'}
                           </span>
                           <BookOpen
-                            className="h-4 w-4 text-[#1B5E43] dark:text-[#4CA882]"
+                            className="h-4 w-4 text-[#244B37] dark:text-[#879A78]"
                             aria-hidden="true"
                           />
                         </div>
                         <div>
-                          <p className="font-display text-2xl leading-tight text-[#1F2421] dark:text-[#F2EFE9]">
+                          <p className="font-display text-2xl leading-tight text-[#244B37] dark:text-[#F0E5C9]">
                             {story.title}
                           </p>
-                          <p className="font-prose mt-2 line-clamp-2 text-xs text-[#464D49] dark:text-[#C8C2B8]">
+                          <p className="font-prose mt-2 line-clamp-2 text-xs text-[#645847] dark:text-[#DED2B8]">
                             {story.chapters[0]?.visualNote || story.subtitle}
                           </p>
                         </div>
                       </div>
                     )}
 
-                    {/* Read Status Badge Overlay */}
+                    {/* Read Status Overlay Action */}
                     <div className="absolute top-3 right-3">
                       <button
                         type="button"
                         onClick={(e) => toggleFinished(story.id, e)}
                         title={readStatus.isFinished ? 'Finished reading! Click to mark unread.' : 'Click to mark as finished'}
-                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold shadow-md backdrop-blur-md transition-colors ${
+                        className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold shadow-sm backdrop-blur-md transition-colors ${
                           readStatus.isFinished
-                            ? 'bg-[#1B5E43] text-white dark:bg-[#4CA882] dark:text-[#11161B]'
+                            ? 'bg-[#244B37] text-[#F7EFE0] dark:bg-[#3A6F52] dark:text-[#F0E5C9]'
                             : percent > 0
-                            ? 'bg-[#1B5E43]/85 text-white dark:bg-[#4CA882]/85 dark:text-[#11161B]'
-                            : 'bg-black/60 text-white hover:bg-black/80'
+                            ? 'bg-[#244B37]/90 text-[#F7EFE0] dark:bg-[#3A6F52]/90 dark:text-[#F0E5C9]'
+                            : 'bg-[#3B3328]/75 text-[#F7EFE0] hover:bg-[#3B3328]/90'
                         }`}
                       >
                         {readStatus.isFinished ? (
@@ -372,7 +375,7 @@ export function StoryLibrary({
                   <div className="flex flex-1 flex-col justify-between p-6 sm:p-7">
                     <div className="flex flex-1 flex-col">
                       {/* Unboxed Metadata Line */}
-                      <p className="font-ui flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#5C635E] dark:text-[#A7B0B7]">
+                      <p className="font-ui flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#736553] dark:text-[#B8AC96]">
                         <span>{story.authorName}</span>
                         <span aria-hidden="true">·</span>
                         <span className="tabular-nums">
@@ -385,7 +388,7 @@ export function StoryLibrary({
                         <span
                           className={
                             attachedCount > 0
-                              ? 'font-semibold text-[#1B5E43] dark:text-[#4CA882]'
+                              ? 'font-semibold text-[#516446] dark:text-[#879A78]'
                               : ''
                           }
                         >
@@ -397,53 +400,55 @@ export function StoryLibrary({
                         </span>
                       </p>
 
-                      <h2 className="font-display mt-2.5 text-2xl font-normal leading-snug text-[#1F2421] dark:text-[#F2EFE9]">
+                      <h2 className="font-display mt-2.5 text-2xl font-normal leading-snug text-[#244B37] dark:text-[#F0E5C9]">
                         {story.title}
                       </h2>
 
                       {/* Visual Progress Bar */}
                       <div className="mt-3">
-                        <div className="flex items-center justify-between text-[11px] text-[#5C635E] dark:text-[#A7B0B7] mb-1">
+                        <div className="mb-1 flex items-center justify-between text-[11px] text-[#736553] dark:text-[#B8AC96]">
                           <span>Reading Progress</span>
                           <span className="font-semibold tabular-nums">{percent}%</span>
                         </div>
-                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#EFECE6] dark:bg-[#2A343D]">
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#E6D7B6] dark:bg-[#334137]">
                           <div
-                            className="h-full origin-left bg-[#1B5E43] transition-all duration-300 dark:bg-[#4CA882]"
+                            className="h-full origin-left bg-[#244B37] transition-all duration-300 dark:bg-[#879A78]"
                             style={{ width: `${percent}%` }}
                           />
                         </div>
                       </div>
 
-                      <p className="font-prose mt-3 line-clamp-3 flex-1 text-sm leading-relaxed text-[#5C635E] dark:text-[#A7B0B7]">
+                      <p className="font-prose mt-3 line-clamp-3 flex-1 text-sm leading-relaxed text-[#645847] dark:text-[#DED2B8]">
                         {story.description}
                       </p>
 
                       {/* Unboxed Tags */}
-                      <p className="font-ui mt-4 text-[11px] text-[#787F7A] dark:text-[#88929A]">
+                      <p className="font-ui mt-4 text-[11px] text-[#736553] dark:text-[#B8AC96]">
                         {story.tags.slice(0, 4).join(' · ')}
                       </p>
                     </div>
 
-                    <div className="mt-6 flex flex-wrap items-center justify-between gap-2.5 border-t border-[#E2DDD3] pt-5 dark:border-[#2A343D]">
+                    <div className="mt-6 flex flex-wrap items-center justify-between gap-2.5 border-t border-[#D4C3A3] pt-5 dark:border-[#334137]">
                       <div className="flex flex-wrap items-center gap-2.5">
                         <button
                           type="button"
                           onClick={() => onOpenStory(story.id)}
-                          className="inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-[#1B5E43] px-4 py-2 text-xs font-medium text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#144834] dark:bg-[#4CA882] dark:text-[#11161B] dark:hover:bg-[#3D9370]"
+                          className="btn-organic inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-lg bg-[#244B37] px-4 py-2 text-xs font-medium text-[#F7EFE0] whitespace-nowrap transition-colors hover:bg-[#1B3A2A] dark:bg-[#3A6F52] dark:hover:bg-[#2E5A42]"
                         >
                           <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
                           <span>Read &amp; Listen</span>
                         </button>
 
-                        {canManageContent && <button
-                          type="button"
-                          onClick={() => onOpenVoiceStudio(story.id)}
-                          className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#E2DDD3] bg-[#FAF9F6] px-3.5 py-2 text-xs font-medium text-[#1F2421] whitespace-nowrap shrink-0 transition-colors hover:bg-[#EFECE6] dark:border-[#2A343D] dark:bg-[#11161B] dark:text-[#F2EFE9] dark:hover:bg-[#1D2730]"
-                        >
-                          <Volume2 className="h-3.5 w-3.5 text-[#1B5E43] dark:text-[#4CA882]" aria-hidden="true" />
-                          <span>Attach Voice</span>
-                        </button>}
+                        {canManageContent && (
+                          <button
+                            type="button"
+                            onClick={() => onOpenVoiceStudio(story.id)}
+                            className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3.5 py-2 text-xs font-medium text-[#3B3328] whitespace-nowrap transition-colors hover:bg-[#E6D7B6] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
+                          >
+                            <Volume2 className="h-3.5 w-3.5 text-[#516446] dark:text-[#879A78]" aria-hidden="true" />
+                            <span>Attach Voice</span>
+                          </button>
+                        )}
                       </div>
 
                       <div className="flex items-center gap-2">
@@ -456,10 +461,10 @@ export function StoryLibrary({
                               ? `Remove ${story.title} from wishlist`
                               : `Save ${story.title} to wishlist`
                           }
-                          className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${
+                          className={`inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
                             isStoryWishlisted(story.id)
-                              ? 'border-[#A95F43]/40 bg-[#A95F43]/10 text-[#A95F43] dark:border-[#D6AD68]/40 dark:bg-[#D6AD68]/10 dark:text-[#D6AD68]'
-                              : 'border-[#E2DDD3] bg-white text-[#5C635E] hover:text-[#A95F43] dark:border-[#2A343D] dark:bg-[#182026] dark:text-[#A7B0B7] dark:hover:text-[#D6AD68]'
+                              ? 'border-[#B18A52]/60 bg-[#B18A52]/12 text-[#8B6735] dark:border-[#C99F61]/50 dark:bg-[#C99F61]/15 dark:text-[#C99F61]'
+                              : 'border-[#D4C3A3] bg-[#FBF6EA] text-[#645847] hover:text-[#8B6735] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#B8AC96] dark:hover:text-[#C99F61]'
                           }`}
                         >
                           <Heart
@@ -474,11 +479,11 @@ export function StoryLibrary({
                         <button
                           type="button"
                           onClick={() => handleCopyShareLink(story)}
-                          className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#E2DDD3] bg-white px-3 py-1.5 text-xs font-medium text-[#5C635E] whitespace-nowrap shrink-0 transition-colors hover:text-[#1F2421] dark:border-[#2A343D] dark:bg-[#182026] dark:text-[#A7B0B7] dark:hover:text-[#F2EFE9]"
+                          className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3 py-1.5 text-xs font-medium text-[#645847] whitespace-nowrap transition-colors hover:text-[#244B37] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#B8AC96] dark:hover:text-[#F0E5C9]"
                         >
                           {copiedId === story.id ? (
                             <>
-                              <Check className="h-3.5 w-3.5 text-[#1B5E43] dark:text-[#4CA882]" aria-hidden="true" />
+                              <Check className="h-3.5 w-3.5 text-[#244B37] dark:text-[#879A78]" aria-hidden="true" />
                               <span>Link Copied</span>
                             </>
                           ) : (
@@ -494,7 +499,7 @@ export function StoryLibrary({
                             type="button"
                             onClick={() => onDeleteStory(story.id)}
                             aria-label={`Delete ${story.title}`}
-                            className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg border border-[#E2DDD3] text-[#5C635E] transition-colors hover:bg-[#EFECE6] hover:text-[#9A3412] dark:border-[#2A343D] dark:text-[#A7B0B7] dark:hover:bg-[#1D2730]"
+                            className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg border border-[#D4C3A3] text-[#736553] transition-colors hover:bg-[#E6D7B6] hover:text-[#9B442E] dark:border-[#334137] dark:text-[#B8AC96] dark:hover:bg-[#161C18] dark:hover:text-[#F3B59B]"
                           >
                             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>

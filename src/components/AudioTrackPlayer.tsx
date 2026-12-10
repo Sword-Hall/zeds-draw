@@ -66,7 +66,7 @@ export function AudioTrackPlayer({
 
   return (
     <div
-      className={`rounded-xl border border-[#E2DDD3] bg-[#FAF9F6] dark:border-[#2A343D] dark:bg-[#11161B] ${
+      className={`rounded-xl border border-[#D4C3A3] bg-[#FBF6EA] dark:border-[#334137] dark:bg-[#161C18] ${
         compact ? 'p-3.5' : 'p-4 sm:p-5'
       }`}
     >
@@ -89,7 +89,7 @@ export function AudioTrackPlayer({
             type="button"
             onClick={togglePlay}
             aria-label={isPlaying ? `Pause ${voice.label}` : `Play ${voice.label}`}
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#1B5E43] text-white transition-colors hover:bg-[#144834] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#1B5E43] dark:bg-[#4CA882] dark:text-[#11161B] dark:hover:bg-[#3D9370]"
+            className="btn-organic inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[#244B37] text-[#FBF6EA] transition-colors hover:bg-[#1B3A2A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#244B37] dark:bg-[#3A6F52] dark:text-[#F0E5C9] dark:hover:bg-[#2E5A42]"
           >
             {isPlaying ? (
               <Pause className="h-4 w-4" aria-hidden="true" />
@@ -99,10 +99,10 @@ export function AudioTrackPlayer({
           </button>
 
           <div className="min-w-0">
-            <p className="font-ui truncate text-sm font-medium text-[#1F2421] dark:text-[#F2EFE9]">
+            <p className="font-ui truncate text-sm font-medium text-[#244B37] dark:text-[#F0E5C9]">
               {voice.label}
             </p>
-            <p className="font-ui truncate text-xs text-[#5C635E] dark:text-[#A7B0B7]">
+            <p className="font-ui truncate text-xs text-[#645847] dark:text-[#B8AC96]">
               {voice.narratorName}
               {scopeLabel ? ` · ${scopeLabel}` : ''}
               {' · '}
@@ -121,7 +121,7 @@ export function AudioTrackPlayer({
             onChange={(e) =>
               setPlaybackRate(Number(e.target.value) as 0.85 | 1 | 1.15)
             }
-            className="min-h-[36px] rounded-lg border border-[#E2DDD3] bg-white px-2.5 py-1 text-xs font-medium text-[#1F2421] dark:border-[#2A343D] dark:bg-[#182026] dark:text-[#F2EFE9]"
+            className="min-h-[36px] rounded-lg border border-[#D4C3A3] bg-[#F7EFE0] px-2.5 py-1 text-xs font-medium text-[#3B3328] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
           >
             <option value={0.85}>0.85× Bedtime</option>
             <option value={1}>1.0× Normal</option>
@@ -132,7 +132,7 @@ export function AudioTrackPlayer({
             href={voice.url}
             download={voice.fileName}
             title="Download voice audio file"
-            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#E2DDD3] bg-white px-3 py-1.5 text-xs font-medium text-[#1F2421] whitespace-nowrap shrink-0 transition-colors hover:bg-[#EFECE6] dark:border-[#2A343D] dark:bg-[#182026] dark:text-[#F2EFE9] dark:hover:bg-[#1D2730]"
+            className="btn-organic inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#D4C3A3] bg-[#F7EFE0] px-3 py-1.5 text-xs font-medium text-[#3B3328] whitespace-nowrap shrink-0 transition-colors hover:bg-[#E6D7B6] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9] dark:hover:bg-[#252E27]"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Download</span>
@@ -143,7 +143,7 @@ export function AudioTrackPlayer({
       {/* Scrub Timeline */}
       <div className="mt-3 flex items-center gap-3">
         <Volume2
-          className="h-3.5 w-3.5 shrink-0 text-[#5C635E] dark:text-[#A7B0B7]"
+          className="h-3.5 w-3.5 shrink-0 text-[#645847] dark:text-[#B8AC96]"
           aria-hidden="true"
         />
         <input
@@ -155,15 +155,15 @@ export function AudioTrackPlayer({
           disabled={duration <= 0}
           onChange={(e) => handleSeek(Number(e.target.value))}
           aria-label="Audio playback progress"
-          className="h-1.5 flex-1 cursor-pointer accent-[#1B5E43] dark:accent-[#4CA882]"
+          className="h-1.5 flex-1 cursor-pointer accent-[#244B37] dark:accent-[#879A78]"
         />
-        <span className="font-ui text-xs tabular-nums text-[#5C635E] dark:text-[#A7B0B7]">
+        <span className="font-ui text-xs tabular-nums text-[#645847] dark:text-[#B8AC96]">
           {formatSeconds(currentTime)} / {formatSeconds(duration)}
         </span>
       </div>
 
       {loadError && (
-        <p className="font-ui mt-2 text-xs text-[#9A3412] dark:text-[#F59E0B]">
+        <p className="font-ui mt-2 text-xs text-[#9B442E] dark:text-[#F3B59B]">
           Unable to play this audio file in the current browser format. Try uploading a `.wav` or `.mp3` file.
         </p>
       )}

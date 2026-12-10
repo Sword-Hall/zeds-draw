@@ -133,18 +133,18 @@ export function KindNotesPanel({ storyId, storyTitle }: KindNotesPanelProps) {
   return (
     <section
       aria-label="Kind notes and reflections for this story"
-      className="mt-10 rounded-2xl border border-[#E2DDD3] bg-white p-6 sm:p-8 dark:border-[#2A343D] dark:bg-[#182026]"
+      className="mt-10 rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] p-6 sm:p-8 dark:border-[#334137] dark:bg-[#1E2620]"
     >
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-start gap-3">
-          <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#E2DDD3] bg-[#FAF9F6] text-[#1B5E43] dark:border-[#2A343D] dark:bg-[#11161B] dark:text-[#4CA882]">
+          <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] text-[#244B37] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#879A78]">
             <MessageSquareHeart className="h-4 w-4" aria-hidden="true" />
           </div>
           <div>
-            <h2 className="font-display text-2xl font-normal text-[#1F2421] dark:text-[#F2EFE9]">
+            <h2 className="font-display text-2xl font-normal text-[#244B37] dark:text-[#F0E5C9]">
               Family Reflections &amp; Kind Notes
             </h2>
-            <p className="font-prose mt-1 text-sm text-[#5C635E] dark:text-[#A7B0B7]">
+            <p className="font-prose mt-1 text-sm text-[#645847] dark:text-[#B8AC96]">
               Share a gentle bedtime memory, reflection, or note for families reading “{storyTitle}”.
             </p>
           </div>
@@ -162,7 +162,7 @@ export function KindNotesPanel({ storyId, storyTitle }: KindNotesPanelProps) {
                 setIsSigningIn(false);
               }
             }}
-            className="inline-flex min-h-[38px] items-center gap-2 rounded-lg bg-[#1B5E43] px-4 py-1.5 text-xs font-medium text-white transition-colors hover:bg-[#144834] dark:bg-[#4CA882] dark:text-[#11161B]"
+            className="btn-organic inline-flex min-h-[38px] items-center gap-2 rounded-lg bg-[#244B37] px-4 py-1.5 text-xs font-medium text-[#FBF6EA] transition-colors hover:bg-[#1B3A2A] dark:bg-[#3A6F52] dark:text-[#F0E5C9] dark:hover:bg-[#2E5A42]"
           >
             <LogIn className="h-3.5 w-3.5" />
             <span>Sign In with Google</span>
@@ -175,12 +175,12 @@ export function KindNotesPanel({ storyId, storyTitle }: KindNotesPanelProps) {
           <div>
             <label
               htmlFor={`note-name-${storyId}`}
-              className="font-ui mb-1.5 block text-xs font-medium text-[#5C635E] dark:text-[#A7B0B7]"
+              className="font-ui mb-1.5 block text-xs font-medium text-[#645847] dark:text-[#B8AC96]"
             >
               Posting As
             </label>
             {user ? (
-              <div className="flex min-h-[42px] items-center gap-2 rounded-lg border border-[#1B5E43]/30 bg-[#1B5E43]/5 px-3.5 py-2 text-xs font-medium text-[#1B5E43] dark:border-[#4CA882]/30 dark:bg-[#4CA882]/10 dark:text-[#4CA882]">
+              <div className="flex min-h-[42px] items-center gap-2 rounded-lg border border-[#244B37]/30 bg-[#244B37]/8 px-3.5 py-2 text-xs font-medium text-[#244B37] dark:border-[#879A78]/35 dark:bg-[#879A78]/12 dark:text-[#879A78]">
                 <ShieldCheck className="h-4 w-4 shrink-0" />
                 <span className="truncate">{user.displayName || user.email}</span>
               </div>
@@ -194,7 +194,7 @@ export function KindNotesPanel({ storyId, storyTitle }: KindNotesPanelProps) {
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
                 placeholder="e.g., Auntie Maryam"
-                className="min-h-[42px] w-full rounded-lg border border-[#E2DDD3] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#1F2421] focus:border-[#1B5E43] focus:outline-none dark:border-[#2A343D] dark:bg-[#11161B] dark:text-[#F2EFE9] dark:focus:border-[#4CA882]"
+                className="min-h-[42px] w-full rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3.5 py-2 text-sm text-[#3B3328] placeholder:text-[#736553] focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9] dark:focus:border-[#879A78]"
               />
             )}
           </div>
@@ -202,7 +202,7 @@ export function KindNotesPanel({ storyId, storyTitle }: KindNotesPanelProps) {
           <div className="sm:col-span-2">
             <label
               htmlFor={`note-body-${storyId}`}
-              className="font-ui mb-1.5 block text-xs font-medium text-[#5C635E] dark:text-[#A7B0B7]"
+              className="font-ui mb-1.5 block text-xs font-medium text-[#645847] dark:text-[#B8AC96]"
             >
               Bedtime Reflection ({body.trim().length}/400)
             </label>
@@ -216,12 +216,12 @@ export function KindNotesPanel({ storyId, storyTitle }: KindNotesPanelProps) {
                 value={body}
                 onChange={(e) => setBody(e.target.value)}
                 placeholder="What moment stayed with your family tonight?"
-                className="min-h-[42px] flex-1 rounded-lg border border-[#E2DDD3] bg-[#FAF9F6] px-3.5 py-2 text-sm text-[#1F2421] focus:border-[#1B5E43] focus:outline-none dark:border-[#2A343D] dark:bg-[#11161B] dark:text-[#F2EFE9] dark:focus:border-[#4CA882]"
+                className="min-h-[42px] flex-1 rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3.5 py-2 text-sm text-[#3B3328] placeholder:text-[#736553] focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9] dark:focus:border-[#879A78]"
               />
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg bg-[#1B5E43] px-5 py-2 text-xs font-medium text-white whitespace-nowrap shrink-0 transition-colors hover:bg-[#144834] disabled:opacity-50 dark:bg-[#4CA882] dark:text-[#11161B] dark:hover:bg-[#3D9370]"
+                className="btn-organic inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg bg-[#244B37] px-5 py-2 text-xs font-medium text-[#FBF6EA] whitespace-nowrap shrink-0 transition-colors hover:bg-[#1B3A2A] disabled:opacity-50 dark:bg-[#3A6F52] dark:text-[#F0E5C9] dark:hover:bg-[#2E5A42]"
               >
                 {isSubmitting && (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -235,20 +235,20 @@ export function KindNotesPanel({ storyId, storyTitle }: KindNotesPanelProps) {
         {error && (
           <p
             role="alert"
-            className="font-ui rounded-lg border border-[#9A3412]/30 bg-[#9A3412]/8 px-3.5 py-2 text-xs font-medium text-[#9A3412] dark:border-[#F59E0B]/40 dark:bg-[#F59E0B]/10 dark:text-[#FBBF24]"
+            className="font-ui rounded-lg border border-[#9B442E]/30 bg-[#9B442E]/10 px-3.5 py-2 text-xs font-medium text-[#9B442E] dark:border-[#F3B59B]/40 dark:bg-[#9B442E]/20 dark:text-[#F3B59B]"
           >
             {error}
           </p>
         )}
       </form>
 
-      <div className="mt-6 border-t border-[#E2DDD3] pt-5 dark:border-[#2A343D]">
+      <div className="mt-6 border-t border-[#D4C3A3] pt-5 dark:border-[#334137]">
         {isLoading ? (
-          <p className="font-ui text-xs text-[#5C635E] dark:text-[#A7B0B7]">
+          <p className="font-ui text-xs text-[#645847] dark:text-[#B8AC96]">
             Loading reflections...
           </p>
         ) : notes.length === 0 ? (
-          <p className="font-prose text-sm italic text-[#5C635E] dark:text-[#A7B0B7]">
+          <p className="font-prose text-sm italic text-[#645847] dark:text-[#B8AC96]">
             No reflections yet. Be the first family voice to share a note on this story.
           </p>
         ) : (
@@ -256,19 +256,19 @@ export function KindNotesPanel({ storyId, storyTitle }: KindNotesPanelProps) {
             {notes.map((note) => (
               <li
                 key={note.id}
-                className="flex items-start justify-between gap-4 rounded-xl border border-[#E2DDD3] bg-[#FAF9F6] px-4 py-3.5 dark:border-[#2A343D] dark:bg-[#11161B]"
+                className="flex items-start justify-between gap-4 rounded-xl border border-[#D4C3A3] bg-[#FBF6EA] px-4 py-3.5 dark:border-[#334137] dark:bg-[#161C18]"
               >
                 <div>
-                  <p className="font-ui text-xs font-medium text-[#1F2421] dark:text-[#F2EFE9]">
+                  <p className="font-ui text-xs font-medium text-[#244B37] dark:text-[#F0E5C9]">
                     {note.displayName}
-                    <span className="mx-2 text-[#787F7A]" aria-hidden="true">
+                    <span className="mx-2 text-[#B18A52]" aria-hidden="true">
                       ·
                     </span>
-                    <span className="font-normal text-[#5C635E] dark:text-[#A7B0B7]">
+                    <span className="font-normal text-[#645847] dark:text-[#B8AC96]">
                       {formatRelativeTime(note.createdAt)}
                     </span>
                   </p>
-                  <p className="font-prose mt-1.5 text-sm leading-relaxed text-[#1F2421] dark:text-[#E5E2DC]">
+                  <p className="font-prose mt-1.5 text-sm leading-relaxed text-[#3B3328] dark:text-[#DED2B8]">
                     {note.body}
                   </p>
                 </div>
@@ -277,7 +277,7 @@ export function KindNotesPanel({ storyId, storyTitle }: KindNotesPanelProps) {
                   type="button"
                   onClick={() => handleDelete(note.id)}
                   aria-label={`Remove note from ${note.displayName}`}
-                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#787F7A] transition-colors hover:bg-[#EFECE6] hover:text-[#9A3412] dark:text-[#88929A] dark:hover:bg-[#182026]"
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#736553] transition-colors hover:bg-[#E6D7B6] hover:text-[#9B442E] dark:text-[#A49884] dark:hover:bg-[#1E2620] dark:hover:text-[#F3B59B]"
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>

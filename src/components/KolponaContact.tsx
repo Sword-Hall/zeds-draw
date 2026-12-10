@@ -131,14 +131,17 @@ export function KolponaContact({ locale, onOpenOrderPortal }: KolponaContactProp
     }
   };
 
+  const inputClass =
+    'min-h-[42px] w-full rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3.5 py-2 text-sm text-[#3B3328] placeholder:text-[#736553]/70 focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9] dark:focus:border-[#879A78]';
+
   return (
     <div className="mx-auto max-w-[1120px] px-4 py-10 sm:px-6 lg:px-8">
-      <section className="border-b border-[#DDD0BC] pb-8 dark:border-[#3B2E26]">
-        <p className="font-ui text-xs font-medium text-[#A95F43] dark:text-[#D6AD68]">
+      <section className="border-b border-[#D4C3A3] pb-8 dark:border-[#334137]">
+        <p className="font-ui text-xs font-semibold tracking-wider text-[#8B6735] uppercase dark:text-[#C99F61]">
           {isBn ? 'যোগাযোগ ও সাপোর্ট' : 'Contact & Routing'}
         </p>
         <h1
-          className={`mt-2 text-3xl font-normal text-[#2C1F18] sm:text-4xl dark:text-[#F4EBDD] ${
+          className={`mt-2 text-3xl font-normal text-[#244B37] sm:text-4xl dark:text-[#F0E5C9] ${
             isBn ? 'font-bengali' : 'font-display'
           }`}
         >
@@ -146,7 +149,7 @@ export function KolponaContact({ locale, onOpenOrderPortal }: KolponaContactProp
             ? 'সঠিক টিমের সাথে সরাসরি যোগাযোগ করুন'
             : 'Reach the right Kolpona team'}
         </h1>
-        <p className="mt-2 max-w-2xl text-sm text-[#5E4A3E] sm:text-base dark:text-[#D7C8B5]">
+        <p className="mt-2 max-w-2xl text-sm text-[#645847] sm:text-base dark:text-[#DED2B8]">
           {isBn
             ? 'নতুন অর্ডারের জন্য আমাদের অর্ডার পোর্টাল ব্যবহার করুন; সাধারণ প্রশ্ন, পার্টনারশিপ বা অর্ডার সাপোর্টের বার্তা এখানে সরাসরি সংরক্ষিত হয়ে নির্ধারিত টিমে পৌঁছে যায়।'
             : 'New orders go through the Order Portal so they are tracked immediately. All general questions, wholesale enquiries, and order follow-ups sent here are saved in our database and routed automatically.'}
@@ -179,34 +182,34 @@ export function KolponaContact({ locale, onOpenOrderPortal }: KolponaContactProp
                   setTopic(card.id as EnquiryTopic);
                 }
               }}
-              className={`flex flex-col justify-between rounded-xl border p-5 text-left transition-all ${
+              className={`paper-card flex flex-col justify-between rounded-xl border p-5 text-left ${
                 isSelected
-                  ? 'border-[#A95F43] bg-[#FAF5EC] ring-1 ring-[#A95F43]/40 dark:border-[#D6AD68] dark:bg-[#251D18]'
-                  : 'border-[#DDD0BC] bg-[#FAF5EC] hover:border-[#A95F43]/60 dark:border-[#3B2E26] dark:bg-[#251D18]'
+                  ? 'border-[#244B37] bg-[#F7EFE0] ring-1 ring-[#244B37]/40 dark:border-[#C99F61] dark:bg-[#1E2620]'
+                  : 'border-[#D4C3A3] bg-[#F7EFE0] hover:border-[#244B37]/60 dark:border-[#334137] dark:bg-[#1E2620]'
               }`}
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <Icon
-                    className="h-4 w-4 text-[#A95F43] dark:text-[#D6AD68]"
+                    className="h-4 w-4 text-[#B18A52] dark:text-[#C99F61]"
                     aria-hidden="true"
                   />
-                  <span className="font-ui text-[11px] font-medium text-[#64765B] dark:text-[#9BB090]">
+                  <span className="font-ui text-[11px] font-medium text-[#516446] dark:text-[#879A78]">
                     {card.email}
                   </span>
                 </div>
                 <h2
-                  className={`mt-3 text-base font-medium text-[#2C1F18] dark:text-[#F4EBDD] ${
+                  className={`mt-3 text-base font-medium text-[#244B37] dark:text-[#F0E5C9] ${
                     isBn ? 'font-bengali' : 'font-display'
                   }`}
                 >
                   {isBn ? card.titleBn : card.titleEn}
                 </h2>
-                <p className="mt-1.5 text-xs leading-relaxed text-[#5E4A3E] dark:text-[#D7C8B5]">
+                <p className="mt-1.5 text-xs leading-relaxed text-[#645847] dark:text-[#DED2B8]">
                   {isBn ? card.descBn : card.descEn}
                 </p>
               </div>
-              <span className="mt-4 text-xs font-medium text-[#A95F43] dark:text-[#D6AD68]">
+              <span className="mt-4 text-xs font-medium text-[#244B37] dark:text-[#C99F61]">
                 {isOrderCard
                   ? isBn
                     ? 'অর্ডার পোর্টালে যান →'
@@ -225,24 +228,24 @@ export function KolponaContact({ locale, onOpenOrderPortal }: KolponaContactProp
       </section>
 
       {/* Enquiry Form */}
-      <section className="mt-10 rounded-2xl border border-[#DDD0BC] bg-[#FAF5EC] p-6 sm:p-8 dark:border-[#3B2E26] dark:bg-[#251D18]">
+      <section className="mt-10 rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] p-6 sm:p-8 dark:border-[#334137] dark:bg-[#1E2620]">
         {submittedEnquiry ? (
           <div className="py-10 text-center">
             <CheckCircle2
-              className="mx-auto h-12 w-12 text-[#64765B] dark:text-[#9BB090]"
+              className="mx-auto h-12 w-12 text-[#244B37] dark:text-[#879A78]"
               aria-hidden="true"
             />
-            <h2 className="font-display mt-4 text-2xl text-[#2C1F18] dark:text-[#F4EBDD]">
+            <h2 className="font-display mt-4 text-2xl text-[#244B37] dark:text-[#F0E5C9]">
               {isBn ? 'আপনার বার্তা পৌঁছে গেছে' : 'Message Saved & Routed'}
             </h2>
-            <p className="mt-2 text-xs text-[#6E5A4F] tabular-nums dark:text-[#B9A795]">
+            <p className="mt-2 text-xs text-[#736553] tabular-nums dark:text-[#B8AC96]">
               {isBn ? 'রেফারেন্স:' : 'Reference:'}{' '}
-              <strong className="rounded bg-[#EFE3D0] px-2 py-0.5 text-[#2C1F18] dark:bg-[#1B1512] dark:text-[#F4EBDD]">
+              <strong className="rounded bg-[#E6D7B6] px-2 py-0.5 text-[#3B3328] dark:bg-[#161C18] dark:text-[#F0E5C9]">
                 {submittedEnquiry.id}
               </strong>{' '}
               · {submittedEnquiry.routedEmail}
             </p>
-            <p className="mx-auto mt-3 max-w-md text-sm text-[#5E4A3E] dark:text-[#D7C8B5]">
+            <p className="mx-auto mt-3 max-w-md text-sm text-[#645847] dark:text-[#DED2B8]">
               {isBn
                 ? `ধন্যবাদ ${name}! আমরা শীঘ্রই ${email}-এ উত্তর দেব।`
                 : `Thank you, ${name}! Our team will reply to ${email} shortly.`}
@@ -250,7 +253,7 @@ export function KolponaContact({ locale, onOpenOrderPortal }: KolponaContactProp
             <button
               type="button"
               onClick={() => setSubmittedEnquiry(null)}
-              className="mt-6 inline-flex min-h-[40px] items-center rounded-lg border border-[#CBBBA3] px-4 py-2 text-xs font-medium text-[#49372D] dark:border-[#3B2E26] dark:text-[#F4EBDD]"
+              className="btn-organic mt-6 inline-flex min-h-[40px] items-center rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-4 py-2 text-xs font-medium text-[#3B3328] hover:bg-[#E6D7B6] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
             >
               {isBn ? 'আরেকটি বার্তা পাঠান' : 'Send Another Message'}
             </button>
@@ -269,24 +272,24 @@ export function KolponaContact({ locale, onOpenOrderPortal }: KolponaContactProp
               />
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DDD0BC] pb-4 dark:border-[#3B2E26]">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#D4C3A3] pb-4 dark:border-[#334137]">
               <div>
                 <h2
-                  className={`text-xl font-normal text-[#2C1F18] dark:text-[#F4EBDD] ${
+                  className={`text-xl font-normal text-[#244B37] dark:text-[#F0E5C9] ${
                     isBn ? 'font-bengali' : 'font-display'
                   }`}
                 >
                   {isBn ? 'সরাসরি বার্তা পাঠান' : 'Send a Message'}
                 </h2>
-                <p className="mt-0.5 text-xs text-[#6E5A4F] dark:text-[#B9A795]">
+                <p className="mt-0.5 text-xs text-[#736553] dark:text-[#B8AC96]">
                   {isBn ? 'নির্ধারিত ইনবক্স:' : 'Routed to:'}{' '}
-                  <strong>
+                  <strong className="text-[#3B3328] dark:text-[#F0E5C9]">
                     {ROUTING_CARDS.find((c) => c.id === topic)?.email ||
                       'hello@swordhall.tech'}
                   </strong>
                 </p>
               </div>
-              <div className="inline-flex items-center gap-1.5 text-xs text-[#64765B] dark:text-[#9BB090]">
+              <div className="inline-flex items-center gap-1.5 text-xs text-[#516446] dark:text-[#879A78]">
                 <Mail className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{isBn ? 'ডাটাবেস-সংরক্ষিত সহায়তা' : 'Tracked Studio Inbox'}</span>
               </div>
@@ -295,7 +298,7 @@ export function KolponaContact({ locale, onOpenOrderPortal }: KolponaContactProp
             {error && (
               <p
                 role="alert"
-                className="rounded-lg bg-[#A95F43]/15 px-3.5 py-2.5 text-xs font-medium text-[#8E4C34] dark:text-[#F3B59B]"
+                className="rounded-lg bg-[#9B442E]/12 px-3.5 py-2.5 text-xs font-medium text-[#9B442E] dark:text-[#F3B59B]"
               >
                 {error}
               </p>
@@ -303,13 +306,13 @@ export function KolponaContact({ locale, onOpenOrderPortal }: KolponaContactProp
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="font-ui mb-1.5 block text-xs font-medium text-[#49372D] dark:text-[#E7D8C5]">
+                <label className="font-ui mb-1.5 block text-xs font-medium text-[#3B3328] dark:text-[#DED2B8]">
                   {isBn ? 'বিষয় / বিভাগ *' : 'Enquiry Department *'}
                 </label>
                 <select
                   value={topic}
                   onChange={(e) => setTopic(e.target.value as EnquiryTopic)}
-                  className="min-h-[42px] w-full rounded-lg border border-[#DDD0BC] bg-[#FFFDF9] px-3 py-2 text-sm text-[#2C1F18] focus:border-[#A95F43] focus:outline-none dark:border-[#3B2E26] dark:bg-[#1B1512] dark:text-[#F4EBDD]"
+                  className={inputClass}
                 >
                   <option value="general">
                     {isBn
@@ -331,7 +334,7 @@ export function KolponaContact({ locale, onOpenOrderPortal }: KolponaContactProp
 
               {topic === 'support' ? (
                 <div>
-                  <label className="font-ui mb-1.5 block text-xs font-medium text-[#49372D] dark:text-[#E7D8C5]">
+                  <label className="font-ui mb-1.5 block text-xs font-medium text-[#3B3328] dark:text-[#DED2B8]">
                     {isBn ? 'অর্ডার আইডি (যদি থাকে)' : 'Order Reference ID (Optional)'}
                   </label>
                   <input
@@ -339,12 +342,12 @@ export function KolponaContact({ locale, onOpenOrderPortal }: KolponaContactProp
                     value={orderRef}
                     onChange={(e) => setOrderRef(e.target.value)}
                     placeholder="KLP-261209-XXXX"
-                    className="min-h-[42px] w-full rounded-lg border border-[#DDD0BC] bg-[#FFFDF9] px-3.5 py-2 text-sm text-[#2C1F18] focus:border-[#A95F43] focus:outline-none dark:border-[#3B2E26] dark:bg-[#1B1512] dark:text-[#F4EBDD]"
+                    className={inputClass}
                   />
                 </div>
               ) : (
                 <div>
-                  <label className="font-ui mb-1.5 block text-xs font-medium text-[#49372D] dark:text-[#E7D8C5]">
+                  <label className="font-ui mb-1.5 block text-xs font-medium text-[#3B3328] dark:text-[#DED2B8]">
                     {isBn ? 'ফোন / হোয়াটসঅ্যাপ (ঐচ্ছিক)' : 'Phone / WhatsApp (Optional)'}
                   </label>
                   <input
@@ -352,7 +355,7 @@ export function KolponaContact({ locale, onOpenOrderPortal }: KolponaContactProp
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="+880 1XXX-XXXXXX"
-                    className="min-h-[42px] w-full rounded-lg border border-[#DDD0BC] bg-[#FFFDF9] px-3.5 py-2 text-sm text-[#2C1F18] focus:border-[#A95F43] focus:outline-none dark:border-[#3B2E26] dark:bg-[#1B1512] dark:text-[#F4EBDD]"
+                    className={inputClass}
                   />
                 </div>
               )}
@@ -360,7 +363,7 @@ export function KolponaContact({ locale, onOpenOrderPortal }: KolponaContactProp
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="font-ui mb-1.5 block text-xs font-medium text-[#49372D] dark:text-[#E7D8C5]">
+                <label className="font-ui mb-1.5 block text-xs font-medium text-[#3B3328] dark:text-[#DED2B8]">
                   {isBn ? 'আপনার নাম *' : 'Your Name *'}
                 </label>
                 <input
@@ -369,11 +372,11 @@ export function KolponaContact({ locale, onOpenOrderPortal }: KolponaContactProp
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder={isBn ? 'আপনার পুরো নাম' : 'Your full name'}
-                  className="min-h-[42px] w-full rounded-lg border border-[#DDD0BC] bg-[#FFFDF9] px-3.5 py-2 text-sm text-[#2C1F18] focus:border-[#A95F43] focus:outline-none dark:border-[#3B2E26] dark:bg-[#1B1512] dark:text-[#F4EBDD]"
+                  className={inputClass}
                 />
               </div>
               <div>
-                <label className="font-ui mb-1.5 block text-xs font-medium text-[#49372D] dark:text-[#E7D8C5]">
+                <label className="font-ui mb-1.5 block text-xs font-medium text-[#3B3328] dark:text-[#DED2B8]">
                   {isBn ? 'ইমেইল ঠিকানা *' : 'Email Address *'}
                 </label>
                 <input
@@ -382,13 +385,13 @@ export function KolponaContact({ locale, onOpenOrderPortal }: KolponaContactProp
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="min-h-[42px] w-full rounded-lg border border-[#DDD0BC] bg-[#FFFDF9] px-3.5 py-2 text-sm text-[#2C1F18] focus:border-[#A95F43] focus:outline-none dark:border-[#3B2E26] dark:bg-[#1B1512] dark:text-[#F4EBDD]"
+                  className={inputClass}
                 />
               </div>
             </div>
 
             <div>
-              <label className="font-ui mb-1.5 block text-xs font-medium text-[#49372D] dark:text-[#E7D8C5]">
+              <label className="font-ui mb-1.5 block text-xs font-medium text-[#3B3328] dark:text-[#DED2B8]">
                 {isBn ? 'শিরোনাম *' : 'Subject *'}
               </label>
               <input
@@ -401,12 +404,12 @@ export function KolponaContact({ locale, onOpenOrderPortal }: KolponaContactProp
                     ? 'আপনার বার্তার সংক্ষিপ্ত বিষয়'
                     : 'Brief summary of your question or request'
                 }
-                className="min-h-[42px] w-full rounded-lg border border-[#DDD0BC] bg-[#FFFDF9] px-3.5 py-2 text-sm text-[#2C1F18] focus:border-[#A95F43] focus:outline-none dark:border-[#3B2E26] dark:bg-[#1B1512] dark:text-[#F4EBDD]"
+                className={inputClass}
               />
             </div>
 
             <div>
-              <label className="font-ui mb-1.5 block text-xs font-medium text-[#49372D] dark:text-[#E7D8C5]">
+              <label className="font-ui mb-1.5 block text-xs font-medium text-[#3B3328] dark:text-[#DED2B8]">
                 {isBn ? 'বিস্তারিত বার্তা *' : 'Message *'}
               </label>
               <textarea
@@ -419,7 +422,7 @@ export function KolponaContact({ locale, onOpenOrderPortal }: KolponaContactProp
                     ? 'কিভাবে সাহায্য করতে পারি বিস্তারিত লিখুন...'
                     : 'Share details of your question, partnership idea, or order support request...'
                 }
-                className="w-full rounded-lg border border-[#DDD0BC] bg-[#FFFDF9] p-3.5 text-sm text-[#2C1F18] focus:border-[#A95F43] focus:outline-none dark:border-[#3B2E26] dark:bg-[#1B1512] dark:text-[#F4EBDD]"
+                className="w-full rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] p-3.5 text-sm text-[#3B3328] placeholder:text-[#736553]/70 focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9] dark:focus:border-[#879A78]"
               />
             </div>
 
@@ -427,7 +430,7 @@ export function KolponaContact({ locale, onOpenOrderPortal }: KolponaContactProp
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#A95F43] px-6 py-2.5 text-sm font-medium text-[#FFFDF9] transition-colors hover:bg-[#8E4C34] disabled:opacity-60"
+                className="btn-organic inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#244B37] px-6 py-2.5 text-sm font-medium text-[#F7EFE0] transition-colors hover:bg-[#1B3A2A] disabled:opacity-60 dark:bg-[#3A6F52] dark:hover:bg-[#2E5A42]"
               >
                 <Send className="h-4 w-4" aria-hidden="true" />
                 <span>

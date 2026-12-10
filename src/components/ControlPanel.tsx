@@ -338,18 +338,18 @@ export function ControlPanel({
   if (!user) {
     return (
       <div className="mx-auto max-w-[760px] px-4 py-16 text-center">
-        <div className="rounded-2xl border border-[#E2DDD3] bg-white p-8 dark:border-[#2A343D] dark:bg-[#182026]">
-          <ShieldCheck className="mx-auto h-12 w-12 text-[#1B5E43] dark:text-[#4CA882]" aria-hidden="true" />
-          <h1 className="font-display mt-4 text-2xl text-[#1F2421] dark:text-[#F2EFE9]">
+        <div className="rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] p-8 dark:border-[#334137] dark:bg-[#1E2620]">
+          <ShieldCheck className="mx-auto h-12 w-12 text-[#244B37] dark:text-[#879A78]" aria-hidden="true" />
+          <h1 className="font-display mt-4 text-2xl text-[#244B37] dark:text-[#F0E5C9]">
             Owner Control Console
           </h1>
-          <p className="font-prose mt-2 text-sm text-[#5C635E] dark:text-[#A7B0B7]">
+          <p className="font-prose mt-2 text-sm text-[#645847] dark:text-[#B8AC96]">
             Sign in with the project owner Google account to manage orders, enquiries, publishers, stories, wisdom posts, and audio.
           </p>
           <button
             type="button"
             onClick={onBackToLibrary}
-            className="mt-6 inline-flex items-center gap-2 rounded-lg border border-[#E2DDD3] px-4 py-2 text-sm dark:border-[#2A343D]"
+            className="btn-organic mt-6 inline-flex items-center gap-2 rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-4 py-2 text-sm text-[#3B3328] hover:bg-[#E6D7B6] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
           >
             <ArrowLeft className="h-4 w-4" /> Back to Storyhouse
           </button>
@@ -360,7 +360,7 @@ export function ControlPanel({
 
   if (isLoading) {
     return (
-      <div className="mx-auto max-w-[900px] px-4 py-20 text-center text-sm text-[#5C635E]">
+      <div className="mx-auto max-w-[900px] px-4 py-20 text-center text-sm text-[#645847] dark:text-[#B8AC96]">
         Verifying owner access and loading controls...
       </div>
     );
@@ -369,18 +369,18 @@ export function ControlPanel({
   if (!isOwner) {
     return (
       <div className="mx-auto max-w-[760px] px-4 py-16 text-center">
-        <div className="rounded-2xl border border-[#E2DDD3] bg-white p-8 dark:border-[#2A343D] dark:bg-[#182026]">
-          <ShieldCheck className="mx-auto h-12 w-12 text-[#9A3412] dark:text-[#FBBF24]" aria-hidden="true" />
-          <h1 className="font-display mt-4 text-2xl text-[#1F2421] dark:text-[#F2EFE9]">
+        <div className="rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] p-8 dark:border-[#334137] dark:bg-[#1E2620]">
+          <ShieldCheck className="mx-auto h-12 w-12 text-[#9B442E] dark:text-[#F3B59B]" aria-hidden="true" />
+          <h1 className="font-display mt-4 text-2xl text-[#244B37] dark:text-[#F0E5C9]">
             Owner access only
           </h1>
-          <p className="font-prose mt-2 text-sm text-[#5C635E] dark:text-[#A7B0B7]">
+          <p className="font-prose mt-2 text-sm text-[#645847] dark:text-[#B8AC96]">
             {user.email || 'This account'} is not the project owner. Accepted publishers can publish stories, but cannot access administrative controls.
           </p>
           <button
             type="button"
             onClick={onBackToLibrary}
-            className="mt-6 inline-flex items-center gap-2 rounded-lg border border-[#E2DDD3] px-4 py-2 text-sm dark:border-[#2A343D]"
+            className="btn-organic mt-6 inline-flex items-center gap-2 rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-4 py-2 text-sm text-[#3B3328] hover:bg-[#E6D7B6] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
           >
             <ArrowLeft className="h-4 w-4" /> Back to Storyhouse
           </button>
@@ -391,15 +391,15 @@ export function ControlPanel({
 
   return (
     <div className="mx-auto max-w-[1200px] px-4 py-10 sm:px-6 lg:px-8">
-      <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-[#E2DDD3] pb-6 dark:border-[#2A343D]">
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-[#D4C3A3] pb-6 dark:border-[#334137]">
         <div>
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#1B5E43] dark:text-[#4CA882]">
+          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#8B6735] dark:text-[#C99F61]">
             <ShieldCheck className="h-4 w-4" /> Owner-only backend controls
           </div>
-          <h1 className="font-display mt-2 text-3xl text-[#1F2421] dark:text-[#F2EFE9]">
+          <h1 className="font-display mt-2 text-3xl text-[#244B37] dark:text-[#F0E5C9]">
             Kolpona Studio Control Console
           </h1>
-          <p className="mt-1 text-sm text-[#5C635E] dark:text-[#A7B0B7]">
+          <p className="mt-1 text-sm text-[#645847] dark:text-[#B8AC96]">
             Signed in as {user.email || OWNER_EMAIL}
           </p>
         </div>
@@ -407,14 +407,14 @@ export function ControlPanel({
           <button
             type="button"
             onClick={() => void loadAdminData()}
-            className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[#E2DDD3] bg-white px-4 py-2 text-xs font-medium dark:border-[#2A343D] dark:bg-[#182026]"
+            className="btn-organic inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[#D4C3A3] bg-[#F7EFE0] px-4 py-2 text-xs font-medium text-[#3B3328] hover:bg-[#E6D7B6] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
           >
             <RefreshCw className="h-3.5 w-3.5" /> Refresh
           </button>
           <button
             type="button"
             onClick={onBackToLibrary}
-            className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[#E2DDD3] bg-white px-4 py-2 text-xs font-medium dark:border-[#2A343D] dark:bg-[#182026]"
+            className="btn-organic inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[#D4C3A3] bg-[#F7EFE0] px-4 py-2 text-xs font-medium text-[#3B3328] hover:bg-[#E6D7B6] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Storyhouse
           </button>
@@ -424,7 +424,7 @@ export function ControlPanel({
       {statusMessage && (
         <p
           role="status"
-          className="mb-4 rounded-lg border border-[#1B5E43]/30 bg-[#1B5E43]/5 px-4 py-3 text-sm text-[#1B5E43] dark:text-[#4CA882]"
+          className="mb-4 rounded-lg border border-[#244B37]/30 bg-[#244B37]/8 px-4 py-3 text-sm text-[#244B37] dark:border-[#879A78]/35 dark:bg-[#879A78]/12 dark:text-[#879A78]"
         >
           {statusMessage}
         </p>
@@ -432,7 +432,7 @@ export function ControlPanel({
       {errorMessage && (
         <p
           role="alert"
-          className="mb-4 rounded-lg border border-[#9A3412]/30 bg-[#9A3412]/5 px-4 py-3 text-sm text-[#9A3412] dark:text-[#FBBF24]"
+          className="mb-4 rounded-lg border border-[#9B442E]/30 bg-[#9B442E]/10 px-4 py-3 text-sm text-[#9B442E] dark:border-[#F3B59B]/40 dark:bg-[#9B442E]/20 dark:text-[#F3B59B]"
         >
           {errorMessage}
         </p>
@@ -457,11 +457,11 @@ export function ControlPanel({
         ].map(({ label, value, icon: Icon }) => (
           <div
             key={label}
-            className="rounded-xl border border-[#E2DDD3] bg-white p-4 dark:border-[#2A343D] dark:bg-[#182026]"
+            className="rounded-xl border border-[#D4C3A3] bg-[#F7EFE0] p-4 dark:border-[#334137] dark:bg-[#1E2620]"
           >
-            <Icon className="h-4 w-4 text-[#1B5E43] dark:text-[#4CA882]" />
-            <p className="mt-3 text-xs text-[#787F7A] dark:text-[#88929A]">{label}</p>
-            <p className="font-display mt-1 text-2xl font-semibold text-[#1F2421] tabular-nums dark:text-[#F2EFE9]">
+            <Icon className="h-4 w-4 text-[#244B37] dark:text-[#879A78]" />
+            <p className="mt-3 text-xs text-[#736553] dark:text-[#A49884]">{label}</p>
+            <p className="font-display mt-1 text-2xl font-semibold text-[#244B37] tabular-nums dark:text-[#F0E5C9]">
               {value}
             </p>
           </div>
@@ -469,13 +469,13 @@ export function ControlPanel({
       </section>
 
       {/* Orders Management (6-Stage Workflow) */}
-      <section className="mb-8 rounded-2xl border border-[#E2DDD3] bg-white p-5 dark:border-[#2A343D] dark:bg-[#182026] sm:p-6">
+      <section className="mb-8 rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] p-5 dark:border-[#334137] dark:bg-[#1E2620] sm:p-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="font-display text-xl text-[#1F2421] dark:text-[#F2EFE9]">
+            <h2 className="font-display text-xl text-[#244B37] dark:text-[#F0E5C9]">
               Orders & Custom Commissions ({overview.recentOrders.length})
             </h2>
-            <p className="mt-0.5 text-xs text-[#5C635E] dark:text-[#A7B0B7]">
+            <p className="mt-0.5 text-xs text-[#645847] dark:text-[#B8AC96]">
               Workflow: Review → Quote → Confirm → Production → Dispatch → Delivered
             </p>
           </div>
@@ -486,8 +486,8 @@ export function ControlPanel({
               onClick={() => setOrderStatusFilter('all')}
               className={`rounded-md px-2.5 py-1 text-xs font-medium ${
                 orderStatusFilter === 'all'
-                  ? 'bg-[#1B5E43] text-white dark:bg-[#4CA882] dark:text-[#11161B]'
-                  : 'border border-[#E2DDD3] text-[#5C635E] dark:border-[#2A343D] dark:text-[#A7B0B7]'
+                  ? 'bg-[#244B37] text-[#FBF6EA] dark:bg-[#3A6F52] dark:text-[#F0E5C9]'
+                  : 'border border-[#D4C3A3] bg-[#FBF6EA] text-[#645847] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#B8AC96]'
               }`}
             >
               All ({overview.recentOrders.length})
@@ -503,8 +503,8 @@ export function ControlPanel({
                   onClick={() => setOrderStatusFilter(stage.id)}
                   className={`rounded-md px-2.5 py-1 text-xs font-medium ${
                     orderStatusFilter === stage.id
-                      ? 'bg-[#1B5E43] text-white dark:bg-[#4CA882] dark:text-[#11161B]'
-                      : 'border border-[#E2DDD3] text-[#5C635E] dark:border-[#2A343D] dark:text-[#A7B0B7]'
+                      ? 'bg-[#244B37] text-[#FBF6EA] dark:bg-[#3A6F52] dark:text-[#F0E5C9]'
+                      : 'border border-[#D4C3A3] bg-[#FBF6EA] text-[#645847] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#B8AC96]'
                   }`}
                 >
                   {stage.label.replace(/^\d+\.\s/, '')} ({cnt})
@@ -515,7 +515,7 @@ export function ControlPanel({
         </div>
 
         {filteredOrders.length === 0 ? (
-          <p className="text-sm text-[#787F7A]">No orders in this stage.</p>
+          <p className="text-sm text-[#736553] dark:text-[#A49884]">No orders in this stage.</p>
         ) : (
           <ul className="space-y-4">
             {filteredOrders.map((order) => {
@@ -527,30 +527,30 @@ export function ControlPanel({
               return (
                 <li
                   key={order.id}
-                  className="rounded-xl border border-[#E2DDD3] bg-[#FAF9F6] p-4 dark:border-[#2A343D] dark:bg-[#11161B]"
+                  className="rounded-xl border border-[#D4C3A3] bg-[#FBF6EA] p-4 dark:border-[#334137] dark:bg-[#161C18]"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2 text-xs">
-                        <span className="rounded bg-[#E2DDD3]/70 px-2 py-0.5 font-mono font-semibold text-[#1F2421] dark:bg-[#2A343D] dark:text-[#F2EFE9]">
+                        <span className="rounded bg-[#E6D7B6] px-2 py-0.5 font-mono font-semibold text-[#3B3328] dark:bg-[#252E27] dark:text-[#F0E5C9]">
                           {order.id}
                         </span>
-                        <span className="rounded bg-[#1B5E43]/10 px-2 py-0.5 font-medium text-[#1B5E43] dark:text-[#4CA882]">
+                        <span className="rounded bg-[#244B37]/10 px-2 py-0.5 font-medium text-[#244B37] dark:bg-[#879A78]/15 dark:text-[#879A78]">
                           {order.orderType === 'product' ? 'Product Order' : 'Custom Commission'}
                         </span>
                         {order.department && (
-                          <span className="text-[#5C635E] dark:text-[#A7B0B7]">
+                          <span className="text-[#645847] dark:text-[#B8AC96]">
                             {order.department}
                           </span>
                         )}
                         {order.notificationStatus && (
-                          <span className="text-[11px] text-[#787F7A]">
+                          <span className="text-[11px] text-[#736553] dark:text-[#A49884]">
                             · Team alert: {order.notificationStatus}
                           </span>
                         )}
                       </div>
 
-                      <p className="mt-2 text-sm font-semibold text-[#1F2421] dark:text-[#F2EFE9]">
+                      <p className="mt-2 text-sm font-semibold text-[#244B37] dark:text-[#F0E5C9]">
                         {order.storyTheme}
                         {order.quantity && order.quantity > 1 ? ` × ${order.quantity}` : ''}
                         {order.estimatedTotalBdt != null
@@ -558,7 +558,7 @@ export function ControlPanel({
                           : ''}
                       </p>
 
-                      <p className="mt-1 text-xs text-[#5C635E] dark:text-[#A7B0B7]">
+                      <p className="mt-1 text-xs text-[#645847] dark:text-[#B8AC96]">
                         <strong>{order.parentName}</strong>
                         {order.phone ? ` · ${order.phone}` : ''}
                         {order.customerEmail && order.customerEmail !== 'phone-only-customer'
@@ -567,7 +567,7 @@ export function ControlPanel({
                       </p>
 
                       {(order.deliveryAddress || order.paymentMethod) && (
-                        <p className="mt-1 text-xs text-[#5C635E] dark:text-[#A7B0B7]">
+                        <p className="mt-1 text-xs text-[#645847] dark:text-[#B8AC96]">
                           {order.paymentMethod ? `Payment: ${order.paymentMethod}` : ''}
                           {order.paymentMethod && order.deliveryAddress ? ' · ' : ''}
                           {order.deliveryAddress ? `Delivery: ${order.deliveryAddress}` : ''}
@@ -575,7 +575,7 @@ export function ControlPanel({
                       )}
 
                       {order.specialNotes && (
-                        <p className="mt-1.5 text-xs text-[#343A36] dark:text-[#D6DADD]">
+                        <p className="mt-1.5 text-xs text-[#3B3328] dark:text-[#DED2B8]">
                           {order.specialNotes}
                         </p>
                       )}
@@ -587,13 +587,14 @@ export function ControlPanel({
                               key={`${order.id}-img-${idx}`}
                               src={img.dataUrl}
                               alt={img.fileName}
-                              className="h-14 w-14 rounded-md border border-[#E2DDD3] object-cover dark:border-[#2A343D]"
+                              referrerPolicy="no-referrer"
+                              className="h-14 w-14 rounded-md border border-[#D4C3A3] object-cover dark:border-[#334137]"
                             />
                           ))}
                         </div>
                       )}
 
-                      <p className="mt-1.5 text-[11px] text-[#787F7A]">
+                      <p className="mt-1.5 text-[11px] text-[#736553] dark:text-[#A49884]">
                         Submitted {new Date(order.createdAt).toLocaleString()}
                       </p>
                     </div>
@@ -609,14 +610,14 @@ export function ControlPanel({
                                 'Order deleted.'
                               )
                             }
-                            className="rounded-md bg-[#9A3412] px-2.5 py-1 text-xs font-medium text-white"
+                            className="rounded-md bg-[#9B442E] px-2.5 py-1 text-xs font-medium text-[#FBF6EA]"
                           >
                             Confirm Delete
                           </button>
                           <button
                             type="button"
                             onClick={() => setConfirmKey(null)}
-                            className="rounded-md border border-[#E2DDD3] px-2.5 py-1 text-xs dark:border-[#2A343D]"
+                            className="rounded-md border border-[#D4C3A3] px-2.5 py-1 text-xs text-[#3B3328] dark:border-[#334137] dark:text-[#DED2B8]"
                           >
                             Cancel
                           </button>
@@ -625,7 +626,7 @@ export function ControlPanel({
                         <button
                           type="button"
                           onClick={() => setConfirmKey(deleteKey)}
-                          className="inline-flex items-center gap-1 text-xs font-medium text-[#9A3412] hover:underline dark:text-[#FBBF24]"
+                          className="inline-flex items-center gap-1 text-xs font-medium text-[#9B442E] hover:underline dark:text-[#F3B59B]"
                         >
                           <Trash2 className="h-3.5 w-3.5" /> Delete
                         </button>
@@ -634,7 +635,7 @@ export function ControlPanel({
                   </div>
 
                   {/* Lifecycle Stage & Admin Notes Editor */}
-                  <div className="mt-3 flex flex-col gap-2 border-t border-[#E2DDD3] pt-3 sm:flex-row sm:items-center dark:border-[#2A343D]">
+                  <div className="mt-3 flex flex-col gap-2 border-t border-[#D4C3A3] pt-3 sm:flex-row sm:items-center dark:border-[#334137]">
                     <select
                       value={edit.status}
                       onChange={(e) =>
@@ -647,7 +648,7 @@ export function ControlPanel({
                         }))
                       }
                       aria-label={`Order status for ${order.id}`}
-                      className="min-h-[36px] rounded-lg border border-[#E2DDD3] bg-white px-2.5 text-xs font-medium text-[#1F2421] dark:border-[#2A343D] dark:bg-[#182026] dark:text-[#F2EFE9]"
+                      className="min-h-[36px] rounded-lg border border-[#D4C3A3] bg-[#F7EFE0] px-2.5 text-xs font-medium text-[#3B3328] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
                     >
                       {ORDER_STAGE_OPTIONS.map((stage) => (
                         <option key={stage.id} value={stage.id}>
@@ -669,14 +670,14 @@ export function ControlPanel({
                         }))
                       }
                       placeholder="Quote amount, courier tracking ID, or internal studio note..."
-                      className="min-h-[36px] flex-1 rounded-lg border border-[#E2DDD3] bg-white px-3 text-xs text-[#1F2421] dark:border-[#2A343D] dark:bg-[#182026] dark:text-[#F2EFE9]"
+                      className="min-h-[36px] flex-1 rounded-lg border border-[#D4C3A3] bg-[#F7EFE0] px-3 text-xs text-[#3B3328] placeholder:text-[#736553] focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
                     />
 
                     <button
                       type="button"
                       disabled={savingOrderId === order.id}
                       onClick={() => void handleUpdateOrder(order.id)}
-                      className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg bg-[#1B5E43] px-3.5 text-xs font-medium text-white disabled:opacity-50 dark:bg-[#4CA882] dark:text-[#11161B]"
+                      className="btn-organic inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg bg-[#244B37] px-3.5 text-xs font-medium text-[#FBF6EA] hover:bg-[#1B3A2A] disabled:opacity-50 dark:bg-[#3A6F52] dark:text-[#F0E5C9] dark:hover:bg-[#2E5A42]"
                     >
                       <Check className="h-3.5 w-3.5" />
                       {savingOrderId === order.id ? 'Saving...' : 'Save Stage'}
@@ -690,12 +691,12 @@ export function ControlPanel({
       </section>
 
       {/* Customer Enquiries & Support */}
-      <section className="mb-8 rounded-2xl border border-[#E2DDD3] bg-white p-5 dark:border-[#2A343D] dark:bg-[#182026] sm:p-6">
-        <h2 className="mb-4 font-display text-xl text-[#1F2421] dark:text-[#F2EFE9]">
+      <section className="mb-8 rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] p-5 dark:border-[#334137] dark:bg-[#1E2620] sm:p-6">
+        <h2 className="mb-4 font-display text-xl text-[#244B37] dark:text-[#F0E5C9]">
           Customer Enquiries & Support ({overview.recentEnquiries.length})
         </h2>
         {overview.recentEnquiries.length === 0 ? (
-          <p className="text-sm text-[#787F7A]">No customer enquiries received yet.</p>
+          <p className="text-sm text-[#736553] dark:text-[#A49884]">No customer enquiries received yet.</p>
         ) : (
           <ul className="space-y-3">
             {overview.recentEnquiries.map((enquiry) => {
@@ -703,34 +704,34 @@ export function ControlPanel({
               return (
                 <li
                   key={enquiry.id}
-                  className="rounded-xl border border-[#E2DDD3] bg-[#FAF9F6] p-4 dark:border-[#2A343D] dark:bg-[#11161B]"
+                  className="rounded-xl border border-[#D4C3A3] bg-[#FBF6EA] p-4 dark:border-[#334137] dark:bg-[#161C18]"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2 text-xs">
-                        <span className="rounded bg-[#E2DDD3]/70 px-2 py-0.5 font-mono font-semibold text-[#1F2421] dark:bg-[#2A343D] dark:text-[#F2EFE9]">
+                        <span className="rounded bg-[#E6D7B6] px-2 py-0.5 font-mono font-semibold text-[#3B3328] dark:bg-[#252E27] dark:text-[#F0E5C9]">
                           {enquiry.id}
                         </span>
-                        <span className="rounded bg-[#1B5E43]/10 px-2 py-0.5 font-medium text-[#1B5E43] dark:text-[#4CA882]">
+                        <span className="rounded bg-[#244B37]/10 px-2 py-0.5 font-medium text-[#244B37] dark:bg-[#879A78]/15 dark:text-[#879A78]">
                           {enquiry.routedEmail}
                         </span>
                         {enquiry.orderRef && (
-                          <span className="text-[#5C635E] dark:text-[#A7B0B7]">
+                          <span className="text-[#645847] dark:text-[#B8AC96]">
                             Order Ref: {enquiry.orderRef}
                           </span>
                         )}
                       </div>
-                      <p className="mt-2 text-sm font-semibold text-[#1F2421] dark:text-[#F2EFE9]">
+                      <p className="mt-2 text-sm font-semibold text-[#244B37] dark:text-[#F0E5C9]">
                         {enquiry.subject}
                       </p>
-                      <p className="mt-1 text-xs text-[#5C635E] dark:text-[#A7B0B7]">
+                      <p className="mt-1 text-xs text-[#645847] dark:text-[#B8AC96]">
                         From <strong>{enquiry.name}</strong> ({enquiry.email}
                         {enquiry.phone ? ` · ${enquiry.phone}` : ''})
                       </p>
-                      <p className="mt-2 text-xs leading-relaxed text-[#343A36] dark:text-[#D6DADD]">
+                      <p className="mt-2 text-xs leading-relaxed text-[#3B3328] dark:text-[#DED2B8]">
                         {enquiry.message}
                       </p>
-                      <p className="mt-1.5 text-[11px] text-[#787F7A]">
+                      <p className="mt-1.5 text-[11px] text-[#736553] dark:text-[#A49884]">
                         {new Date(enquiry.createdAt).toLocaleString()}
                       </p>
                     </div>
@@ -746,7 +747,7 @@ export function ControlPanel({
                           )
                         }
                         aria-label={`Enquiry status for ${enquiry.id}`}
-                        className="min-h-[34px] rounded-lg border border-[#E2DDD3] bg-white px-2.5 text-xs font-medium text-[#1F2421] dark:border-[#2A343D] dark:bg-[#182026] dark:text-[#F2EFE9]"
+                        className="min-h-[34px] rounded-lg border border-[#D4C3A3] bg-[#F7EFE0] px-2.5 text-xs font-medium text-[#3B3328] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
                       >
                         {ENQUIRY_STATUS_OPTIONS.map((opt) => (
                           <option key={opt.id} value={opt.id}>
@@ -765,14 +766,14 @@ export function ControlPanel({
                                 'Enquiry deleted.'
                               )
                             }
-                            className="rounded-md bg-[#9A3412] px-2.5 py-1 text-xs font-medium text-white"
+                            className="rounded-md bg-[#9B442E] px-2.5 py-1 text-xs font-medium text-[#FBF6EA]"
                           >
                             Confirm
                           </button>
                           <button
                             type="button"
                             onClick={() => setConfirmKey(null)}
-                            className="rounded-md border border-[#E2DDD3] px-2 py-1 text-xs dark:border-[#2A343D]"
+                            className="rounded-md border border-[#D4C3A3] px-2 py-1 text-xs text-[#3B3328] dark:border-[#334137] dark:text-[#DED2B8]"
                           >
                             Cancel
                           </button>
@@ -782,7 +783,7 @@ export function ControlPanel({
                           type="button"
                           onClick={() => setConfirmKey(delKey)}
                           aria-label="Delete enquiry"
-                          className="rounded-lg p-1.5 text-[#9A3412] hover:bg-[#9A3412]/5 dark:text-[#FBBF24]"
+                          className="rounded-lg p-1.5 text-[#9B442E] hover:bg-[#9B442E]/10 dark:text-[#F3B59B]"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
@@ -796,14 +797,14 @@ export function ControlPanel({
         )}
       </section>
 
-      <section className="mb-8 rounded-2xl border border-[#E2DDD3] bg-white p-5 dark:border-[#2A343D] dark:bg-[#182026] sm:p-6">
+      <section className="mb-8 rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] p-5 dark:border-[#334137] dark:bg-[#1E2620] sm:p-6">
         <div className="mb-4 flex items-center gap-2">
-          <Users className="h-5 w-5 text-[#1B5E43] dark:text-[#4CA882]" />
-          <h2 className="font-display text-xl text-[#1F2421] dark:text-[#F2EFE9]">
+          <Users className="h-5 w-5 text-[#244B37] dark:text-[#879A78]" />
+          <h2 className="font-display text-xl text-[#244B37] dark:text-[#F0E5C9]">
             Accepted story publishers
           </h2>
         </div>
-        <p className="mb-4 text-sm text-[#5C635E] dark:text-[#A7B0B7]">
+        <p className="mb-4 text-sm text-[#645847] dark:text-[#B8AC96]">
           Only you and the addresses listed here can publish stories. These members do not get admin or moderation access. Maximum: 10 accepted publishers.
         </p>
         <form
@@ -816,18 +817,18 @@ export function ControlPanel({
             onChange={(event) => setNewMemberEmail(event.target.value)}
             placeholder="person@example.com"
             required
-            className="min-h-[42px] min-w-0 flex-1 rounded-lg border border-[#E2DDD3] bg-[#FAF9F6] px-3.5 text-sm text-[#1F2421] dark:border-[#2A343D] dark:bg-[#11161B] dark:text-[#F2EFE9]"
+            className="min-h-[42px] min-w-0 flex-1 rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3.5 text-sm text-[#3B3328] placeholder:text-[#736553] focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
           />
           <button
             type="submit"
             disabled={isSaving}
-            className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg bg-[#1B5E43] px-4 text-sm font-medium text-white disabled:opacity-50 dark:bg-[#4CA882] dark:text-[#11161B]"
+            className="btn-organic inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg bg-[#244B37] px-4 text-sm font-medium text-[#FBF6EA] hover:bg-[#1B3A2A] disabled:opacity-50 dark:bg-[#3A6F52] dark:text-[#F0E5C9] dark:hover:bg-[#2E5A42]"
           >
             <UserPlus className="h-4 w-4" /> Accept publisher
           </button>
         </form>
         {allowedMembers.length === 0 ? (
-          <p className="text-sm text-[#787F7A]">No additional publishers accepted.</p>
+          <p className="text-sm text-[#736553] dark:text-[#A49884]">No additional publishers accepted.</p>
         ) : (
           <ul className="space-y-2">
             {allowedMembers.map((email) => {
@@ -835,22 +836,22 @@ export function ControlPanel({
               return (
                 <li
                   key={email}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E2DDD3] bg-[#FAF9F6] px-3.5 py-2.5 text-sm dark:border-[#2A343D] dark:bg-[#11161B]"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3.5 py-2.5 text-sm dark:border-[#334137] dark:bg-[#161C18]"
                 >
-                  <span className="break-all text-[#1F2421] dark:text-[#F2EFE9]">{email}</span>
+                  <span className="break-all text-[#3B3328] dark:text-[#F0E5C9]">{email}</span>
                   {confirmKey === memberKey ? (
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => void handleRemoveMember(email)}
-                        className="rounded bg-[#9A3412] px-2.5 py-1 text-xs font-medium text-white"
+                        className="rounded bg-[#9B442E] px-2.5 py-1 text-xs font-medium text-[#FBF6EA]"
                       >
                         Confirm Revoke
                       </button>
                       <button
                         type="button"
                         onClick={() => setConfirmKey(null)}
-                        className="rounded border border-[#E2DDD3] px-2 py-1 text-xs dark:border-[#2A343D]"
+                        className="rounded border border-[#D4C3A3] px-2 py-1 text-xs text-[#3B3328] dark:border-[#334137] dark:text-[#DED2B8]"
                       >
                         Cancel
                       </button>
@@ -859,7 +860,7 @@ export function ControlPanel({
                     <button
                       type="button"
                       onClick={() => setConfirmKey(memberKey)}
-                      className="text-xs font-medium text-[#9A3412] hover:underline dark:text-[#FBBF24]"
+                      className="text-xs font-medium text-[#9B442E] hover:underline dark:text-[#F3B59B]"
                     >
                       Revoke publishing
                     </button>
@@ -872,12 +873,12 @@ export function ControlPanel({
       </section>
 
       <div className="grid gap-8 lg:grid-cols-2">
-        <section className="rounded-2xl border border-[#E2DDD3] bg-white p-5 dark:border-[#2A343D] dark:bg-[#182026] sm:p-6">
-          <h2 className="mb-4 font-display text-xl text-[#1F2421] dark:text-[#F2EFE9]">
+        <section className="rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] p-5 dark:border-[#334137] dark:bg-[#1E2620] sm:p-6">
+          <h2 className="mb-4 font-display text-xl text-[#244B37] dark:text-[#F0E5C9]">
             Community Ayats & Hadith posts
           </h2>
           {overview.recentWisdom.length === 0 ? (
-            <p className="text-sm text-[#787F7A]">No community submissions yet.</p>
+            <p className="text-sm text-[#736553] dark:text-[#A49884]">No community submissions yet.</p>
           ) : (
             <ul className="max-h-[460px] space-y-3 overflow-y-auto pr-1">
               {overview.recentWisdom.map((post) => {
@@ -885,17 +886,17 @@ export function ControlPanel({
                 return (
                   <li
                     key={post.id}
-                    className="rounded-xl border border-[#E2DDD3] bg-[#FAF9F6] p-3.5 dark:border-[#2A343D] dark:bg-[#11161B]"
+                    className="rounded-xl border border-[#D4C3A3] bg-[#FBF6EA] p-3.5 dark:border-[#334137] dark:bg-[#161C18]"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="text-[10px] font-semibold uppercase tracking-wider text-[#1B5E43] dark:text-[#4CA882]">
+                        <p className="text-[10px] font-semibold uppercase tracking-wider text-[#8B6735] dark:text-[#C99F61]">
                           {post.type} · {post.authorName}
                         </p>
-                        <p className="mt-1 text-sm text-[#1F2421] dark:text-[#F2EFE9]">
+                        <p className="mt-1 text-sm text-[#3B3328] dark:text-[#F0E5C9]">
                           {post.translation}
                         </p>
-                        <p className="mt-1 text-xs text-[#787F7A]">{post.source}</p>
+                        <p className="mt-1 text-xs text-[#736553] dark:text-[#A49884]">{post.source}</p>
                       </div>
                       {confirmKey === wKey ? (
                         <div className="flex shrink-0 items-center gap-1.5">
@@ -907,14 +908,14 @@ export function ControlPanel({
                                 'Community post removed.'
                               )
                             }
-                            className="rounded bg-[#9A3412] px-2 py-1 text-xs text-white"
+                            className="rounded bg-[#9B442E] px-2 py-1 text-xs text-[#FBF6EA]"
                           >
                             Confirm
                           </button>
                           <button
                             type="button"
                             onClick={() => setConfirmKey(null)}
-                            className="rounded border border-[#E2DDD3] px-2 py-1 text-xs dark:border-[#2A343D]"
+                            className="rounded border border-[#D4C3A3] px-2 py-1 text-xs text-[#3B3328] dark:border-[#334137] dark:text-[#DED2B8]"
                           >
                             Cancel
                           </button>
@@ -924,7 +925,7 @@ export function ControlPanel({
                           type="button"
                           onClick={() => setConfirmKey(wKey)}
                           aria-label="Remove community post"
-                          className="rounded-lg p-2 text-[#9A3412] hover:bg-[#9A3412]/5 dark:text-[#FBBF24]"
+                          className="rounded-lg p-2 text-[#9B442E] hover:bg-[#9B442E]/10 dark:text-[#F3B59B]"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
@@ -937,12 +938,12 @@ export function ControlPanel({
           )}
         </section>
 
-        <section className="rounded-2xl border border-[#E2DDD3] bg-white p-5 dark:border-[#2A343D] dark:bg-[#182026] sm:p-6">
-          <h2 className="mb-4 font-display text-xl text-[#1F2421] dark:text-[#F2EFE9]">
+        <section className="rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] p-5 dark:border-[#334137] dark:bg-[#1E2620] sm:p-6">
+          <h2 className="mb-4 font-display text-xl text-[#244B37] dark:text-[#F0E5C9]">
             Recent comments & replies
           </h2>
           {overview.recentComments.length === 0 ? (
-            <p className="text-sm text-[#787F7A]">No discussions yet.</p>
+            <p className="text-sm text-[#736553] dark:text-[#A49884]">No discussions yet.</p>
           ) : (
             <ul className="max-h-[460px] space-y-3 overflow-y-auto pr-1">
               {overview.recentComments.map((comment) => {
@@ -950,17 +951,17 @@ export function ControlPanel({
                 return (
                   <li
                     key={comment.id}
-                    className="rounded-xl border border-[#E2DDD3] bg-[#FAF9F6] p-3.5 dark:border-[#2A343D] dark:bg-[#11161B]"
+                    className="rounded-xl border border-[#D4C3A3] bg-[#FBF6EA] p-3.5 dark:border-[#334137] dark:bg-[#161C18]"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
-                        <p className="text-xs font-semibold text-[#1F2421] dark:text-[#F2EFE9]">
+                        <p className="text-xs font-semibold text-[#244B37] dark:text-[#F0E5C9]">
                           {comment.displayName} {comment.parentId ? '· reply' : '· comment'}
                         </p>
-                        <p className="mt-1 break-words text-sm text-[#343A36] dark:text-[#D6DADD]">
+                        <p className="mt-1 break-words text-sm text-[#3B3328] dark:text-[#DED2B8]">
                           {comment.body}
                         </p>
-                        <p className="mt-1 truncate text-[11px] text-[#787F7A]">
+                        <p className="mt-1 truncate text-[11px] text-[#736553] dark:text-[#A49884]">
                           On {comment.storyId}
                         </p>
                       </div>
@@ -974,14 +975,14 @@ export function ControlPanel({
                                 'Comment removed.'
                               )
                             }
-                            className="rounded bg-[#9A3412] px-2 py-1 text-xs text-white"
+                            className="rounded bg-[#9B442E] px-2 py-1 text-xs text-[#FBF6EA]"
                           >
                             Confirm
                           </button>
                           <button
                             type="button"
                             onClick={() => setConfirmKey(null)}
-                            className="rounded border border-[#E2DDD3] px-2 py-1 text-xs dark:border-[#2A343D]"
+                            className="rounded border border-[#D4C3A3] px-2 py-1 text-xs text-[#3B3328] dark:border-[#334137] dark:text-[#DED2B8]"
                           >
                             Cancel
                           </button>
@@ -991,7 +992,7 @@ export function ControlPanel({
                           type="button"
                           onClick={() => setConfirmKey(cKey)}
                           aria-label="Remove comment"
-                          className="rounded-lg p-2 text-[#9A3412] hover:bg-[#9A3412]/5 dark:text-[#FBBF24]"
+                          className="rounded-lg p-2 text-[#9B442E] hover:bg-[#9B442E]/10 dark:text-[#F3B59B]"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
@@ -1005,42 +1006,42 @@ export function ControlPanel({
         </section>
       </div>
 
-      <section className="mt-8 rounded-2xl border border-[#E2DDD3] bg-white p-5 dark:border-[#2A343D] dark:bg-[#182026] sm:p-6">
-        <h2 className="mb-2 font-display text-xl text-[#1F2421] dark:text-[#F2EFE9]">
+      <section className="mt-8 rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] p-5 dark:border-[#334137] dark:bg-[#1E2620] sm:p-6">
+        <h2 className="mb-2 font-display text-xl text-[#244B37] dark:text-[#F0E5C9]">
           Storage and service health
         </h2>
         {overview.stats ? (
           <>
-            <p className="text-sm text-[#5C635E] dark:text-[#A7B0B7]">
+            <p className="text-sm text-[#645847] dark:text-[#B8AC96]">
               Storage mode:{' '}
-              <strong>
+              <strong className="text-[#3B3328] dark:text-[#F0E5C9]">
                 {overview.stats.storageMode === 'neon'
                   ? 'Persistent Neon database'
                   : 'Local development storage'}
               </strong>
             </p>
-            <p className="mt-1 text-sm text-[#5C635E] dark:text-[#A7B0B7]">
+            <p className="mt-1 text-sm text-[#645847] dark:text-[#B8AC96]">
               Estimated database usage:{' '}
               {(overview.stats.estimatedBytes / (1024 * 1024)).toFixed(2)} MB /{' '}
               {(overview.stats.quotaBytes / (1024 * 1024)).toFixed(0)} MB
             </p>
-            <p className="mt-1 text-xs text-[#787F7A]">
+            <p className="mt-1 text-xs text-[#736553] dark:text-[#A49884]">
               Accepted publishers: {Math.max(0, overview.stats.membersCount - 1)} · Quota figures are provider-side reference limits, not billing guarantees.
             </p>
           </>
         ) : (
-          <p className="text-sm text-[#787F7A]">Storage usage is not available.</p>
+          <p className="text-sm text-[#736553] dark:text-[#A49884]">Storage usage is not available.</p>
         )}
       </section>
 
-      <section className="mt-8 rounded-2xl border border-[#E2DDD3] bg-white p-5 dark:border-[#2A343D] dark:bg-[#182026] sm:p-6">
-        <h2 className="mb-4 font-display text-xl text-[#1F2421] dark:text-[#F2EFE9]">
+      <section className="mt-8 rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] p-5 dark:border-[#334137] dark:bg-[#1E2620] sm:p-6">
+        <h2 className="mb-4 font-display text-xl text-[#244B37] dark:text-[#F0E5C9]">
           Published stories ({customStories.length})
         </h2>
         {customStories.length === 0 ? (
-          <p className="text-sm text-[#787F7A]">No custom stories have been published.</p>
+          <p className="text-sm text-[#736553] dark:text-[#A49884]">No custom stories have been published.</p>
         ) : (
-          <ul className="divide-y divide-[#E2DDD3] dark:divide-[#2A343D]">
+          <ul className="divide-y divide-[#D4C3A3] dark:divide-[#334137]">
             {customStories.map((story) => {
               const sKey = `story:${story.id}`;
               return (
@@ -1049,10 +1050,10 @@ export function ControlPanel({
                   className="flex flex-wrap items-center justify-between gap-3 py-3"
                 >
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-[#1F2421] dark:text-[#F2EFE9]">
+                    <p className="text-sm font-medium text-[#244B37] dark:text-[#F0E5C9]">
                       {story.title}
                     </p>
-                    <p className="text-xs text-[#787F7A]">
+                    <p className="text-xs text-[#736553] dark:text-[#A49884]">
                       {story.authorName} · {story.chapters.length} chapters
                     </p>
                   </div>
@@ -1066,14 +1067,14 @@ export function ControlPanel({
                             'Story deleted.'
                           )
                         }
-                        className="rounded bg-[#9A3412] px-2.5 py-1 text-xs text-white"
+                        className="rounded bg-[#9B442E] px-2.5 py-1 text-xs text-[#FBF6EA]"
                       >
                         Confirm
                       </button>
                       <button
                         type="button"
                         onClick={() => setConfirmKey(null)}
-                        className="rounded border border-[#E2DDD3] px-2 py-1 text-xs dark:border-[#2A343D]"
+                        className="rounded border border-[#D4C3A3] px-2 py-1 text-xs text-[#3B3328] dark:border-[#334137] dark:text-[#DED2B8]"
                       >
                         Cancel
                       </button>
@@ -1082,7 +1083,7 @@ export function ControlPanel({
                     <button
                       type="button"
                       onClick={() => setConfirmKey(sKey)}
-                      className="inline-flex items-center gap-1.5 text-xs font-medium text-[#9A3412] hover:underline dark:text-[#FBBF24]"
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-[#9B442E] hover:underline dark:text-[#F3B59B]"
                     >
                       <Trash2 className="h-3.5 w-3.5" /> Delete
                     </button>
@@ -1094,14 +1095,14 @@ export function ControlPanel({
         )}
       </section>
 
-      <section className="mt-8 rounded-2xl border border-[#E2DDD3] bg-white p-5 dark:border-[#2A343D] dark:bg-[#182026] sm:p-6">
-        <h2 className="mb-4 font-display text-xl text-[#1F2421] dark:text-[#F2EFE9]">
+      <section className="mt-8 rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] p-5 dark:border-[#334137] dark:bg-[#1E2620] sm:p-6">
+        <h2 className="mb-4 font-display text-xl text-[#244B37] dark:text-[#F0E5C9]">
           Voice recordings ({voices.length})
         </h2>
         {voices.length === 0 ? (
-          <p className="text-sm text-[#787F7A]">No saved recordings.</p>
+          <p className="text-sm text-[#736553] dark:text-[#A49884]">No saved recordings.</p>
         ) : (
-          <ul className="divide-y divide-[#E2DDD3] dark:divide-[#2A343D]">
+          <ul className="divide-y divide-[#D4C3A3] dark:divide-[#334137]">
             {voices.map((voice) => {
               const vKey = `voice:${voice.id}`;
               return (
@@ -1110,10 +1111,10 @@ export function ControlPanel({
                   className="flex flex-wrap items-center justify-between gap-3 py-3"
                 >
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-[#1F2421] dark:text-[#F2EFE9]">
+                    <p className="text-sm font-medium text-[#244B37] dark:text-[#F0E5C9]">
                       {voice.label}
                     </p>
-                    <p className="text-xs text-[#787F7A]">
+                    <p className="text-xs text-[#736553] dark:text-[#A49884]">
                       {voice.narratorName} · {(voice.fileSize / (1024 * 1024)).toFixed(2)} MB
                     </p>
                   </div>
@@ -1127,14 +1128,14 @@ export function ControlPanel({
                             'Voice recording deleted.'
                           )
                         }
-                        className="rounded bg-[#9A3412] px-2.5 py-1 text-xs text-white"
+                        className="rounded bg-[#9B442E] px-2.5 py-1 text-xs text-[#FBF6EA]"
                       >
                         Confirm
                       </button>
                       <button
                         type="button"
                         onClick={() => setConfirmKey(null)}
-                        className="rounded border border-[#E2DDD3] px-2 py-1 text-xs dark:border-[#2A343D]"
+                        className="rounded border border-[#D4C3A3] px-2 py-1 text-xs text-[#3B3328] dark:border-[#334137] dark:text-[#DED2B8]"
                       >
                         Cancel
                       </button>
@@ -1143,7 +1144,7 @@ export function ControlPanel({
                     <button
                       type="button"
                       onClick={() => setConfirmKey(vKey)}
-                      className="inline-flex items-center gap-1.5 text-xs font-medium text-[#9A3412] hover:underline dark:text-[#FBBF24]"
+                      className="inline-flex items-center gap-1.5 text-xs font-medium text-[#9B442E] hover:underline dark:text-[#F3B59B]"
                     >
                       <Trash2 className="h-3.5 w-3.5" /> Delete
                     </button>
@@ -1155,7 +1156,7 @@ export function ControlPanel({
         )}
       </section>
 
-      <p className="mt-6 text-xs leading-relaxed text-[#787F7A] dark:text-[#88929A]">
+      <p className="mt-6 text-xs leading-relaxed text-[#736553] dark:text-[#A49884]">
         Admin access is checked by the server on every management endpoint. Approved publishers can create stories but cannot approve other people, delete community content, or access this console.
       </p>
     </div>

@@ -6,6 +6,12 @@ import {
   KOLPONA_IMAGES,
   KOLPONA_PRODUCTS,
 } from '@/data/kolponaData';
+import {
+  BotanicalSketchHero,
+  BotanicalSprigDivider,
+  LiquidArtworkFrame,
+  ParticlePortraitFrame,
+} from '@/components/BotanicalEffects';
 
 interface KolponaHomeProps {
   locale: AppLocale;
@@ -28,20 +34,26 @@ export function KolponaHome({
 }: KolponaHomeProps) {
   const isBn = locale === 'bn';
   const featuredProducts = KOLPONA_PRODUCTS.slice(0, 6);
+  const featuredPortrait =
+    KOLPONA_PRODUCTS.find((p) => p.id === 'custom-family-portrait-print') ||
+    KOLPONA_PRODUCTS[2];
 
   return (
     <div className="mx-auto max-w-[1200px] px-4 py-10 sm:px-6 lg:px-8">
-      {/* Section 1: Hero Split */}
-      <section className="grid grid-cols-1 items-stretch gap-8 border-b border-[#DDD0BC] pb-14 lg:grid-cols-12 dark:border-[#3B2E26]">
+      {/* Section 1: Botanical Storybook Hero Split */}
+      <section className="grid grid-cols-1 items-stretch gap-8 pb-14 lg:grid-cols-12">
         <div className="flex flex-col justify-center lg:col-span-6">
-          <p className="font-ui text-xs font-medium tracking-wide text-[#A95F43] dark:text-[#D6AD68]">
-            {isBn
-              ? 'কল্পনা · সোর্ড হল-এর একটি সৃজনশীল স্টুডিও'
-              : 'কল্পনা · An independent creative studio by Sword Hall'}
-          </p>
+          <div className="flex items-end justify-between gap-4">
+            <p className="font-ui text-xs font-medium tracking-wide text-[#244B37] dark:text-[#879A78]">
+              {isBn
+                ? 'কল্পনা · সোর্ড হল-এর একটি সৃজনশীল স্টুডিও'
+                : 'কল্পনা · An independent creative studio by Sword Hall'}
+            </p>
+            <BotanicalSketchHero className="hidden h-16 w-44 shrink-0 sm:block" />
+          </div>
 
           <h1
-            className={`mt-4 text-4xl leading-[1.12] font-normal tracking-tight text-balance text-[#2C1F18] sm:text-5xl dark:text-[#F4EBDD] ${
+            className={`mt-4 text-4xl leading-[1.12] font-normal tracking-tight text-balance text-[#244B37] sm:text-5xl dark:text-[#F0E5C9] ${
               isBn ? 'font-bengali' : 'font-display'
             }`}
           >
@@ -51,7 +63,7 @@ export function KolponaHome({
           </h1>
 
           <p
-            className={`mt-5 max-w-xl text-base leading-relaxed text-[#5E4A3E] sm:text-lg dark:text-[#D7C8B5] ${
+            className={`mt-5 max-w-xl text-base leading-relaxed text-[#3B3328] sm:text-lg dark:text-[#DED2B8] ${
               isBn ? 'font-bengali' : 'font-prose'
             }`}
           >
@@ -64,7 +76,7 @@ export function KolponaHome({
             <button
               type="button"
               onClick={() => onSelectDepartment('stories')}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#A95F43] px-6 py-2.5 text-sm font-medium text-[#FFFDF9] whitespace-nowrap shrink-0 transition-colors hover:bg-[#8E4C34] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#A95F43]"
+              className="btn-organic inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#244B37] px-6 py-2.5 text-sm font-medium text-[#F0E5C9] whitespace-nowrap shrink-0 hover:bg-[#1B3A2A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#244B37] dark:bg-[#3A6F52] dark:hover:bg-[#2E5B43]"
             >
               <span>{isBn ? 'কল্পনা ঘুরে দেখুন' : 'Explore Collection'}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -73,14 +85,14 @@ export function KolponaHome({
             <button
               type="button"
               onClick={onOpenCustomOrder}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#CBBBA3] bg-[#FAF5EC] px-5 py-2.5 text-sm font-medium text-[#49372D] whitespace-nowrap shrink-0 transition-colors hover:bg-[#EFE3D0] dark:border-[#3B2E26] dark:bg-[#251D18] dark:text-[#F4EBDD] dark:hover:bg-[#312620]"
+              className="btn-organic inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#B18A52]/70 bg-[#F7EFE0] px-5 py-2.5 text-sm font-medium text-[#3B3328] whitespace-nowrap shrink-0 hover:bg-[#E6D7B6] dark:border-[#C99F61]/50 dark:bg-[#1E2620] dark:text-[#F0E5C9] dark:hover:bg-[#27322A]"
             >
-              <Sparkles className="h-4 w-4 text-[#A95F43] dark:text-[#D6AD68]" aria-hidden="true" />
+              <Sparkles className="h-4 w-4 text-[#B18A52] dark:text-[#C99F61]" aria-hidden="true" />
               <span>{isBn ? 'কাস্টম অর্ডার করুন' : 'Request Custom Creation'}</span>
             </button>
           </div>
 
-          <p className="font-ui mt-6 text-xs text-[#6E5A4F] dark:text-[#B9A795]">
+          <p className="font-ui mt-6 text-xs text-[#645847] dark:text-[#B8AC96]">
             {isBn
               ? 'গল্প · অলংকরণ · বাঁশ · কাঠ · কাস্টম উপহার · বিকাশ, নগদ ও ক্যাশ অন ডেলিভারি'
               : 'Stories · Art · Bamboo · Wood · Custom Gifts · BDT pricing with bKash, Nagad & COD'}
@@ -88,7 +100,7 @@ export function KolponaHome({
         </div>
 
         <div className="lg:col-span-6">
-          <div className="relative h-full min-h-[300px] overflow-hidden rounded-2xl border border-[#DDD0BC] bg-[#EFE3D0] dark:border-[#3B2E26] dark:bg-[#251D18]">
+          <LiquidArtworkFrame className="h-full min-h-[300px] rounded-2xl border border-[#D4C3A3] bg-[#E6D7B6] shadow-sm dark:border-[#334137] dark:bg-[#1E2620]">
             <img
               src={KOLPONA_IMAGES.heroStudio}
               alt={
@@ -97,21 +109,23 @@ export function KolponaHome({
                   : 'Kolpona creative studio desk with watercolor storybook, woven bamboo lamp, and engraved wooden box'
               }
               referrerPolicy="no-referrer"
-              className="h-full w-full object-cover lg:h-full"
+              className="h-full w-full object-cover"
             />
-          </div>
+          </LiquidArtworkFrame>
         </div>
       </section>
 
+      <BotanicalSprigDivider />
+
       {/* Section 2: Four Creative Departments */}
-      <section className="border-b border-[#DDD0BC] py-14 dark:border-[#3B2E26]">
+      <section className="py-14">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="font-ui text-xs font-medium text-[#64765B] dark:text-[#9BB090]">
+            <p className="font-ui text-xs font-medium text-[#516446] dark:text-[#879A78]">
               {isBn ? 'চারটি সৃজনশীল বিভাগ' : 'Four Craft & Story Departments'}
             </p>
             <h2
-              className={`mt-2 text-2xl font-normal text-[#2C1F18] sm:text-3xl dark:text-[#F4EBDD] ${
+              className={`mt-2 text-2xl font-normal text-[#244B37] sm:text-3xl dark:text-[#F0E5C9] ${
                 isBn ? 'font-bengali' : 'font-display'
               }`}
             >
@@ -121,9 +135,9 @@ export function KolponaHome({
           <button
             type="button"
             onClick={onOpenStories}
-            className="inline-flex min-h-[40px] items-center gap-2 text-sm font-medium text-[#A95F43] underline underline-offset-4 hover:text-[#8E4C34] dark:text-[#D6AD68]"
+            className="btn-organic inline-flex min-h-[40px] items-center gap-2 text-sm font-medium text-[#244B37] underline underline-offset-4 decoration-[#B18A52] hover:text-[#1B3A2A] dark:text-[#879A78]"
           >
-            <BookOpen className="h-4 w-4" aria-hidden="true" />
+            <BookOpen className="h-4 w-4 text-[#B18A52] dark:text-[#C99F61]" aria-hidden="true" />
             <span>{isBn ? 'ডিজিটাল গল্প ও অডিও লাইব্রেরি পড়ুন' : 'Open Interactive Story & Audio Reader'}</span>
           </button>
         </div>
@@ -134,9 +148,9 @@ export function KolponaHome({
               key={dept.id}
               type="button"
               onClick={() => onSelectDepartment(dept.id)}
-              className="group flex flex-col overflow-hidden rounded-xl border border-[#DDD0BC] bg-[#FAF5EC] text-left transition-transform duration-200 hover:-translate-y-0.5 dark:border-[#3B2E26] dark:bg-[#251D18]"
+              className="paper-card group flex flex-col overflow-hidden rounded-xl border border-[#D4C3A3] bg-[#F7EFE0] text-left dark:border-[#334137] dark:bg-[#1E2620]"
             >
-              <div className="aspect-[4/3] w-full overflow-hidden border-b border-[#DDD0BC] bg-[#EFE3D0] dark:border-[#3B2E26] dark:bg-[#1B1512]">
+              <div className="aspect-[4/3] w-full overflow-hidden border-b border-[#D4C3A3] bg-[#E6D7B6] dark:border-[#334137] dark:bg-[#161C18]">
                 <img
                   src={dept.image}
                   alt={isBn ? dept.titleBn : dept.titleEn}
@@ -145,26 +159,26 @@ export function KolponaHome({
                 />
               </div>
               <div className="flex flex-1 flex-col p-5">
-                <p className="font-ui text-xs text-[#6E5A4F] tabular-nums dark:text-[#B9A795]">
+                <p className="font-ui text-xs font-medium text-[#8B6735] tabular-nums dark:text-[#C99F61]">
                   {dept.index}
                 </p>
                 <h3
-                  className={`mt-1 text-lg font-medium text-[#2C1F18] dark:text-[#F4EBDD] ${
+                  className={`mt-1 text-lg font-medium text-[#244B37] dark:text-[#F0E5C9] ${
                     isBn ? 'font-bengali' : 'font-display'
                   }`}
                 >
                   {isBn ? dept.titleBn : dept.titleEn}
                 </h3>
                 <p
-                  className={`mt-2 flex-1 text-sm leading-relaxed text-[#5E4A3E] dark:text-[#D7C8B5] ${
+                  className={`mt-2 flex-1 text-sm leading-relaxed text-[#3B3328] dark:text-[#DED2B8] ${
                     isBn ? 'font-bengali' : 'font-ui'
                   }`}
                 >
                   {isBn ? dept.summaryBn : dept.summaryEn}
                 </p>
-                <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-[#A95F43] dark:text-[#D6AD68]">
+                <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-[#244B37] dark:text-[#879A78]">
                   <span>{isBn ? 'পণ্য দেখুন' : 'Browse works'}</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  <ArrowRight className="h-3.5 w-3.5 text-[#B18A52]" aria-hidden="true" />
                 </span>
               </div>
             </button>
@@ -172,15 +186,17 @@ export function KolponaHome({
         </div>
       </section>
 
+      <BotanicalSprigDivider />
+
       {/* Section 3: Signature Collection Grid */}
-      <section className="border-b border-[#DDD0BC] py-14 dark:border-[#3B2E26]">
+      <section className="py-14">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="font-ui text-xs font-medium text-[#64765B] dark:text-[#9BB090]">
+            <p className="font-ui text-xs font-medium text-[#516446] dark:text-[#879A78]">
               {isBn ? 'কল্পনার বিশেষ সংগ্রহ' : 'Signature Creations'}
             </p>
             <h2
-              className={`mt-2 text-2xl font-normal text-[#2C1F18] sm:text-3xl dark:text-[#F4EBDD] ${
+              className={`mt-2 text-2xl font-normal text-[#244B37] sm:text-3xl dark:text-[#F0E5C9] ${
                 isBn ? 'font-bengali' : 'font-display'
               }`}
             >
@@ -197,9 +213,9 @@ export function KolponaHome({
             return (
               <article
                 key={product.id}
-                className="group flex flex-col overflow-hidden rounded-xl border border-[#DDD0BC] bg-[#FAF5EC] transition-transform duration-200 hover:-translate-y-0.5 dark:border-[#3B2E26] dark:bg-[#251D18]"
+                className="paper-card group flex flex-col overflow-hidden rounded-xl border border-[#D4C3A3] bg-[#F7EFE0] dark:border-[#334137] dark:bg-[#1E2620]"
               >
-                <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-[#DDD0BC] bg-[#EFE3D0] dark:border-[#3B2E26] dark:bg-[#1B1512]">
+                <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-[#D4C3A3] bg-[#E6D7B6] dark:border-[#334137] dark:bg-[#161C18]">
                   <button
                     type="button"
                     onClick={() => onSelectProduct(product)}
@@ -221,10 +237,10 @@ export function KolponaHome({
                         ? `Remove ${isBn ? product.nameBn : product.nameEn} from wishlist`
                         : `Save ${isBn ? product.nameBn : product.nameEn} to wishlist`
                     }
-                    className={`absolute top-3 right-3 inline-flex h-9 w-9 items-center justify-center rounded-full border shadow-sm backdrop-blur-xs transition-all hover:scale-105 ${
+                    className={`btn-organic absolute top-3 right-3 inline-flex h-9 w-9 items-center justify-center rounded-lg border shadow-sm backdrop-blur-xs ${
                       wishlisted
-                        ? 'border-[#A95F43]/30 bg-[#FFFDF9]/95 text-[#A95F43] dark:border-[#D6AD68]/40 dark:bg-[#1B1512]/95 dark:text-[#D6AD68]'
-                        : 'border-[#DDD0BC]/80 bg-[#FFFDF9]/90 text-[#5E4A3E] hover:text-[#A95F43] dark:border-[#3B2E26] dark:bg-[#1B1512]/85 dark:text-[#C5B4A0] dark:hover:text-[#D6AD68]'
+                        ? 'border-[#B18A52] bg-[#FBF6EA]/95 text-[#B18A52] dark:border-[#C99F61] dark:bg-[#161C18]/95 dark:text-[#C99F61]'
+                        : 'border-[#D4C3A3]/90 bg-[#FBF6EA]/90 text-[#645847] hover:text-[#244B37] dark:border-[#334137] dark:bg-[#161C18]/85 dark:text-[#B8AC96] dark:hover:text-[#F0E5C9]'
                     }`}
                   >
                     <Heart
@@ -234,72 +250,112 @@ export function KolponaHome({
                   </button>
                 </div>
 
-              <div className="flex flex-1 flex-col justify-between p-6">
-                <div>
-                  <p className="font-ui text-xs text-[#6E5A4F] dark:text-[#B9A795]">
-                    {product.collectionName || product.department}
-                    <span className="mx-1.5" aria-hidden="true">·</span>
-                    <span>
-                      {product.availability === 'ready-stock'
-                        ? isBn
-                          ? 'স্টকে আছে'
-                          : 'In Stock'
-                        : isBn
-                        ? 'অর্ডারে তৈরি'
-                        : 'Made to Order'}
-                    </span>
-                  </p>
-                  <h3
-                    className={`mt-2 text-lg font-medium text-[#2C1F18] dark:text-[#F4EBDD] ${
-                      isBn ? 'font-bengali' : 'font-display'
-                    }`}
-                  >
-                    {isBn ? product.nameBn : product.nameEn}
-                  </h3>
-                  <p className="mt-1.5 line-clamp-2 text-sm text-[#5E4A3E] dark:text-[#D7C8B5]">
-                    {isBn ? product.subtitleBn : product.subtitleEn}
-                  </p>
-                </div>
-
-                <div className="mt-5 flex items-center justify-between gap-3 border-t border-[#DDD0BC] pt-4 dark:border-[#3B2E26]">
+                <div className="flex flex-1 flex-col justify-between p-6">
                   <div>
-                    <p className="font-ui text-base font-semibold text-[#2C1F18] tabular-nums dark:text-[#F4EBDD]">
-                      {product.isStartingPrice && (
-                        <span className="mr-1 text-xs font-normal text-[#6E5A4F] dark:text-[#B9A795]">
-                          {isBn ? 'শুরু' : 'From'}
-                        </span>
-                      )}
-                      {formatBdt(product.priceBdt, locale)}
+                    <p className="font-ui text-xs text-[#645847] dark:text-[#B8AC96]">
+                      {product.collectionName || product.department}
+                      <span className="mx-1.5 text-[#B18A52]" aria-hidden="true">·</span>
+                      <span>
+                        {product.availability === 'ready-stock'
+                          ? isBn
+                            ? 'স্টকে আছে'
+                            : 'In Stock'
+                          : isBn
+                          ? 'অর্ডারে তৈরি'
+                          : 'Made to Order'}
+                      </span>
                     </p>
-                    <p className="font-ui text-xs text-[#6E5A4F] dark:text-[#B9A795]">
-                      {isBn ? product.leadTimeBn : product.leadTimeEn}
+                    <h3
+                      className={`mt-2 text-lg font-medium text-[#244B37] dark:text-[#F0E5C9] ${
+                        isBn ? 'font-bengali' : 'font-display'
+                      }`}
+                    >
+                      {isBn ? product.nameBn : product.nameEn}
+                    </h3>
+                    <p className="mt-1.5 line-clamp-2 text-sm text-[#3B3328] dark:text-[#DED2B8]">
+                      {isBn ? product.subtitleBn : product.subtitleEn}
                     </p>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => onSelectProduct(product)}
-                    className="inline-flex min-h-[40px] items-center rounded-lg bg-[#A95F43] px-4 py-2 text-xs font-medium text-[#FFFDF9] whitespace-nowrap shrink-0 transition-colors hover:bg-[#8E4C34]"
-                  >
-                    {isBn ? 'বিস্তারিত ও অর্ডার' : 'View & Order'}
-                  </button>
+                  <div className="mt-5 flex items-center justify-between gap-3 border-t border-[#D4C3A3] pt-4 dark:border-[#334137]">
+                    <div>
+                      <p className="font-ui text-base font-semibold text-[#3B3328] tabular-nums dark:text-[#F0E5C9]">
+                        {product.isStartingPrice && (
+                          <span className="mr-1 text-xs font-normal text-[#645847] dark:text-[#B8AC96]">
+                            {isBn ? 'শুরু' : 'From'}
+                          </span>
+                        )}
+                        {formatBdt(product.priceBdt, locale)}
+                      </p>
+                      <p className="font-ui text-xs text-[#645847] dark:text-[#B8AC96]">
+                        {isBn ? product.leadTimeBn : product.leadTimeEn}
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => onSelectProduct(product)}
+                      className="btn-organic inline-flex min-h-[40px] items-center rounded-lg bg-[#244B37] px-4 py-2 text-xs font-medium text-[#F0E5C9] whitespace-nowrap shrink-0 hover:bg-[#1B3A2A] dark:bg-[#3A6F52] dark:hover:bg-[#2E5B43]"
+                    >
+                      {isBn ? 'বিস্তারিত ও অর্ডার' : 'View & Order'}
+                    </button>
+                  </div>
                 </div>
-              </div>
-            </article>
+              </article>
             );
           })}
         </div>
+
+        {/* Special Featured Artwork Spotlight with Particle Dissolve */}
+        <div className="paper-card mt-10 grid grid-cols-1 overflow-hidden rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] lg:grid-cols-12 dark:border-[#334137] dark:bg-[#1E2620]">
+          <ParticlePortraitFrame
+            src={featuredPortrait.image}
+            alt={isBn ? featuredPortrait.nameBn : featuredPortrait.nameEn}
+            className="aspect-[16/10] w-full border-b border-[#D4C3A3] bg-[#E6D7B6] lg:col-span-5 lg:aspect-auto lg:border-r lg:border-b-0 dark:border-[#334137] dark:bg-[#161C18]"
+          />
+          <div className="flex flex-col justify-center p-7 sm:p-9 lg:col-span-7">
+            <p className="font-ui text-xs font-medium text-[#8B6735] dark:text-[#C99F61]">
+              {isBn ? 'নির্বাচিত স্টুডিও পোর্ট্রেট' : 'Featured Sketchbook Portrait'}
+            </p>
+            <h3
+              className={`mt-2 text-2xl font-normal text-[#244B37] dark:text-[#F0E5C9] ${
+                isBn ? 'font-bengali' : 'font-display'
+              }`}
+            >
+              {isBn ? featuredPortrait.nameBn : featuredPortrait.nameEn}
+            </h3>
+            <p className="font-prose mt-3 text-sm leading-relaxed text-[#3B3328] dark:text-[#DED2B8]">
+              {isBn ? featuredPortrait.descriptionBn : featuredPortrait.descriptionEn}
+            </p>
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => onSelectProduct(featuredPortrait)}
+                className="btn-organic inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-[#244B37] px-5 py-2 text-xs font-medium text-[#F0E5C9] hover:bg-[#1B3A2A] dark:bg-[#3A6F52] dark:hover:bg-[#2E5B43]"
+              >
+                <span>{isBn ? 'পোর্ট্রেট দেখুন' : 'Explore Portrait Edition'}</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+              <span className="font-ui text-xs text-[#645847] tabular-nums dark:text-[#B8AC96]">
+                {formatBdt(featuredPortrait.priceBdt, locale)} ·{' '}
+                {isBn ? featuredPortrait.leadTimeBn : featuredPortrait.leadTimeEn}
+              </span>
+            </div>
+          </div>
+        </div>
       </section>
+
+      <BotanicalSprigDivider />
 
       {/* Section 4: Dual Studio Advantage (Illustration + Physical Craft + Preserved Story Reader) */}
       <section className="py-14">
-        <div className="grid grid-cols-1 gap-8 rounded-2xl border border-[#DDD0BC] bg-[#FAF5EC] p-8 sm:p-10 lg:grid-cols-12 dark:border-[#3B2E26] dark:bg-[#251D18]">
+        <div className="grid grid-cols-1 gap-8 rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] p-8 sm:p-10 lg:grid-cols-12 dark:border-[#334137] dark:bg-[#1E2620]">
           <div className="lg:col-span-7">
-            <p className="font-ui text-xs font-medium text-[#64765B] dark:text-[#9BB090]">
+            <p className="font-ui text-xs font-medium text-[#516446] dark:text-[#879A78]">
               {isBn ? 'কেন কল্পনা অনন্য' : 'The Kolpona Advantage'}
             </p>
             <h2
-              className={`mt-2 text-2xl font-normal text-[#2C1F18] sm:text-3xl dark:text-[#F4EBDD] ${
+              className={`mt-2 text-2xl font-normal text-[#244B37] sm:text-3xl dark:text-[#F0E5C9] ${
                 isBn ? 'font-bengali' : 'font-display'
               }`}
             >
@@ -308,7 +364,7 @@ export function KolponaHome({
                 : 'Personal stories you can read aloud—and hold in your hands'}
             </h2>
             <p
-              className={`mt-4 max-w-2xl text-sm leading-relaxed text-[#5E4A3E] sm:text-base dark:text-[#D7C8B5] ${
+              className={`mt-4 max-w-2xl text-sm leading-relaxed text-[#3B3328] sm:text-base dark:text-[#DED2B8] ${
                 isBn ? 'font-bengali' : 'font-prose'
               }`}
             >
@@ -320,7 +376,7 @@ export function KolponaHome({
               <button
                 type="button"
                 onClick={onOpenStories}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[#64765B] px-5 py-2 text-sm font-medium text-[#FFFDF9] whitespace-nowrap shrink-0 transition-colors hover:bg-[#52624A]"
+                className="btn-organic inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[#244B37] px-5 py-2 text-sm font-medium text-[#F0E5C9] whitespace-nowrap shrink-0 hover:bg-[#1B3A2A] dark:bg-[#3A6F52] dark:hover:bg-[#2E5B43]"
               >
                 <BookOpen className="h-4 w-4" aria-hidden="true" />
                 <span>{isBn ? 'গল্প ও অডিও স্টুডিও খুলুন' : 'Read Illustrated Stories'}</span>
@@ -328,19 +384,19 @@ export function KolponaHome({
               <button
                 type="button"
                 onClick={onOpenCustomOrder}
-                className="inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#CBBBA3] bg-transparent px-5 py-2 text-sm font-medium text-[#49372D] whitespace-nowrap shrink-0 transition-colors hover:bg-[#EFE3D0] dark:border-[#3B2E26] dark:text-[#F4EBDD] dark:hover:bg-[#312620]"
+                className="btn-organic inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#B18A52]/70 bg-[#FBF6EA] px-5 py-2 text-sm font-medium text-[#3B3328] whitespace-nowrap shrink-0 hover:bg-[#E6D7B6] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9] dark:hover:bg-[#27322A]"
               >
                 <span>{isBn ? 'নিজের আইডিয়া পাঠান' : 'Share Your Gift Idea'}</span>
               </button>
             </div>
           </div>
 
-          <div className="flex flex-col justify-between gap-4 border-t border-[#DDD0BC] pt-6 lg:col-span-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8 dark:border-[#3B2E26]">
+          <div className="flex flex-col justify-between gap-4 border-t border-[#D4C3A3] pt-6 lg:col-span-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8 dark:border-[#334137]">
             <div>
-              <p className="font-ui text-xs font-medium text-[#A95F43] dark:text-[#D6AD68]">
+              <p className="font-ui text-xs font-medium text-[#8B6735] dark:text-[#C99F61]">
                 {isBn ? 'বাংলাদেশ অর্ডার ও ডেলিভারি' : 'Ordering Across Bangladesh'}
               </p>
-              <ul className="mt-3 space-y-2.5 text-sm text-[#49372D] dark:text-[#E7D8C5]">
+              <ul className="mt-3 space-y-2.5 text-sm text-[#3B3328] dark:text-[#DED2B8]">
                 <li>
                   {isBn
                     ? '· বিকাশ, নগদ, ব্যাংক ট্রান্সফার ও ক্যাশ অন ডেলিভারি সুবিধা'
@@ -358,7 +414,7 @@ export function KolponaHome({
                 </li>
               </ul>
             </div>
-            <p className="font-ui text-xs text-[#6E5A4F] dark:text-[#B9A795]">
+            <p className="font-ui text-xs text-[#645847] dark:text-[#B8AC96]">
               {isBn
                 ? 'মূল প্রতিষ্ঠান: সোর্ড হল · kolpona.swordhall.tech'
                 : 'Parent studio: Sword Hall · kolpona.swordhall.tech'}

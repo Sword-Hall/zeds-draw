@@ -139,20 +139,23 @@ export function KolponaCartDrawer({
     }
   };
 
+  const compactInputClass =
+    'min-h-[38px] w-full rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3 text-xs text-[#3B3328] placeholder:text-[#736553]/70 focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9] dark:focus:border-[#879A78]';
+
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-label="Order bag and checkout"
-      className="fixed inset-0 z-50 flex justify-end bg-black/45 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex justify-end bg-[#161C18]/55 backdrop-blur-xs"
     >
-      <div className="flex h-full w-full max-w-[460px] flex-col border-l border-[#DDD0BC] bg-[#FAF5EC] shadow-2xl dark:border-[#3B2E26] dark:bg-[#251D18]">
+      <div className="flex h-full w-full max-w-[460px] flex-col border-l border-[#D4C3A3] bg-[#F7EFE0] shadow-2xl dark:border-[#334137] dark:bg-[#1E2620]">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-[#DDD0BC] px-6 py-4 dark:border-[#3B2E26]">
+        <div className="flex items-center justify-between border-b border-[#D4C3A3] px-6 py-4 dark:border-[#334137]">
           <div className="flex items-center gap-2.5">
-            <ShoppingBag className="h-5 w-5 text-[#A95F43] dark:text-[#D6AD68]" aria-hidden="true" />
+            <ShoppingBag className="h-5 w-5 text-[#244B37] dark:text-[#C99F61]" aria-hidden="true" />
             <h2
-              className={`text-lg font-medium text-[#2C1F18] dark:text-[#F4EBDD] ${
+              className={`text-lg font-medium text-[#244B37] dark:text-[#F0E5C9] ${
                 isBn ? 'font-bengali' : 'font-display'
               }`}
             >
@@ -166,7 +169,7 @@ export function KolponaCartDrawer({
               onClose();
             }}
             aria-label="Close bag"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#5E4A3E] hover:bg-[#EFE3D0] dark:text-[#D7C8B5] dark:hover:bg-[#1B1512]"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#645847] hover:bg-[#E6D7B6] dark:text-[#DED2B8] dark:hover:bg-[#161C18]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -177,17 +180,17 @@ export function KolponaCartDrawer({
           {confirmedRef ? (
             <div className="py-10 text-center">
               <CheckCircle2
-                className="mx-auto h-12 w-12 text-[#64765B] dark:text-[#9BB090]"
+                className="mx-auto h-12 w-12 text-[#244B37] dark:text-[#879A78]"
                 aria-hidden="true"
               />
-              <h3 className="font-display mt-4 text-xl text-[#2C1F18] dark:text-[#F4EBDD]">
+              <h3 className="font-display mt-4 text-xl text-[#244B37] dark:text-[#F0E5C9]">
                 {isBn ? 'অর্ডার নিশ্চিত হয়েছে' : 'Order Received'}
               </h3>
-              <p className="mt-2 text-xs text-[#6E5A4F] tabular-nums dark:text-[#B9A795]">
+              <p className="mt-2 text-xs text-[#736553] tabular-nums dark:text-[#B8AC96]">
                 {isBn ? 'রেফারেন্স নম্বর:' : 'Order Reference:'}{' '}
-                <strong className="text-[#2C1F18] dark:text-[#F4EBDD]">{confirmedRef}</strong>
+                <strong className="text-[#3B3328] dark:text-[#F0E5C9]">{confirmedRef}</strong>
               </p>
-              <p className="mt-3 text-sm leading-relaxed text-[#5E4A3E] dark:text-[#D7C8B5]">
+              <p className="mt-3 text-sm leading-relaxed text-[#645847] dark:text-[#DED2B8]">
                 {isBn
                   ? `আমাদের টিম শীঘ্রই ${phone || user?.email}-এ কল বা মেসেজের মাধ্যমে ${paymentMethod} পেমেন্ট ও ডেলিভারি নিশ্চিত করবে।`
                   : `Our team will confirm stock/personalization and share ${paymentMethod} payment instructions to ${phone || user?.email} shortly.`}
@@ -198,17 +201,17 @@ export function KolponaCartDrawer({
                   setConfirmedRef(null);
                   onClose();
                 }}
-                className="mt-6 inline-flex min-h-[40px] items-center rounded-lg bg-[#A95F43] px-5 py-2 text-xs font-medium text-[#FFFDF9]"
+                className="btn-organic mt-6 inline-flex min-h-[40px] items-center rounded-lg bg-[#244B37] px-5 py-2 text-xs font-medium text-[#F7EFE0] hover:bg-[#1B3A2A] dark:bg-[#3A6F52] dark:hover:bg-[#2E5A42]"
               >
                 {isBn ? 'কেনাকাটা চালিয়ে যান' : 'Continue Browsing'}
               </button>
             </div>
           ) : enriched.length === 0 ? (
             <div className="py-16 text-center">
-              <p className="font-display text-lg text-[#2C1F18] dark:text-[#F4EBDD]">
+              <p className="font-display text-lg text-[#244B37] dark:text-[#F0E5C9]">
                 {isBn ? 'আপনার ব্যাগ এখন খালি' : 'Your bag is empty'}
               </p>
-              <p className="mt-2 text-sm text-[#5E4A3E] dark:text-[#D7C8B5]">
+              <p className="mt-2 text-sm text-[#645847] dark:text-[#DED2B8]">
                 {isBn
                   ? 'শপ থেকে গল্পের বই, বাঁশের আলো বা কাঠের স্মৃতির বাক্স যোগ করুন।'
                   : 'Add handcrafted bamboo lighting, wooden boxes, or custom storybooks from the shop.'}
@@ -216,56 +219,59 @@ export function KolponaCartDrawer({
             </div>
           ) : (
             <div className="space-y-6">
-              <ul className="divide-y divide-[#DDD0BC] dark:divide-[#3B2E26]">
+              <ul className="divide-y divide-[#D4C3A3] dark:divide-[#334137]">
                 {enriched.map(({ product, quantity, selectedOption, personalizationNote, idx }) => (
                   <li key={`${product!.id}-${idx}`} className="flex gap-3.5 py-4 first:pt-0">
                     <img
                       src={product!.image}
                       alt={isBn ? product!.nameBn : product!.nameEn}
-                      className="h-18 w-18 shrink-0 rounded-lg border border-[#DDD0BC] object-cover dark:border-[#3B2E26]"
+                      referrerPolicy="no-referrer"
+                      className="h-18 w-18 shrink-0 rounded-lg border border-[#D4C3A3] object-cover dark:border-[#334137]"
                     />
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-sm font-medium text-[#2C1F18] dark:text-[#F4EBDD]">
+                      <p className="truncate text-sm font-medium text-[#3B3328] dark:text-[#F0E5C9]">
                         {isBn ? product!.nameBn : product!.nameEn}
                       </p>
-                      <p className="mt-0.5 text-xs text-[#6E5A4F] dark:text-[#B9A795]">
+                      <p className="mt-0.5 text-xs text-[#736553] dark:text-[#B8AC96]">
                         {selectedOption}
                       </p>
                       {personalizationNote && (
-                        <p className="mt-1 text-xs italic text-[#64765B] dark:text-[#9BB090]">
+                        <p className="mt-1 text-xs italic text-[#516446] dark:text-[#879A78]">
                           “{personalizationNote}”
                         </p>
                       )}
                       <div className="mt-2.5 flex items-center justify-between">
-                        <div className="inline-flex items-center rounded-md border border-[#DDD0BC] bg-[#FFFDF9] dark:border-[#3B2E26] dark:bg-[#1B1512]">
+                        <div className="inline-flex items-center rounded-md border border-[#D4C3A3] bg-[#FBF6EA] dark:border-[#334137] dark:bg-[#161C18]">
                           <button
                             type="button"
                             onClick={() => onUpdateQty(idx, -1)}
                             aria-label="Decrease quantity"
-                            className="px-2 py-1 text-[#49372D] dark:text-[#F4EBDD]"
+                            className="px-2 py-1 text-[#3B3328] dark:text-[#F0E5C9]"
                           >
                             <Minus className="h-3 w-3" />
                           </button>
-                          <span className="px-2 text-xs font-medium tabular-nums">{quantity}</span>
+                          <span className="px-2 text-xs font-medium tabular-nums text-[#3B3328] dark:text-[#F0E5C9]">
+                            {quantity}
+                          </span>
                           <button
                             type="button"
                             onClick={() => onUpdateQty(idx, 1)}
                             aria-label="Increase quantity"
-                            className="px-2 py-1 text-[#49372D] dark:text-[#F4EBDD]"
+                            className="px-2 py-1 text-[#3B3328] dark:text-[#F0E5C9]"
                           >
                             <Plus className="h-3 w-3" />
                           </button>
                         </div>
 
                         <div className="flex items-center gap-3">
-                          <span className="text-xs font-semibold tabular-nums text-[#2C1F18] dark:text-[#F4EBDD]">
+                          <span className="text-xs font-semibold tabular-nums text-[#244B37] dark:text-[#F0E5C9]">
                             {formatBdt(product!.priceBdt * quantity, locale)}
                           </span>
                           <button
                             type="button"
                             onClick={() => onRemoveItem(idx)}
                             aria-label="Remove item"
-                            className="text-[#A95F43] hover:opacity-75"
+                            className="text-[#9B442E] hover:opacity-75 dark:text-[#F3B59B]"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -277,19 +283,19 @@ export function KolponaCartDrawer({
               </ul>
 
               {/* Totals */}
-              <div className="space-y-2 border-t border-b border-[#DDD0BC] py-4 text-xs dark:border-[#3B2E26]">
-                <div className="flex justify-between text-[#5E4A3E] dark:text-[#D7C8B5]">
+              <div className="space-y-2 border-t border-b border-[#D4C3A3] py-4 text-xs dark:border-[#334137]">
+                <div className="flex justify-between text-[#645847] dark:text-[#DED2B8]">
                   <span>{isBn ? 'পণ্যের মূল্য' : 'Subtotal'}</span>
                   <span className="font-medium tabular-nums">{formatBdt(subtotal, locale)}</span>
                 </div>
-                <div className="flex justify-between text-[#5E4A3E] dark:text-[#D7C8B5]">
+                <div className="flex justify-between text-[#645847] dark:text-[#DED2B8]">
                   <span>
                     {isBn ? 'ডেলিভারি চার্জ' : 'Delivery'}
                     {freeShipping && (isBn ? ' (৳৩,৫০০+ ফ্রি)' : ' (Free over ৳3,500)')}
                   </span>
                   <span className="font-medium tabular-nums">{formatBdt(deliveryFee, locale)}</span>
                 </div>
-                <div className="flex justify-between pt-1 text-sm font-semibold text-[#2C1F18] dark:text-[#F4EBDD]">
+                <div className="flex justify-between pt-1 text-sm font-semibold text-[#244B37] dark:text-[#F0E5C9]">
                   <span>{isBn ? 'সর্বমোট' : 'Total'}</span>
                   <span className="tabular-nums">{formatBdt(total, locale)}</span>
                 </div>
@@ -298,13 +304,13 @@ export function KolponaCartDrawer({
               {/* Checkout Form */}
               <form onSubmit={handleCheckout} className="space-y-3.5">
                 {error && (
-                  <p className="rounded-lg bg-[#A95F43]/15 px-3 py-2 text-xs text-[#8E4C34]">
+                  <p className="rounded-lg bg-[#9B442E]/12 px-3 py-2 text-xs text-[#9B442E] dark:text-[#F3B59B]">
                     {error}
                   </p>
                 )}
 
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-[#49372D] dark:text-[#E7D8C5]">
+                  <label className="mb-1 block text-xs font-medium text-[#3B3328] dark:text-[#DED2B8]">
                     {isBn ? 'গ্রাহকের নাম *' : 'Full Name *'}
                   </label>
                   <input
@@ -312,13 +318,13 @@ export function KolponaCartDrawer({
                     required
                     value={customerName}
                     onChange={(e) => setCustomerName(e.target.value)}
-                    className="min-h-[38px] w-full rounded-lg border border-[#DDD0BC] bg-[#FFFDF9] px-3 text-xs text-[#2C1F18] dark:border-[#3B2E26] dark:bg-[#1B1512] dark:text-[#F4EBDD]"
+                    className={compactInputClass}
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-[#49372D] dark:text-[#E7D8C5]">
+                    <label className="mb-1 block text-xs font-medium text-[#3B3328] dark:text-[#DED2B8]">
                       {isBn ? 'মোবাইল নম্বর *' : 'Mobile Number *'}
                     </label>
                     <input
@@ -327,11 +333,11 @@ export function KolponaCartDrawer({
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+880 1XXX-XXXXXX"
-                      className="min-h-[38px] w-full rounded-lg border border-[#DDD0BC] bg-[#FFFDF9] px-3 text-xs text-[#2C1F18] dark:border-[#3B2E26] dark:bg-[#1B1512] dark:text-[#F4EBDD]"
+                      className={compactInputClass}
                     />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-[#49372D] dark:text-[#E7D8C5]">
+                    <label className="mb-1 block text-xs font-medium text-[#3B3328] dark:text-[#DED2B8]">
                       {isBn ? 'ইমেইল (ঐচ্ছিক)' : 'Email (Optional)'}
                     </label>
                     <input
@@ -339,13 +345,13 @@ export function KolponaCartDrawer({
                       value={customerEmail}
                       onChange={(e) => setCustomerEmail(e.target.value)}
                       placeholder="you@example.com"
-                      className="min-h-[38px] w-full rounded-lg border border-[#DDD0BC] bg-[#FFFDF9] px-3 text-xs text-[#2C1F18] dark:border-[#3B2E26] dark:bg-[#1B1512] dark:text-[#F4EBDD]"
+                      className={compactInputClass}
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-[#49372D] dark:text-[#E7D8C5]">
+                  <label className="mb-1 block text-xs font-medium text-[#3B3328] dark:text-[#DED2B8]">
                     {isBn ? 'ডেলিভারি ঠিকানা *' : 'Delivery Address *'}
                   </label>
                   <textarea
@@ -354,13 +360,13 @@ export function KolponaCartDrawer({
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
                     placeholder={isBn ? 'বাড়ি, রোড, এলাকা ও জেলা' : 'House, road, area & city'}
-                    className="w-full rounded-lg border border-[#DDD0BC] bg-[#FFFDF9] p-2.5 text-xs text-[#2C1F18] dark:border-[#3B2E26] dark:bg-[#1B1512] dark:text-[#F4EBDD]"
+                    className="w-full rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] p-2.5 text-xs text-[#3B3328] placeholder:text-[#736553]/70 focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-[#49372D] dark:text-[#E7D8C5]">
+                    <label className="mb-1 block text-xs font-medium text-[#3B3328] dark:text-[#DED2B8]">
                       {isBn ? 'এলাকা' : 'Delivery Zone'}
                     </label>
                     <select
@@ -368,7 +374,7 @@ export function KolponaCartDrawer({
                       onChange={(e) =>
                         setDeliveryZone(e.target.value as 'dhaka' | 'nationwide')
                       }
-                      className="min-h-[38px] w-full rounded-lg border border-[#DDD0BC] bg-[#FFFDF9] px-2.5 text-xs text-[#2C1F18] dark:border-[#3B2E26] dark:bg-[#1B1512] dark:text-[#F4EBDD]"
+                      className={compactInputClass}
                     >
                       <option value="dhaka">{isBn ? 'ঢাকা (৳৮০)' : 'Dhaka (৳80)'}</option>
                       <option value="nationwide">
@@ -378,7 +384,7 @@ export function KolponaCartDrawer({
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-xs font-medium text-[#49372D] dark:text-[#E7D8C5]">
+                    <label className="mb-1 block text-xs font-medium text-[#3B3328] dark:text-[#DED2B8]">
                       {isBn ? 'পেমেন্ট মাধ্যম' : 'Payment Method'}
                     </label>
                     <select
@@ -388,7 +394,7 @@ export function KolponaCartDrawer({
                           e.target.value as 'bKash' | 'Nagad' | 'Bank' | 'COD'
                         )
                       }
-                      className="min-h-[38px] w-full rounded-lg border border-[#DDD0BC] bg-[#FFFDF9] px-2.5 text-xs text-[#2C1F18] dark:border-[#3B2E26] dark:bg-[#1B1512] dark:text-[#F4EBDD]"
+                      className={compactInputClass}
                     >
                       <option value="bKash">bKash</option>
                       <option value="Nagad">Nagad</option>
@@ -403,7 +409,7 @@ export function KolponaCartDrawer({
                 </div>
 
                 {hasMadeToOrder && (
-                  <p className="text-[11px] text-[#6E5A4F] dark:text-[#B9A795]">
+                  <p className="text-[11px] text-[#736553] dark:text-[#B8AC96]">
                     {isBn
                       ? 'অর্ডারে তৈরি/পার্সোনালাইজড পণ্যের জন্য বিকাশ/নগদ বা ব্যাংক ট্রান্সফার প্রযোজ্য।'
                       : 'Personalized / made-to-order pieces require bKash, Nagad, or Bank confirmation.'}
@@ -413,7 +419,7 @@ export function KolponaCartDrawer({
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="min-h-[44px] w-full rounded-lg bg-[#A95F43] px-5 py-2.5 text-sm font-medium text-[#FFFDF9] transition-colors hover:bg-[#8E4C34] disabled:opacity-60"
+                  className="btn-organic min-h-[44px] w-full rounded-lg bg-[#244B37] px-5 py-2.5 text-sm font-medium text-[#F7EFE0] transition-colors hover:bg-[#1B3A2A] disabled:opacity-60 dark:bg-[#3A6F52] dark:hover:bg-[#2E5A42]"
                 >
                   {isSubmitting
                     ? isBn

@@ -71,17 +71,17 @@ export function DailyHadithWidget({
   };
 
   return (
-    <div className="mb-10 rounded-2xl border border-[#1B5E43]/30 bg-gradient-to-br from-[#1B5E43]/10 via-white to-[#1B5E43]/5 p-6 sm:p-8 dark:border-[#4CA882]/30 dark:from-[#4CA882]/15 dark:via-[#182026] dark:to-[#4CA882]/5">
+    <div className="mb-10 rounded-2xl border border-[#B18A52]/40 bg-gradient-to-br from-[#879A78]/12 via-[#FBF6EA] to-[#B18A52]/10 p-6 sm:p-8 dark:border-[#334137] dark:from-[#3A6F52]/18 dark:via-[#161C18] dark:to-[#C99F61]/10">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#1B5E43] text-white dark:bg-[#4CA882] dark:text-[#11161B]">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#244B37] text-[#F7EFE0] dark:bg-[#3A6F52]">
             <Quote className="h-4 w-4" />
           </div>
           <div>
-            <p className="font-ui text-xs font-semibold tracking-wider text-[#1B5E43] uppercase dark:text-[#4CA882]">
+            <p className="font-ui text-xs font-semibold tracking-wider text-[#8B6735] uppercase dark:text-[#C99F61]">
               Daily Sunnah Wisdom
             </p>
-            <h3 className="font-display text-xl font-normal text-[#1F2421] dark:text-[#F2EFE9]">
+            <h3 className="font-display text-xl font-normal text-[#244B37] dark:text-[#F0E5C9]">
               Hadith of the Day
             </h3>
           </div>
@@ -91,7 +91,7 @@ export function DailyHadithWidget({
           <button
             type="button"
             onClick={handleNextDaily}
-            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#E2DDD3] bg-white px-3 py-1.5 text-xs font-medium text-[#5C635E] transition-colors hover:text-[#1F2421] dark:border-[#2A343D] dark:bg-[#11161B] dark:text-[#A7B0B7] dark:hover:text-[#F2EFE9]"
+            className="btn-organic inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3 py-1.5 text-xs font-medium text-[#645847] transition-colors hover:text-[#244B37] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#B8AC96] dark:hover:text-[#F0E5C9]"
           >
             <RotateCw className="h-3.5 w-3.5" />
             <span>Shuffle Daily</span>
@@ -102,10 +102,10 @@ export function DailyHadithWidget({
               type="button"
               disabled={isPinning}
               onClick={() => handlePinCurrent(currentHadith.id)}
-              className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
+              className={`btn-organic inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                 effectivePinnedId === currentHadith.id
-                  ? 'bg-[#1B5E43] text-white dark:bg-[#4CA882] dark:text-[#11161B]'
-                  : 'border border-[#E2DDD3] bg-white text-[#5C635E] hover:text-[#1F2421] dark:border-[#2A343D] dark:bg-[#11161B] dark:text-[#A7B0B7]'
+                  ? 'bg-[#244B37] text-[#F7EFE0] dark:bg-[#3A6F52]'
+                  : 'border border-[#D4C3A3] bg-[#FBF6EA] text-[#645847] hover:text-[#244B37] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#B8AC96]'
               }`}
             >
               {isPinning ? (
@@ -124,41 +124,41 @@ export function DailyHadithWidget({
       </div>
 
       {pinError && (
-        <p className="mb-4 rounded-lg bg-[#9A3412]/10 px-3 py-2 text-xs text-[#9A3412] dark:text-[#FBBF24]">
+        <p className="mb-4 rounded-lg bg-[#9B442E]/12 px-3 py-2 text-xs text-[#9B442E] dark:text-[#F3B59B]">
           {pinError}
         </p>
       )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Today's Featured Hadith */}
-        <div className="rounded-xl border border-[#E2DDD3] bg-white p-6 lg:col-span-6 dark:border-[#2A343D] dark:bg-[#11161B]">
-          <span className="mb-3 inline-block rounded bg-[#1B5E43]/10 px-2.5 py-0.5 text-[10px] font-semibold tracking-wider text-[#1B5E43] uppercase dark:bg-[#4CA882]/15 dark:text-[#4CA882]">
+        <div className="rounded-xl border border-[#D4C3A3] bg-[#F7EFE0] p-6 lg:col-span-6 dark:border-[#334137] dark:bg-[#1E2620]">
+          <p className="font-ui mb-3 text-[11px] font-semibold tracking-wider text-[#516446] uppercase dark:text-[#879A78]">
             Today’s Reflection
-          </span>
+          </p>
           <p
             dir="rtl"
             lang="ar"
-            className="font-prose text-right text-lg leading-relaxed text-[#1B5E43] dark:text-[#4CA882]"
+            className="font-prose text-right text-lg leading-relaxed text-[#244B37] dark:text-[#879A78]"
           >
             {currentHadith.arabic}
           </p>
-          <p className="font-prose mt-3 text-base leading-relaxed text-[#1F2421] dark:text-[#F2EFE9]">
+          <p className="font-prose mt-3 text-base leading-relaxed text-[#3B3328] dark:text-[#F0E5C9]">
             “{currentHadith.translation}”
           </p>
-          <div className="mt-4 border-t border-[#E2DDD3] pt-3 dark:border-[#2A343D]">
-            <p className="font-ui text-xs font-semibold text-[#5C635E] dark:text-[#A7B0B7]">
+          <div className="mt-4 border-t border-[#D4C3A3] pt-3 dark:border-[#334137]">
+            <p className="font-ui text-xs font-semibold text-[#736553] dark:text-[#B8AC96]">
               {currentHadith.source}
             </p>
-            <p className="font-prose mt-1 text-xs italic text-[#5C635E] dark:text-[#A7B0B7]">
+            <p className="font-prose mt-1 text-xs italic text-[#645847] dark:text-[#DED2B8]">
               {currentHadith.reflection}
             </p>
           </div>
         </div>
 
         {/* Owner / Pinned Favorite Hadith */}
-        <div className="rounded-xl border border-[#1B5E43]/30 bg-white p-6 lg:col-span-6 dark:border-[#4CA882]/30 dark:bg-[#11161B]">
+        <div className="rounded-xl border border-[#B18A52]/50 bg-[#F7EFE0] p-6 lg:col-span-6 dark:border-[#C99F61]/40 dark:bg-[#1E2620]">
           <div className="mb-3 flex items-center justify-between">
-            <span className="inline-flex items-center gap-1 rounded bg-[#1B5E43] px-2.5 py-0.5 text-[10px] font-semibold tracking-wider text-white uppercase dark:bg-[#4CA882] dark:text-[#11161B]">
+            <span className="font-ui inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-[#8B6735] uppercase dark:text-[#C99F61]">
               <Pin className="h-3 w-3" />
               <span>Owner’s Pinned Favorite</span>
             </span>
@@ -166,18 +166,18 @@ export function DailyHadithWidget({
           <p
             dir="rtl"
             lang="ar"
-            className="font-prose text-right text-lg leading-relaxed text-[#1B5E43] dark:text-[#4CA882]"
+            className="font-prose text-right text-lg leading-relaxed text-[#244B37] dark:text-[#879A78]"
           >
             {pinnedHadith.arabic}
           </p>
-          <p className="font-prose mt-3 text-base leading-relaxed text-[#1F2421] dark:text-[#F2EFE9]">
+          <p className="font-prose mt-3 text-base leading-relaxed text-[#3B3328] dark:text-[#F0E5C9]">
             “{pinnedHadith.translation}”
           </p>
-          <div className="mt-4 border-t border-[#E2DDD3] pt-3 dark:border-[#2A343D]">
-            <p className="font-ui text-xs font-semibold text-[#5C635E] dark:text-[#A7B0B7]">
+          <div className="mt-4 border-t border-[#D4C3A3] pt-3 dark:border-[#334137]">
+            <p className="font-ui text-xs font-semibold text-[#736553] dark:text-[#B8AC96]">
               {pinnedHadith.source}
             </p>
-            <p className="font-prose mt-1 text-xs italic text-[#5C635E] dark:text-[#A7B0B7]">
+            <p className="font-prose mt-1 text-xs italic text-[#645847] dark:text-[#DED2B8]">
               {pinnedHadith.reflection}
             </p>
           </div>
