@@ -1369,6 +1369,24 @@ export function createApiApp(): express.Express {
         res.status(404).json({ error: 'Order not found.' });
         return;
       }
+
+      if (updated.customerEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(updated.customerEmail)) {
+        void sendNotificationEmail({
+          to: updated.customerEmail,
+          replyTo: KOLPONA_ROUTING_EMAILS.orders,
+          subject: `Update on your Kolpona order (${updated.id}): ${status.toUpperCase()}`,
+          text: [
+            `Dear ${updated.parentName},`,
+            '',
+            `Your order status for "${updated.storyTheme}" (${updated.id}) has been updated to: ${status.toUpperCase()}`,
+            cleanAdminNotes ? `Studio Notes: ${cleanAdminNotes}` : '',
+            '',
+            'Thank you for choosing Kolpona Studio.',
+            'https://kolpona.swordhall.tech',
+          ].filter(Boolean).join('\n'),
+        });
+      }
+
       res.json({ order: updated });
     } catch (err) {
       const message =

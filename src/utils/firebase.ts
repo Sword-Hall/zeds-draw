@@ -13,9 +13,11 @@ import firebaseConfig from '../../firebase-applet-config.json';
 export const OWNER_EMAIL = 'izuku.midoriya.genzi@gmail.com';
 
 const app = initializeApp(firebaseConfig);
-export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+export const db = getFirestore(app);
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
+googleProvider.addScope('https://www.googleapis.com/auth/spreadsheets');
+googleProvider.addScope('https://www.googleapis.com/auth/gmail.send');
 
 export enum OperationType {
   CREATE = 'create',
@@ -73,9 +75,7 @@ export async function testFirestoreConnection(): Promise<void> {
   try {
     await getDocFromServer(doc(db, 'test', 'connection'));
   } catch (error) {
-    if (error instanceof Error && error.message.includes('the client is offline')) {
-      console.error('Please check your Firebase configuration.');
-    }
+    console.warn('Firestore connection check skipped:', error);
   }
 }
 

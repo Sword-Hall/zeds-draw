@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { AppLocale, EnquiryTopic } from '@/types/story';
 import { auth, getAuthHeaders, onAuthStateChanged } from '@/utils/firebase';
+import { syncEnquiryToGoogleWorkspace } from '@/utils/googleSync';
 
 interface KolponaContactProps {
   locale: AppLocale;
@@ -114,12 +115,20 @@ export function KolponaContact({ locale, onOpenOrderPortal }: KolponaContactProp
       if (!res.ok) {
         throw new Error(data.error || 'Could not send your message.');
       }
+      const enquiryId = data.enquiry?.id || `ENQ-${Date.now().toString(36).toUpperCase()}`;
       setSubmittedEnquiry({
-        id: data.enquiry?.id || `ENQ-${Date.now().toString(36).toUpperCase()}`,
+        id: enquiryId,
         routedEmail:
           data.enquiry?.routedEmail ||
           ROUTING_CARDS.find((c) => c.id === topic)?.email ||
           'hello@swordhall.tech',
+      });
+      void syncEnquiryToGoogleWorkspace({
+        id: enquiryId,
+        name: name.trim(),
+        email: email.trim(),
+        topic,
+        message: message.trim(),
       });
       setSubject('');
       setMessage('');
