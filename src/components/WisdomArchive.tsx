@@ -147,7 +147,7 @@ export function WisdomArchive({
   };
 
   const fieldClass =
-    'w-full rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3.5 py-2 text-xs text-[#3B3328] placeholder:text-[#736553]/70 focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9] dark:focus:border-[#879A78]';
+    'w-full rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-3.5 py-2 text-xs text-[#3B3328] placeholder:text-[#736553]/70 focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9] dark:focus:border-[#879A78]';
 
   return (
     <div className="mx-auto max-w-[1200px] px-4 py-10 sm:px-6 lg:px-8">
@@ -180,7 +180,7 @@ export function WisdomArchive({
           <button
             type="button"
             onClick={() => setIsOrderModalOpen(true)}
-            className="btn-organic inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[#B18A52]/60 bg-[#FBF6EA] px-4 py-2 text-xs font-medium text-[#3B3328] transition-colors hover:bg-[#E6D7B6] dark:border-[#C99F61]/50 dark:bg-[#1E2620] dark:text-[#C99F61]"
+            className="btn-organic inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[#B18A52]/60 bg-[#FFFFFF] px-4 py-2 text-xs font-medium text-[#3B3328] transition-colors hover:bg-[#F1ECE1] dark:border-[#C99F61]/50 dark:bg-[#1E2620] dark:text-[#C99F61]"
           >
             <Sparkles className="h-3.5 w-3.5 text-[#B18A52] dark:text-[#C99F61]" />
             <span>Order Custom Storybook</span>
@@ -196,7 +196,7 @@ export function WisdomArchive({
       </div>
 
       {/* Contribute Wisdom Form Section */}
-      <div className="mb-10 rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] p-6 sm:p-8 dark:border-[#334137] dark:bg-[#1E2620]">
+      <div className="mb-10 rounded-2xl border border-[#D4C3A3] bg-[#F9F7F1] p-6 sm:p-8 dark:border-[#334137] dark:bg-[#1E2620]">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 className="font-display text-xl font-normal text-[#244B37] dark:text-[#F0E5C9]">
@@ -350,7 +350,7 @@ export function WisdomArchive({
       {/* Filters & Search */}
       <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-lg border border-[#D4C3A3] bg-[#E6D7B6]/70 p-1 dark:border-[#334137] dark:bg-[#1E2620]">
+          <div className="inline-flex rounded-lg border border-[#D4C3A3] bg-[#F1ECE1]/70 p-1 dark:border-[#334137] dark:bg-[#1E2620]">
             {(['all', 'ayat', 'hadith'] as const).map((t) => (
               <button
                 key={t}
@@ -358,7 +358,7 @@ export function WisdomArchive({
                 onClick={() => setSelectedType(t)}
                 className={`min-h-[36px] rounded-md px-3.5 py-1.5 text-xs font-medium capitalize transition-colors ${
                   selectedType === t
-                    ? 'bg-[#FBF6EA] text-[#244B37] shadow-xs dark:bg-[#161C18] dark:text-[#F0E5C9]'
+                    ? 'bg-[#FFFFFF] text-[#244B37] shadow-xs dark:bg-[#161C18] dark:text-[#F0E5C9]'
                     : 'text-[#645847] hover:text-[#244B37] dark:text-[#B8AC96] dark:hover:text-[#F0E5C9]'
                 }`}
               >
@@ -370,7 +370,7 @@ export function WisdomArchive({
           <select
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
-            className="min-h-[40px] rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3.5 py-2 text-xs font-medium text-[#3B3328] focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
+            className="min-h-[40px] rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-3.5 py-2 text-xs font-medium text-[#3B3328] focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
           >
             {categories.map((cat) => (
               <option key={cat} value={cat}>
@@ -387,7 +387,7 @@ export function WisdomArchive({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search wisdom, translations..."
-            className="min-h-[40px] w-full rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] pr-4 pl-9 text-xs text-[#3B3328] placeholder:text-[#736553]/70 focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
+            className="min-h-[40px] w-full rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] pr-4 pl-9 text-xs text-[#3B3328] placeholder:text-[#736553]/70 focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
           />
         </div>
       </div>
@@ -403,7 +403,7 @@ export function WisdomArchive({
         {filteredItems.map((item) => (
           <article
             key={item.id}
-            className="paper-card flex flex-col justify-between rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] p-6 dark:border-[#334137] dark:bg-[#1E2620]"
+            className="paper-card flex flex-col justify-between rounded-2xl border border-[#D4C3A3] bg-[#F9F7F1] p-6 dark:border-[#334137] dark:bg-[#1E2620]"
           >
             <div>
               <div className="mb-4 flex items-center justify-between gap-2">
@@ -448,7 +448,7 @@ export function WisdomArchive({
                   type="button"
                   onClick={() => handleCopy(item)}
                   aria-label="Copy wisdom"
-                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] text-[#645847] transition-colors hover:border-[#244B37] hover:text-[#244B37] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#B8AC96] dark:hover:border-[#879A78]"
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] text-[#645847] transition-colors hover:border-[#244B37] hover:text-[#244B37] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#B8AC96] dark:hover:border-[#879A78]"
                 >
                   {copiedId === item.id ? <Check className="h-4 w-4 text-[#244B37] dark:text-[#879A78]" /> : <Copy className="h-4 w-4" />}
                 </button>

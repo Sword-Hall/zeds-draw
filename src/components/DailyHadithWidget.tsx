@@ -91,7 +91,7 @@ export function DailyHadithWidget({
           <button
             type="button"
             onClick={handleNextDaily}
-            className="btn-organic inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3 py-1.5 text-xs font-medium text-[#645847] transition-colors hover:text-[#244B37] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#B8AC96] dark:hover:text-[#F0E5C9]"
+            className="btn-organic inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#645847] transition-colors hover:text-[#244B37] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#B8AC96] dark:hover:text-[#F0E5C9]"
           >
             <RotateCw className="h-3.5 w-3.5" />
             <span>Shuffle Daily</span>
@@ -105,7 +105,7 @@ export function DailyHadithWidget({
               className={`btn-organic inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
                 effectivePinnedId === currentHadith.id
                   ? 'bg-[#244B37] text-[#F7EFE0] dark:bg-[#3A6F52]'
-                  : 'border border-[#D4C3A3] bg-[#FBF6EA] text-[#645847] hover:text-[#244B37] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#B8AC96]'
+                  : 'border border-[#D4C3A3] bg-[#FFFFFF] text-[#645847] hover:text-[#244B37] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#B8AC96]'
               }`}
             >
               {isPinning ? (
@@ -131,7 +131,7 @@ export function DailyHadithWidget({
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Today's Featured Hadith */}
-        <div className="rounded-xl border border-[#D4C3A3] bg-[#F7EFE0] p-6 lg:col-span-6 dark:border-[#334137] dark:bg-[#1E2620]">
+        <div className="rounded-xl border border-[#D4C3A3] bg-[#F9F7F1] p-6 lg:col-span-6 dark:border-[#334137] dark:bg-[#1E2620]">
           <p className="font-ui mb-3 text-[11px] font-semibold tracking-wider text-[#516446] uppercase dark:text-[#879A78]">
             Today’s Reflection
           </p>
@@ -156,7 +156,7 @@ export function DailyHadithWidget({
         </div>
 
         {/* Owner / Pinned Favorite Hadith */}
-        <div className="rounded-xl border border-[#B18A52]/50 bg-[#F7EFE0] p-6 lg:col-span-6 dark:border-[#C99F61]/40 dark:bg-[#1E2620]">
+        <div className="rounded-xl border border-[#B18A52]/50 bg-[#F9F7F1] p-6 lg:col-span-6 dark:border-[#C99F61]/40 dark:bg-[#1E2620]">
           <div className="mb-3 flex items-center justify-between">
             <span className="font-ui inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-[#8B6735] uppercase dark:text-[#C99F61]">
               <Pin className="h-3 w-3" />

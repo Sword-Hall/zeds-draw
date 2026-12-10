@@ -218,7 +218,7 @@ export function KindnessGarden({
   const nearFreeLimit = effectiveWisdom.length >= MAX_COMMUNITY_WISDOM * 0.85;
 
   const inputClass =
-    'w-full rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3 py-2 text-xs text-[#3B3328] placeholder:text-[#736553]/70 focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9] dark:focus:border-[#879A78]';
+    'w-full rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-3 py-2 text-xs text-[#3B3328] placeholder:text-[#736553]/70 focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9] dark:focus:border-[#879A78]';
 
   return (
     <section
@@ -226,7 +226,7 @@ export function KindnessGarden({
       aria-labelledby="kindness-garden-heading"
       className="mx-auto max-w-[1200px] px-4 py-12 sm:px-6 lg:px-8"
     >
-      <div className="rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] p-6 sm:p-10 dark:border-[#334137] dark:bg-[#1E2620]">
+      <div className="rounded-2xl border border-[#D4C3A3] bg-[#F9F7F1] p-6 sm:p-10 dark:border-[#334137] dark:bg-[#1E2620]">
         {/* Custom Storybook Order Banner inside Kindness Tree */}
         <div className="mb-8 rounded-2xl border border-[#B18A52]/40 bg-gradient-to-r from-[#879A78]/14 via-[#FBF6EA] to-[#B18A52]/10 p-6 sm:p-8 dark:border-[#334137] dark:from-[#3A6F52]/20 dark:via-[#161C18] dark:to-[#C99F61]/10">
           <div className="flex flex-wrap items-center justify-between gap-6">
@@ -281,7 +281,7 @@ export function KindnessGarden({
 
         <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12 lg:gap-12">
           {/* Left: Dynamic SVG Pomegranate Sapling Visualization */}
-          <div className="flex flex-col justify-between rounded-xl border border-[#D4C3A3] bg-[#FBF6EA] p-6 lg:col-span-5 dark:border-[#334137] dark:bg-[#161C18]">
+          <div className="flex flex-col justify-between rounded-xl border border-[#D4C3A3] bg-[#FFFFFF] p-6 lg:col-span-5 dark:border-[#334137] dark:bg-[#161C18]">
             <div className="flex items-center justify-between text-xs text-[#736553] dark:text-[#B8AC96]">
               <span className="font-semibold text-[#244B37] dark:text-[#879A78]">
                 {stage.label}
@@ -423,7 +423,7 @@ export function KindnessGarden({
                   onChange={(e) => setInputText(e.target.value)}
                   placeholder="Write a kind act today (e.g., Helped set the table)..."
                   maxLength={120}
-                  className="min-h-[44px] flex-1 rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-4 py-2.5 text-sm text-[#3B3328] placeholder:text-[#736553]/70 focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9] dark:focus:border-[#879A78]"
+                  className="min-h-[44px] flex-1 rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-4 py-2.5 text-sm text-[#3B3328] placeholder:text-[#736553]/70 focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9] dark:focus:border-[#879A78]"
                 />
                 <button
                   type="submit"
@@ -444,7 +444,7 @@ export function KindnessGarden({
                       key={preset}
                       type="button"
                       onClick={() => addSeed(preset)}
-                      className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3 py-1.5 text-xs font-medium text-[#3B3328] whitespace-nowrap transition-colors hover:border-[#244B37] hover:bg-[#E6D7B6] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#DED2B8] dark:hover:border-[#879A78]"
+                      className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#3B3328] whitespace-nowrap transition-colors hover:border-[#244B37] hover:bg-[#F1ECE1] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#DED2B8] dark:hover:border-[#879A78]"
                     >
                       <Sprout
                         className="h-3.5 w-3.5 text-[#516446] dark:text-[#879A78]"
@@ -483,7 +483,7 @@ export function KindnessGarden({
                     {seeds.map((seed) => (
                       <li
                         key={seed.id}
-                        className="flex items-center justify-between gap-3 rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3.5 py-2.5 dark:border-[#334137] dark:bg-[#161C18]"
+                        className="flex items-center justify-between gap-3 rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-3.5 py-2.5 dark:border-[#334137] dark:bg-[#161C18]"
                       >
                         <div className="min-w-0 flex-1">
                           <p className="font-prose truncate text-sm text-[#3B3328] dark:text-[#F0E5C9]">
@@ -497,7 +497,7 @@ export function KindnessGarden({
                           type="button"
                           onClick={() => removeSeed(seed.id)}
                           aria-label={`Remove "${seed.text}"`}
-                          className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-md text-[#736553] transition-colors hover:bg-[#E6D7B6] hover:text-[#9B442E] dark:text-[#B8AC96] dark:hover:bg-[#1E2620] dark:hover:text-[#F3B59B]"
+                          className="inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-md text-[#736553] transition-colors hover:bg-[#F1ECE1] hover:text-[#9B442E] dark:text-[#B8AC96] dark:hover:bg-[#1E2620] dark:hover:text-[#F3B59B]"
                         >
                           <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
@@ -668,7 +668,7 @@ export function KindnessGarden({
             {allHadiths.map((hadith) => (
               <article
                 key={hadith.id}
-                className="paper-card flex flex-col justify-between rounded-xl border border-[#D4C3A3] bg-[#FBF6EA] p-5 dark:border-[#334137] dark:bg-[#161C18]"
+                className="paper-card flex flex-col justify-between rounded-xl border border-[#D4C3A3] bg-[#FFFFFF] p-5 dark:border-[#334137] dark:bg-[#161C18]"
               >
                 <div>
                   <p

@@ -37,8 +37,8 @@ const ROUTING_CARDS: Array<{
     email: 'hello@swordhall.tech',
     titleEn: 'General Questions',
     titleBn: 'সাধারণ জিজ্ঞাসা',
-    descEn: 'Questions about materials, sizing, care, or Kolpona collections.',
-    descBn: 'উপাদান, মাপ, যত্ন বা কল্পনা সংগ্রহ সম্পর্কে যেকোনো প্রশ্ন।',
+    descEn: 'Questions about materials, sizing, care, or Kathchorki collections.',
+    descBn: 'উপাদান, মাপ, যত্ন বা কাঠচড়কি সংগ্রহ সম্পর্কে যেকোনো প্রশ্ন।',
   },
   {
     id: 'partnership',
@@ -133,7 +133,7 @@ export function KolponaContact({ locale, onOpenOrderPortal }: KolponaContactProp
   };
 
   const inputClass =
-    'min-h-[42px] w-full rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3.5 py-2 text-sm text-[#3B3328] placeholder:text-[#736553]/70 focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9] dark:focus:border-[#879A78]';
+    'min-h-[42px] w-full rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-3.5 py-2 text-sm text-[#3B3328] placeholder:text-[#736553]/70 focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9] dark:focus:border-[#879A78]';
 
   return (
     <div className="mx-auto max-w-[1120px] px-4 py-10 sm:px-6 lg:px-8">
@@ -148,7 +148,7 @@ export function KolponaContact({ locale, onOpenOrderPortal }: KolponaContactProp
         >
           {isBn
             ? 'সঠিক টিমের সাথে সরাসরি যোগাযোগ করুন'
-            : 'Reach the right Kolpona team'}
+            : 'Reach the right Kathchorki team'}
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-[#645847] sm:text-base dark:text-[#DED2B8]">
           {isBn
@@ -185,8 +185,8 @@ export function KolponaContact({ locale, onOpenOrderPortal }: KolponaContactProp
               }}
               className={`paper-card flex flex-col justify-between rounded-xl border p-5 text-left ${
                 isSelected
-                  ? 'border-[#244B37] bg-[#F7EFE0] ring-1 ring-[#244B37]/40 dark:border-[#C99F61] dark:bg-[#1E2620]'
-                  : 'border-[#D4C3A3] bg-[#F7EFE0] hover:border-[#244B37]/60 dark:border-[#334137] dark:bg-[#1E2620]'
+                  ? 'border-[#244B37] bg-[#F9F7F1] ring-1 ring-[#244B37]/40 dark:border-[#C99F61] dark:bg-[#1E2620]'
+                  : 'border-[#D4C3A3] bg-[#F9F7F1] hover:border-[#244B37]/60 dark:border-[#334137] dark:bg-[#1E2620]'
               }`}
             >
               <div>
@@ -229,7 +229,7 @@ export function KolponaContact({ locale, onOpenOrderPortal }: KolponaContactProp
       </section>
 
       {/* Enquiry Form */}
-      <section className="mt-10 rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] p-6 sm:p-8 dark:border-[#334137] dark:bg-[#1E2620]">
+      <section className="mt-10 rounded-2xl border border-[#D4C3A3] bg-[#F9F7F1] p-6 sm:p-8 dark:border-[#334137] dark:bg-[#1E2620]">
         {submittedEnquiry ? (
           <div className="py-10 text-center">
             <CheckCircle2
@@ -241,7 +241,7 @@ export function KolponaContact({ locale, onOpenOrderPortal }: KolponaContactProp
             </h2>
             <p className="mt-2 text-xs text-[#736553] tabular-nums dark:text-[#B8AC96]">
               {isBn ? 'রেফারেন্স:' : 'Reference:'}{' '}
-              <strong className="rounded bg-[#E6D7B6] px-2 py-0.5 text-[#3B3328] dark:bg-[#161C18] dark:text-[#F0E5C9]">
+              <strong className="rounded bg-[#F1ECE1] px-2 py-0.5 text-[#3B3328] dark:bg-[#161C18] dark:text-[#F0E5C9]">
                 {submittedEnquiry.id}
               </strong>{' '}
               · {submittedEnquiry.routedEmail}
@@ -254,7 +254,7 @@ export function KolponaContact({ locale, onOpenOrderPortal }: KolponaContactProp
             <button
               type="button"
               onClick={() => setSubmittedEnquiry(null)}
-              className="btn-organic mt-6 inline-flex min-h-[40px] items-center rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-4 py-2 text-xs font-medium text-[#3B3328] hover:bg-[#E6D7B6] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
+              className="btn-organic mt-6 inline-flex min-h-[40px] items-center rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-4 py-2 text-xs font-medium text-[#3B3328] hover:bg-[#F1ECE1] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
             >
               {isBn ? 'আরেকটি বার্তা পাঠান' : 'Send Another Message'}
             </button>
@@ -423,7 +423,7 @@ export function KolponaContact({ locale, onOpenOrderPortal }: KolponaContactProp
                     ? 'কিভাবে সাহায্য করতে পারি বিস্তারিত লিখুন...'
                     : 'Share details of your question, partnership idea, or order support request...'
                 }
-                className="w-full rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] p-3.5 text-sm text-[#3B3328] placeholder:text-[#736553]/70 focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9] dark:focus:border-[#879A78]"
+                className="w-full rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] p-3.5 text-sm text-[#3B3328] placeholder:text-[#736553]/70 focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9] dark:focus:border-[#879A78]"
               />
             </div>
 

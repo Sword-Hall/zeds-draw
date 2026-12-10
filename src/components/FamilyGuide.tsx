@@ -32,7 +32,7 @@ export function FamilyGuide() {
           {FAMILY_DISCUSSION_PROMPTS.map((prompt) => (
             <article
               key={prompt.number}
-              className="paper-card rounded-xl border border-[#D4C3A3] bg-[#F7EFE0] p-6 dark:border-[#334137] dark:bg-[#1E2620]"
+              className="paper-card rounded-xl border border-[#D4C3A3] bg-[#F9F7F1] p-6 dark:border-[#334137] dark:bg-[#1E2620]"
             >
               <p className="font-ui text-xs font-semibold tabular-nums text-[#8B6735] dark:text-[#C99F61]">
                 {prompt.number}.

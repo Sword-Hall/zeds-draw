@@ -1,6 +1,6 @@
 {
-  "name": "Zayd's Little Seed of Kindness",
-  "description": "An illustrated Islamic children's storybook and audio bedtime experience about sharing, sadaqah, and growing kindness with sincerity and gratitude.",
+  "name": "Kathchorki",
+  "description": "Kathchorki (কাঠচড়কি) — A creative studio for stories, art, handmade bamboo crafts, wooden creations, and thoughtful personalized gifts.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

@@ -339,15 +339,15 @@ export function KolponaCustomOrder({
       ];
 
   const inputClass =
-    'min-h-[42px] w-full rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3.5 py-2 text-sm text-[#3B3328] placeholder:text-[#736553]/70 focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9] dark:focus:border-[#879A78]';
+    'min-h-[42px] w-full rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-3.5 py-2 text-sm text-[#3B3328] placeholder:text-[#736553]/70 focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9] dark:focus:border-[#879A78]';
 
   return (
     <div className="mx-auto max-w-[1120px] px-4 py-10 sm:px-6 lg:px-8">
       <section className="border-b border-[#D4C3A3] pb-8 dark:border-[#334137]">
         <p className="font-ui text-xs font-semibold tracking-wider text-[#8B6735] uppercase dark:text-[#C99F61]">
           {isBn
-            ? 'কল্পনা অর্ডার পোর্টাল · সরাসরি স্টুডিওতে অর্ডার'
-            : 'Kolpona Order Portal · Direct Studio Fulfillment'}
+            ? 'কাঠচড়কি অর্ডার পোর্টাল · সরাসরি স্টুডিওতে অর্ডার'
+            : 'Kathchorki Order Portal · Direct Studio Fulfillment'}
         </p>
         <div className="mt-2 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
@@ -359,7 +359,7 @@ export function KolponaCustomOrder({
               {orderType === 'product'
                 ? isBn
                   ? 'স্টুডিও পণ্য অর্ডার করুন'
-                  : 'Order a Handcrafted Kolpona Piece'
+                  : 'Order a Handcrafted Kathchorki Piece'
                 : isBn
                 ? 'কাস্টম সৃষ্টি বা কোটেশন অনুরোধ করুন'
                 : 'Commission a Custom Story, Woodcraft or Gift'}
@@ -374,7 +374,7 @@ export function KolponaCustomOrder({
           <div
             role="tablist"
             aria-label="Order portal mode"
-            className="inline-flex self-start rounded-xl border border-[#D4C3A3] bg-[#E6D7B6]/75 p-1 dark:border-[#334137] dark:bg-[#1E2620]"
+            className="inline-flex self-start rounded-xl border border-[#D4C3A3] bg-[#F1ECE1]/75 p-1 dark:border-[#334137] dark:bg-[#1E2620]"
           >
             <button
               type="button"
@@ -386,7 +386,7 @@ export function KolponaCustomOrder({
               }}
               className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
                 orderType === 'product'
-                  ? 'bg-[#FBF6EA] text-[#244B37] shadow-xs dark:bg-[#161C18] dark:text-[#F0E5C9]'
+                  ? 'bg-[#FFFFFF] text-[#244B37] shadow-xs dark:bg-[#161C18] dark:text-[#F0E5C9]'
                   : 'text-[#645847] hover:text-[#244B37] dark:text-[#B8AC96]'
               }`}
             >
@@ -403,7 +403,7 @@ export function KolponaCustomOrder({
               }}
               className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
                 orderType === 'custom'
-                  ? 'bg-[#FBF6EA] text-[#244B37] shadow-xs dark:bg-[#161C18] dark:text-[#F0E5C9]'
+                  ? 'bg-[#FFFFFF] text-[#244B37] shadow-xs dark:bg-[#161C18] dark:text-[#F0E5C9]'
                   : 'text-[#645847] hover:text-[#244B37] dark:text-[#B8AC96]'
               }`}
             >
@@ -417,7 +417,7 @@ export function KolponaCustomOrder({
       <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-12">
         {/* Left: Workflow, Payment & Routing info */}
         <aside className="space-y-6 lg:col-span-4">
-          <div className="rounded-xl border border-[#D4C3A3] bg-[#F7EFE0] p-6 dark:border-[#334137] dark:bg-[#1E2620]">
+          <div className="rounded-xl border border-[#D4C3A3] bg-[#F9F7F1] p-6 dark:border-[#334137] dark:bg-[#1E2620]">
             <h2
               className={`text-lg font-medium text-[#244B37] dark:text-[#F0E5C9] ${
                 isBn ? 'font-bengali' : 'font-display'
@@ -432,7 +432,7 @@ export function KolponaCustomOrder({
             </ul>
           </div>
 
-          <div className="rounded-xl border border-[#D4C3A3] bg-[#F7EFE0] p-6 dark:border-[#334137] dark:bg-[#1E2620]">
+          <div className="rounded-xl border border-[#D4C3A3] bg-[#F9F7F1] p-6 dark:border-[#334137] dark:bg-[#1E2620]">
             <h3
               className={`text-base font-medium text-[#244B37] dark:text-[#F0E5C9] ${
                 isBn ? 'font-bengali' : 'font-display'
@@ -447,7 +447,7 @@ export function KolponaCustomOrder({
             </p>
           </div>
 
-          <div className="rounded-xl border border-[#D4C3A3] bg-[#F7EFE0] p-6 dark:border-[#334137] dark:bg-[#1E2620]">
+          <div className="rounded-xl border border-[#D4C3A3] bg-[#F9F7F1] p-6 dark:border-[#334137] dark:bg-[#1E2620]">
             <div className="flex items-center gap-2 text-xs font-medium text-[#516446] dark:text-[#879A78]">
               <Mail className="h-4 w-4" aria-hidden="true" />
               <span>orders@swordhall.tech</span>
@@ -470,7 +470,7 @@ export function KolponaCustomOrder({
         </aside>
 
         {/* Right: Portal Form */}
-        <section className="rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] p-6 sm:p-8 lg:col-span-8 dark:border-[#334137] dark:bg-[#1E2620]">
+        <section className="rounded-2xl border border-[#D4C3A3] bg-[#F9F7F1] p-6 sm:p-8 lg:col-span-8 dark:border-[#334137] dark:bg-[#1E2620]">
           {submittedOrder ? (
             <div className="py-10 text-center">
               <CheckCircle2
@@ -482,7 +482,7 @@ export function KolponaCustomOrder({
               </h2>
               <p className="mt-2 text-sm text-[#645847] tabular-nums dark:text-[#DED2B8]">
                 {isBn ? 'অর্ডার আইডি:' : 'Order ID:'}{' '}
-                <strong className="rounded bg-[#E6D7B6] px-2 py-0.5 text-[#3B3328] dark:bg-[#161C18] dark:text-[#F0E5C9]">
+                <strong className="rounded bg-[#F1ECE1] px-2 py-0.5 text-[#3B3328] dark:bg-[#161C18] dark:text-[#F0E5C9]">
                   {submittedOrder.id}
                 </strong>
               </p>
@@ -501,7 +501,7 @@ export function KolponaCustomOrder({
                 <button
                   type="button"
                   onClick={() => setSubmittedOrder(null)}
-                  className="btn-organic inline-flex min-h-[40px] items-center rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-4 py-2 text-xs font-medium text-[#3B3328] hover:bg-[#E6D7B6] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
+                  className="btn-organic inline-flex min-h-[40px] items-center rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-4 py-2 text-xs font-medium text-[#3B3328] hover:bg-[#F1ECE1] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
                 >
                   {isBn ? 'আরেকটি অর্ডার দিন' : 'Place Another Order'}
                 </button>
@@ -593,7 +593,7 @@ export function KolponaCustomOrder({
               </div>
 
               {orderType === 'product' && selectedProduct ? (
-                <div className="space-y-4 rounded-xl border border-[#D4C3A3] bg-[#FBF6EA] p-4 dark:border-[#334137] dark:bg-[#161C18]">
+                <div className="space-y-4 rounded-xl border border-[#D4C3A3] bg-[#FFFFFF] p-4 dark:border-[#334137] dark:bg-[#161C18]">
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
                       <label className="font-ui mb-1.5 block text-xs font-medium text-[#3B3328] dark:text-[#DED2B8]">
@@ -602,7 +602,7 @@ export function KolponaCustomOrder({
                       <select
                         value={selectedProduct.id}
                         onChange={(e) => setSelectedProductId(e.target.value)}
-                        className="min-h-[42px] w-full rounded-lg border border-[#D4C3A3] bg-[#F7EFE0] px-3 py-2 text-sm text-[#3B3328] focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
+                        className="min-h-[42px] w-full rounded-lg border border-[#D4C3A3] bg-[#F9F7F1] px-3 py-2 text-sm text-[#3B3328] focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
                       >
                         {productsInDepartment.map((p) => (
                           <option key={p.id} value={p.id}>
@@ -620,7 +620,7 @@ export function KolponaCustomOrder({
                       <select
                         value={selectedVariant}
                         onChange={(e) => setSelectedVariant(e.target.value)}
-                        className="min-h-[42px] w-full rounded-lg border border-[#D4C3A3] bg-[#F7EFE0] px-3 py-2 text-sm text-[#3B3328] focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
+                        className="min-h-[42px] w-full rounded-lg border border-[#D4C3A3] bg-[#F9F7F1] px-3 py-2 text-sm text-[#3B3328] focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
                       >
                         {(isBn
                           ? selectedProduct.optionsBn
@@ -836,7 +836,7 @@ export function KolponaCustomOrder({
                       ? 'নাম, তারিখ, পছন্দের রঙ বা ডেলিভারির কাঙ্ক্ষিত তারিখ লিখুন...'
                       : 'Name to engrave, dedication message, preferred wood stain or target date...'
                   }
-                  className="w-full rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] p-3.5 text-sm text-[#3B3328] placeholder:text-[#736553]/70 focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9] dark:focus:border-[#879A78]"
+                  className="w-full rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] p-3.5 text-sm text-[#3B3328] placeholder:text-[#736553]/70 focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9] dark:focus:border-[#879A78]"
                 />
               </div>
 
@@ -848,7 +848,7 @@ export function KolponaCustomOrder({
                 </label>
                 <div className="flex flex-wrap items-center gap-3">
                   {referenceImages.length < 2 && (
-                    <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-lg border border-dashed border-[#B18A52] bg-[#FBF6EA] px-4 py-2 text-xs font-medium text-[#8B6735] hover:bg-[#B18A52]/10 dark:border-[#C99F61]/60 dark:bg-[#161C18] dark:text-[#C99F61]">
+                    <label className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-lg border border-dashed border-[#B18A52] bg-[#FFFFFF] px-4 py-2 text-xs font-medium text-[#8B6735] hover:bg-[#B18A52]/10 dark:border-[#C99F61]/60 dark:bg-[#161C18] dark:text-[#C99F61]">
                       <ImagePlus className="h-4 w-4" aria-hidden="true" />
                       <span>{isBn ? 'ছবি যোগ করুন' : 'Attach Reference Photo'}</span>
                       <input
@@ -864,7 +864,7 @@ export function KolponaCustomOrder({
                   {referenceImages.map((img, idx) => (
                     <div
                       key={`${img.fileName}-${idx}`}
-                      className="flex items-center gap-2 rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] p-1.5 pr-2.5 dark:border-[#334137] dark:bg-[#161C18]"
+                      className="flex items-center gap-2 rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] p-1.5 pr-2.5 dark:border-[#334137] dark:bg-[#161C18]"
                     >
                       <img
                         src={img.dataUrl}
@@ -889,7 +889,7 @@ export function KolponaCustomOrder({
                 </div>
               </div>
 
-              <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] p-3.5 text-xs text-[#3B3328] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#DED2B8]">
+              <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] p-3.5 text-xs text-[#3B3328] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#DED2B8]">
                 <input
                   type="checkbox"
                   checked={agreedTerms}
@@ -899,7 +899,7 @@ export function KolponaCustomOrder({
                 <span>
                   {isBn
                     ? 'আমি অর্ডার প্রক্রিয়া, কাস্টম কাজের ক্ষেত্রে ৫০% অগ্রিম এবং ডিজাইন অনুমোদনের শর্তাবলি বুঝে সম্মত হয়েছি।'
-                    : 'I agree to Kolpona order terms (studio review & confirmation before payment, plus up to 2 pre-production revisions for custom items).'}
+                    : 'I agree to Kathchorki order terms (studio review & confirmation before payment, plus up to 2 pre-production revisions for custom items).'}
                 </span>
               </label>
 

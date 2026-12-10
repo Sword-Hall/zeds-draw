@@ -197,7 +197,7 @@ export function StoryLibrary({
                 <button
                   type="button"
                   onClick={() => onOpenVoiceStudio()}
-                  className="btn-organic inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-4 py-2 text-sm font-medium text-[#3B3328] whitespace-nowrap transition-colors hover:bg-[#E6D7B6] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#244B37] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9] dark:hover:bg-[#161C18]"
+                  className="btn-organic inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-4 py-2 text-sm font-medium text-[#3B3328] whitespace-nowrap transition-colors hover:bg-[#F1ECE1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#244B37] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9] dark:hover:bg-[#161C18]"
                 >
                   <Mic className="h-4 w-4 text-[#244B37] dark:text-[#879A78]" aria-hidden="true" />
                   <span>Voice Studio</span>
@@ -223,7 +223,7 @@ export function StoryLibrary({
         <div
           role="tablist"
           aria-label="Story collections"
-          className="inline-flex w-full flex-wrap items-center gap-1 rounded-lg border border-[#D4C3A3] bg-[#E6D7B6]/70 p-1 lg:w-auto dark:border-[#334137] dark:bg-[#1E2620]"
+          className="inline-flex w-full flex-wrap items-center gap-1 rounded-lg border border-[#D4C3A3] bg-[#F1ECE1]/70 p-1 lg:w-auto dark:border-[#334137] dark:bg-[#1E2620]"
         >
           {(
             [
@@ -243,7 +243,7 @@ export function StoryLibrary({
               onClick={() => setFilter(tab.id)}
               className={`min-h-[36px] shrink-0 rounded-md px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
                 filter === tab.id
-                  ? 'bg-[#FBF6EA] text-[#244B37] shadow-xs dark:bg-[#161C18] dark:text-[#F0E5C9]'
+                  ? 'bg-[#FFFFFF] text-[#244B37] shadow-xs dark:bg-[#161C18] dark:text-[#F0E5C9]'
                   : 'text-[#645847] hover:text-[#244B37] dark:text-[#B8AC96] dark:hover:text-[#F0E5C9]'
               }`}
             >
@@ -266,7 +266,7 @@ export function StoryLibrary({
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search stories, themes, narrators..."
-            className="min-h-[40px] w-full rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] pr-4 pl-9 text-sm text-[#3B3328] placeholder:text-[#736553]/70 focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9] dark:placeholder:text-[#B8AC96]/70 dark:focus:border-[#879A78]"
+            className="min-h-[40px] w-full rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] pr-4 pl-9 text-sm text-[#3B3328] placeholder:text-[#736553]/70 focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9] dark:placeholder:text-[#B8AC96]/70 dark:focus:border-[#879A78]"
           />
         </div>
       </section>
@@ -274,7 +274,7 @@ export function StoryLibrary({
       {/* Stories Grid */}
       <section aria-label="Published stories" className="mt-8">
         {filteredStories.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-[#D4C3A3] bg-[#F7EFE0] p-12 text-center dark:border-[#334137] dark:bg-[#1E2620]">
+          <div className="rounded-2xl border border-dashed border-[#D4C3A3] bg-[#F9F7F1] p-12 text-center dark:border-[#334137] dark:bg-[#1E2620]">
             <p className="font-display text-xl text-[#244B37] dark:text-[#F0E5C9]">
               No matching stories found
             </p>
@@ -287,7 +287,7 @@ export function StoryLibrary({
                 setFilter('all');
                 setSearchQuery('');
               }}
-              className="btn-organic mt-5 inline-flex min-h-[40px] items-center rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-4 py-2 text-xs font-medium text-[#3B3328] hover:bg-[#E6D7B6] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
+              className="btn-organic mt-5 inline-flex min-h-[40px] items-center rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-4 py-2 text-xs font-medium text-[#3B3328] hover:bg-[#F1ECE1] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
             >
               Show All Stories
             </button>
@@ -302,9 +302,9 @@ export function StoryLibrary({
               return (
                 <article
                   key={story.id}
-                  className="paper-card group flex flex-col overflow-hidden rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] dark:border-[#334137] dark:bg-[#1E2620]"
+                  className="paper-card group flex flex-col overflow-hidden rounded-2xl border border-[#D4C3A3] bg-[#F9F7F1] dark:border-[#334137] dark:bg-[#1E2620]"
                 >
-                  <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[#D4C3A3] bg-[#E6D7B6] dark:border-[#334137] dark:bg-[#161C18]">
+                  <div className="relative aspect-[16/10] w-full overflow-hidden border-b border-[#D4C3A3] bg-[#F1ECE1] dark:border-[#334137] dark:bg-[#161C18]">
                     {story.coverImage ? (
                       <img
                         src={story.coverImage}
@@ -410,7 +410,7 @@ export function StoryLibrary({
                           <span>Reading Progress</span>
                           <span className="font-semibold tabular-nums">{percent}%</span>
                         </div>
-                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#E6D7B6] dark:bg-[#334137]">
+                        <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#F1ECE1] dark:bg-[#334137]">
                           <div
                             className="h-full origin-left bg-[#244B37] transition-all duration-300 dark:bg-[#879A78]"
                             style={{ width: `${percent}%` }}
@@ -443,7 +443,7 @@ export function StoryLibrary({
                           <button
                             type="button"
                             onClick={() => onOpenVoiceStudio(story.id)}
-                            className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3.5 py-2 text-xs font-medium text-[#3B3328] whitespace-nowrap transition-colors hover:bg-[#E6D7B6] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
+                            className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-3.5 py-2 text-xs font-medium text-[#3B3328] whitespace-nowrap transition-colors hover:bg-[#F1ECE1] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
                           >
                             <Volume2 className="h-3.5 w-3.5 text-[#516446] dark:text-[#879A78]" aria-hidden="true" />
                             <span>Attach Voice</span>
@@ -464,7 +464,7 @@ export function StoryLibrary({
                           className={`inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
                             isStoryWishlisted(story.id)
                               ? 'border-[#B18A52]/60 bg-[#B18A52]/12 text-[#8B6735] dark:border-[#C99F61]/50 dark:bg-[#C99F61]/15 dark:text-[#C99F61]'
-                              : 'border-[#D4C3A3] bg-[#FBF6EA] text-[#645847] hover:text-[#8B6735] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#B8AC96] dark:hover:text-[#C99F61]'
+                              : 'border-[#D4C3A3] bg-[#FFFFFF] text-[#645847] hover:text-[#8B6735] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#B8AC96] dark:hover:text-[#C99F61]'
                           }`}
                         >
                           <Heart
@@ -479,7 +479,7 @@ export function StoryLibrary({
                         <button
                           type="button"
                           onClick={() => handleCopyShareLink(story)}
-                          className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3 py-1.5 text-xs font-medium text-[#645847] whitespace-nowrap transition-colors hover:text-[#244B37] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#B8AC96] dark:hover:text-[#F0E5C9]"
+                          className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#645847] whitespace-nowrap transition-colors hover:text-[#244B37] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#B8AC96] dark:hover:text-[#F0E5C9]"
                         >
                           {copiedId === story.id ? (
                             <>
@@ -499,7 +499,7 @@ export function StoryLibrary({
                             type="button"
                             onClick={() => onDeleteStory(story.id)}
                             aria-label={`Delete ${story.title}`}
-                            className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg border border-[#D4C3A3] text-[#736553] transition-colors hover:bg-[#E6D7B6] hover:text-[#9B442E] dark:border-[#334137] dark:text-[#B8AC96] dark:hover:bg-[#161C18] dark:hover:text-[#F3B59B]"
+                            className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg border border-[#D4C3A3] text-[#736553] transition-colors hover:bg-[#F1ECE1] hover:text-[#9B442E] dark:border-[#334137] dark:text-[#B8AC96] dark:hover:bg-[#161C18] dark:hover:text-[#F3B59B]"
                           >
                             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                           </button>

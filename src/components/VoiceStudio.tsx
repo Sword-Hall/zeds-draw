@@ -452,7 +452,7 @@ export function VoiceStudio({
           <button
             type="button"
             onClick={() => onOpenStory(activeStory.id)}
-            className="btn-organic inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-4 py-2 text-xs font-medium text-[#3B3328] whitespace-nowrap shrink-0 hover:bg-[#E6D7B6] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9] dark:hover:bg-[#252E27]"
+            className="btn-organic inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-4 py-2 text-xs font-medium text-[#3B3328] whitespace-nowrap shrink-0 hover:bg-[#F1ECE1] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9] dark:hover:bg-[#252E27]"
           >
             <Volume2
               className="h-3.5 w-3.5 text-[#244B37] dark:text-[#879A78]"
@@ -466,7 +466,7 @@ export function VoiceStudio({
       {/* Section 1: Story Audio Coverage & Direct Upload for Vacant Stories */}
       <section
         aria-labelledby="story-coverage-heading"
-        className="mb-10 rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] p-6 sm:p-8 dark:border-[#334137] dark:bg-[#1E2620]"
+        className="mb-10 rounded-2xl border border-[#D4C3A3] bg-[#F9F7F1] p-6 sm:p-8 dark:border-[#334137] dark:bg-[#1E2620]"
       >
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-[#D4C3A3] pb-5 dark:border-[#334137]">
           <div>
@@ -487,7 +487,7 @@ export function VoiceStudio({
           <div
             role="tablist"
             aria-label="Filter story audio coverage"
-            className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-[#D4C3A3] bg-[#E6D7B6] p-1 dark:border-[#334137] dark:bg-[#161C18]"
+            className="inline-flex flex-wrap items-center gap-1 rounded-lg border border-[#D4C3A3] bg-[#F1ECE1] p-1 dark:border-[#334137] dark:bg-[#161C18]"
           >
             {(
               [
@@ -504,7 +504,7 @@ export function VoiceStudio({
                 onClick={() => setCoverageFilter(tab.id)}
                 className={`min-h-[34px] rounded-md px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
                   coverageFilter === tab.id
-                    ? 'bg-[#FBF6EA] text-[#244B37] shadow-xs dark:bg-[#1E2620] dark:text-[#F0E5C9]'
+                    ? 'bg-[#FFFFFF] text-[#244B37] shadow-xs dark:bg-[#1E2620] dark:text-[#F0E5C9]'
                     : 'text-[#645847] hover:text-[#244B37] dark:text-[#B8AC96] dark:hover:text-[#F0E5C9]'
                 }`}
               >
@@ -539,8 +539,8 @@ export function VoiceStudio({
                     key={story.id}
                     className={`flex flex-col justify-between gap-4 rounded-xl border p-4 transition-colors ${
                       isVacant || isPartial
-                        ? 'border-[#D4C3A3] bg-[#FBF6EA] dark:border-[#334137] dark:bg-[#161C18]'
-                        : 'border-[#D4C3A3]/80 bg-[#FBF6EA]/75 dark:border-[#334137] dark:bg-[#161C18]/70'
+                        ? 'border-[#D4C3A3] bg-[#FFFFFF] dark:border-[#334137] dark:bg-[#161C18]'
+                        : 'border-[#D4C3A3]/80 bg-[#FFFFFF]/75 dark:border-[#334137] dark:bg-[#161C18]/70'
                     }`}
                   >
                     <div className="flex items-start gap-3.5">
@@ -552,7 +552,7 @@ export function VoiceStudio({
                           className="h-14 w-18 shrink-0 rounded-lg border border-[#D4C3A3] object-cover dark:border-[#334137]"
                         />
                       ) : (
-                        <div className="flex h-14 w-18 shrink-0 items-center justify-center rounded-lg border border-[#D4C3A3] bg-[#E6D7B6] text-[#244B37] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#879A78]">
+                        <div className="flex h-14 w-18 shrink-0 items-center justify-center rounded-lg border border-[#D4C3A3] bg-[#F1ECE1] text-[#244B37] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#879A78]">
                           <FileAudio className="h-5 w-5" aria-hidden="true" />
                         </div>
                       )}
@@ -614,7 +614,7 @@ export function VoiceStudio({
                             block: 'start',
                           });
                         }}
-                        className="btn-organic font-ui inline-flex min-h-[34px] items-center rounded-lg border border-[#D4C3A3] bg-[#F7EFE0] px-3 py-1.5 text-xs font-medium text-[#3B3328] transition-colors hover:bg-[#E6D7B6] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9] dark:hover:bg-[#252E27]"
+                        className="btn-organic font-ui inline-flex min-h-[34px] items-center rounded-lg border border-[#D4C3A3] bg-[#F9F7F1] px-3 py-1.5 text-xs font-medium text-[#3B3328] transition-colors hover:bg-[#F1ECE1] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9] dark:hover:bg-[#252E27]"
                       >
                         {vacantChapterCount > 0 && !hasFull
                           ? `Chapter Slots (${vacantChapterCount} Vacant)`
@@ -639,7 +639,7 @@ export function VoiceStudio({
                           />
                         </label>
                       ) : (
-                        <label className="btn-organic inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg border border-[#D4C3A3] bg-[#F7EFE0] px-3 py-1.5 text-xs font-medium text-[#645847] whitespace-nowrap transition-colors hover:text-[#244B37] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#B8AC96]">
+                        <label className="btn-organic inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg border border-[#D4C3A3] bg-[#F9F7F1] px-3 py-1.5 text-xs font-medium text-[#645847] whitespace-nowrap transition-colors hover:text-[#244B37] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#B8AC96]">
                           {isSlotUploading ? (
                             <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
                           ) : (
@@ -668,7 +668,7 @@ export function VoiceStudio({
       {/* Section 2: File Upload Trigger for Specific Story */}
       <section
         aria-labelledby="upload-voice-heading"
-        className="mb-10 rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] p-6 sm:p-8 dark:border-[#334137] dark:bg-[#1E2620]"
+        className="mb-10 rounded-2xl border border-[#D4C3A3] bg-[#F9F7F1] p-6 sm:p-8 dark:border-[#334137] dark:bg-[#1E2620]"
       >
         <div className="mb-6">
           <p className="font-ui text-xs font-semibold tracking-wider text-[#8B6735] uppercase dark:text-[#C99F61]">
@@ -710,7 +710,7 @@ export function VoiceStudio({
               className={`flex h-full min-h-[200px] cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed p-6 text-center transition-colors ${
                 isDragging
                   ? 'border-[#244B37] bg-[#244B37]/8 dark:border-[#879A78] dark:bg-[#879A78]/12'
-                  : 'border-[#D4C3A3] bg-[#FBF6EA] hover:border-[#244B37]/70 dark:border-[#334137] dark:bg-[#161C18] dark:hover:border-[#879A78]/70'
+                  : 'border-[#D4C3A3] bg-[#FFFFFF] hover:border-[#244B37]/70 dark:border-[#334137] dark:bg-[#161C18] dark:hover:border-[#879A78]/70'
               }`}
             >
               <input
@@ -720,7 +720,7 @@ export function VoiceStudio({
                 onChange={handleFileInputChange}
                 className="sr-only"
               />
-              <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-[#D4C3A3] bg-[#F7EFE0] text-[#244B37] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#879A78]">
+              <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl border border-[#D4C3A3] bg-[#F9F7F1] text-[#244B37] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#879A78]">
                 {selectedFile ? (
                   <FileAudio className="h-5 w-5" aria-hidden="true" />
                 ) : (
@@ -764,7 +764,7 @@ export function VoiceStudio({
                   setUploadStoryId(e.target.value);
                   setUploadChapterId('full');
                 }}
-                className="min-h-[42px] w-full rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3 py-2 text-sm text-[#3B3328] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
+                className="min-h-[42px] w-full rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-3 py-2 text-sm text-[#3B3328] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
               >
                 {stories.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -785,7 +785,7 @@ export function VoiceStudio({
                 id="upload-chapter"
                 value={uploadChapterId}
                 onChange={(e) => setUploadChapterId(e.target.value)}
-                className="min-h-[42px] w-full rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3 py-2 text-sm text-[#3B3328] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
+                className="min-h-[42px] w-full rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-3 py-2 text-sm text-[#3B3328] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
               >
                 <option value="full">Full Story Narration</option>
                 {activeStory?.chapters.map((ch) => (
@@ -809,7 +809,7 @@ export function VoiceStudio({
                 value={uploadLabel}
                 onChange={(e) => setUploadLabel(e.target.value)}
                 placeholder="e.g., Zayd — Warm Bedtime Narration"
-                className="min-h-[42px] w-full rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3.5 py-2 text-sm text-[#3B3328] placeholder:text-[#736553] focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
+                className="min-h-[42px] w-full rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-3.5 py-2 text-sm text-[#3B3328] placeholder:text-[#736553] focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
               />
             </div>
 
@@ -826,7 +826,7 @@ export function VoiceStudio({
                 value={uploadNarrator}
                 onChange={(e) => setUploadNarrator(e.target.value)}
                 placeholder="e.g., AI Studio Sulafat / Kore"
-                className="min-h-[42px] w-full rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3.5 py-2 text-sm text-[#3B3328] placeholder:text-[#736553] focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
+                className="min-h-[42px] w-full rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-3.5 py-2 text-sm text-[#3B3328] placeholder:text-[#736553] focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
               />
             </div>
 
@@ -844,7 +844,7 @@ export function VoiceStudio({
                   value={uploadNotes}
                   onChange={(e) => setUploadNotes(e.target.value)}
                   placeholder="Voice settings or tone notes..."
-                  className="min-h-[42px] flex-1 rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3.5 py-2 text-sm text-[#3B3328] placeholder:text-[#736553] focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
+                  className="min-h-[42px] flex-1 rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-3.5 py-2 text-sm text-[#3B3328] placeholder:text-[#736553] focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
                 />
                 <button
                   type="submit"
@@ -872,7 +872,7 @@ export function VoiceStudio({
 
         {uploadProgress && uploadProgress.targetKey === 'form' && (
           <div
-            className="mt-5 rounded-xl border border-[#D4C3A3] bg-[#FBF6EA] p-4 dark:border-[#334137] dark:bg-[#161C18]"
+            className="mt-5 rounded-xl border border-[#D4C3A3] bg-[#FFFFFF] p-4 dark:border-[#334137] dark:bg-[#161C18]"
             aria-live="polite"
           >
             <div className="mb-2 flex items-center justify-between gap-3 text-xs">
@@ -920,7 +920,7 @@ export function VoiceStudio({
         <section
           ref={slotsSectionRef}
           aria-labelledby="story-slots-heading"
-          className="mb-10 rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] p-6 sm:p-8 dark:border-[#334137] dark:bg-[#1E2620]"
+          className="mb-10 rounded-2xl border border-[#D4C3A3] bg-[#F9F7F1] p-6 sm:p-8 dark:border-[#334137] dark:bg-[#1E2620]"
         >
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-[#D4C3A3] pb-5 dark:border-[#334137]">
             <div>
@@ -953,7 +953,7 @@ export function VoiceStudio({
                   setUploadStoryId(e.target.value);
                   setUploadChapterId('full');
                 }}
-                className="min-h-[40px] w-full rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3 py-1.5 text-sm text-[#3B3328] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
+                className="min-h-[40px] w-full rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-3 py-1.5 text-sm text-[#3B3328] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
               >
                 {stories.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -965,7 +965,7 @@ export function VoiceStudio({
           </div>
 
           {/* Full Story Slot */}
-          <div className="mb-5 rounded-xl border border-[#D4C3A3] bg-[#FBF6EA] p-4 sm:p-5 dark:border-[#334137] dark:bg-[#161C18]">
+          <div className="mb-5 rounded-xl border border-[#D4C3A3] bg-[#FFFFFF] p-4 sm:p-5 dark:border-[#334137] dark:bg-[#161C18]">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <p className="font-ui text-xs font-semibold tracking-wide text-[#8B6735] uppercase dark:text-[#C99F61]">
@@ -989,7 +989,7 @@ export function VoiceStudio({
                         .join('\n\n')
                     )
                   }
-                  className="btn-organic inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#D4C3A3] bg-[#F7EFE0] px-3 py-1.5 text-xs font-medium text-[#3B3328] whitespace-nowrap hover:bg-[#E6D7B6] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
+                  className="btn-organic inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#D4C3A3] bg-[#F9F7F1] px-3 py-1.5 text-xs font-medium text-[#3B3328] whitespace-nowrap hover:bg-[#F1ECE1] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
                 >
                   {copiedScriptKey === `${activeStory.id}:full` ? (
                     <>
@@ -1031,7 +1031,7 @@ export function VoiceStudio({
                     type="button"
                     onClick={() => handleDetachSlot(activeStory.id, 'full')}
                     aria-label="Detach full story audio"
-                    className="btn-organic inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-[#D4C3A3] bg-[#F7EFE0] px-3 py-1.5 text-xs font-medium text-[#645847] hover:text-[#9B442E] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#B8AC96] dark:hover:text-[#F3B59B]"
+                    className="btn-organic inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-[#D4C3A3] bg-[#F9F7F1] px-3 py-1.5 text-xs font-medium text-[#645847] hover:text-[#9B442E] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#B8AC96] dark:hover:text-[#F3B59B]"
                   >
                     <X className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Clear</span>
@@ -1093,7 +1093,7 @@ export function VoiceStudio({
               return (
                 <div
                   key={chapter.id}
-                  className="rounded-xl border border-[#D4C3A3] bg-[#FBF6EA] p-4 dark:border-[#334137] dark:bg-[#161C18]"
+                  className="rounded-xl border border-[#D4C3A3] bg-[#FFFFFF] p-4 dark:border-[#334137] dark:bg-[#161C18]"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="min-w-0 flex-1">
@@ -1126,7 +1126,7 @@ export function VoiceStudio({
                         onClick={() =>
                           handleCopyTextForAIStudio(slotKey, chapterScript)
                         }
-                        className="btn-organic inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#D4C3A3] bg-[#F7EFE0] px-3 py-1.5 text-xs font-medium text-[#3B3328] whitespace-nowrap hover:bg-[#E6D7B6] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
+                        className="btn-organic inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#D4C3A3] bg-[#F9F7F1] px-3 py-1.5 text-xs font-medium text-[#3B3328] whitespace-nowrap hover:bg-[#F1ECE1] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
                       >
                         {copiedScriptKey === slotKey ? (
                           <>
@@ -1144,7 +1144,7 @@ export function VoiceStudio({
                       <label
                         className={`btn-organic inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
                           chVoice
-                            ? 'border border-[#244B37] bg-[#F7EFE0] text-[#244B37] hover:bg-[#244B37]/8 dark:border-[#879A78] dark:bg-[#1E2620] dark:text-[#879A78]'
+                            ? 'border border-[#244B37] bg-[#F9F7F1] text-[#244B37] hover:bg-[#244B37]/8 dark:border-[#879A78] dark:bg-[#1E2620] dark:text-[#879A78]'
                             : 'bg-[#244B37] text-[#FBF6EA] hover:bg-[#1B3A2A] dark:bg-[#3A6F52] dark:text-[#F0E5C9] dark:hover:bg-[#2E5A42]'
                         }`}
                       >
@@ -1178,7 +1178,7 @@ export function VoiceStudio({
                             handleDetachSlot(activeStory.id, chapter.id)
                           }
                           aria-label={`Detach audio for Chapter ${chapter.chapterNumber}`}
-                          className="inline-flex min-h-[36px] items-center justify-center rounded-lg border border-[#D4C3A3] bg-[#F7EFE0] px-2.5 text-[#645847] hover:text-[#9B442E] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#B8AC96] dark:hover:text-[#F3B59B]"
+                          className="inline-flex min-h-[36px] items-center justify-center rounded-lg border border-[#D4C3A3] bg-[#F9F7F1] px-2.5 text-[#645847] hover:text-[#9B442E] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#B8AC96] dark:hover:text-[#F3B59B]"
                         >
                           <X className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
@@ -1235,7 +1235,7 @@ export function VoiceStudio({
       {/* Section 4: Saved Voice Library */}
       <section
         aria-labelledby="voice-vault-heading"
-        className="rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] p-6 sm:p-8 dark:border-[#334137] dark:bg-[#1E2620]"
+        className="rounded-2xl border border-[#D4C3A3] bg-[#F9F7F1] p-6 sm:p-8 dark:border-[#334137] dark:bg-[#1E2620]"
       >
         <div className="mb-6 flex items-baseline justify-between gap-4 border-b border-[#D4C3A3] pb-4 dark:border-[#334137]">
           <div>
@@ -1274,7 +1274,7 @@ export function VoiceStudio({
               return (
                 <div
                   key={voice.id}
-                  className="rounded-xl border border-[#D4C3A3] bg-[#FBF6EA] p-4 sm:p-5 dark:border-[#334137] dark:bg-[#161C18]"
+                  className="rounded-xl border border-[#D4C3A3] bg-[#FFFFFF] p-4 sm:p-5 dark:border-[#334137] dark:bg-[#161C18]"
                 >
                   <AudioTrackPlayer voice={voice} />
 
@@ -1308,7 +1308,7 @@ export function VoiceStudio({
                             },
                           }))
                         }
-                        className="min-h-[36px] rounded-lg border border-[#D4C3A3] bg-[#F7EFE0] px-2.5 py-1 text-xs text-[#3B3328] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
+                        className="min-h-[36px] rounded-lg border border-[#D4C3A3] bg-[#F9F7F1] px-2.5 py-1 text-xs text-[#3B3328] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
                       >
                         {stories.map((s) => (
                           <option key={s.id} value={s.id}>
@@ -1329,7 +1329,7 @@ export function VoiceStudio({
                             },
                           }))
                         }
-                        className="min-h-[36px] rounded-lg border border-[#D4C3A3] bg-[#F7EFE0] px-2.5 py-1 text-xs text-[#3B3328] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
+                        className="min-h-[36px] rounded-lg border border-[#D4C3A3] bg-[#F9F7F1] px-2.5 py-1 text-xs text-[#3B3328] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
                       >
                         <option value="full">Full Story</option>
                         {targetStory?.chapters.map((ch) => (
@@ -1351,7 +1351,7 @@ export function VoiceStudio({
                         href={voice.url}
                         download={voice.fileName}
                         aria-label={`Download ${voice.label}`}
-                        className="inline-flex min-h-[36px] items-center justify-center rounded-lg border border-[#D4C3A3] bg-[#F7EFE0] px-2.5 text-[#645847] hover:text-[#244B37] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#B8AC96]"
+                        className="inline-flex min-h-[36px] items-center justify-center rounded-lg border border-[#D4C3A3] bg-[#F9F7F1] px-2.5 text-[#645847] hover:text-[#244B37] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#B8AC96]"
                       >
                         <Download className="h-3.5 w-3.5" aria-hidden="true" />
                       </a>
@@ -1360,7 +1360,7 @@ export function VoiceStudio({
                         type="button"
                         onClick={() => handleDeleteVoice(voice.id)}
                         aria-label={`Delete ${voice.label}`}
-                        className="inline-flex min-h-[36px] items-center justify-center rounded-lg border border-[#D4C3A3] bg-[#F7EFE0] px-2.5 text-[#645847] hover:text-[#9B442E] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#B8AC96] dark:hover:text-[#F3B59B]"
+                        className="inline-flex min-h-[36px] items-center justify-center rounded-lg border border-[#D4C3A3] bg-[#F9F7F1] px-2.5 text-[#645847] hover:text-[#9B442E] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#B8AC96] dark:hover:text-[#F3B59B]"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -1378,7 +1378,7 @@ export function VoiceStudio({
         <div
           role="status"
           aria-live="polite"
-          className="fixed right-4 bottom-4 z-50 w-[calc(100vw-2rem)] max-w-sm rounded-xl border border-[#244B37]/30 bg-[#F7EFE0] p-4 shadow-lg dark:border-[#879A78]/40 dark:bg-[#1E2620]"
+          className="fixed right-4 bottom-4 z-50 w-[calc(100vw-2rem)] max-w-sm rounded-xl border border-[#244B37]/30 bg-[#F9F7F1] p-4 shadow-lg dark:border-[#879A78]/40 dark:bg-[#1E2620]"
         >
           <div className="flex items-start gap-3">
             <CheckCircle2
@@ -1417,7 +1417,7 @@ export function VoiceStudio({
               type="button"
               onClick={() => setToast(null)}
               aria-label="Close notification"
-              className="rounded-md p-1 text-[#645847] hover:bg-[#E6D7B6] hover:text-[#244B37] dark:text-[#B8AC96] dark:hover:bg-[#252E27]"
+              className="rounded-md p-1 text-[#645847] hover:bg-[#F1ECE1] hover:text-[#244B37] dark:text-[#B8AC96] dark:hover:bg-[#252E27]"
             >
               <X className="h-4 w-4" aria-hidden="true" />
             </button>

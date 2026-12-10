@@ -169,7 +169,7 @@ export function ContactDeveloperModal({
   };
 
   const inputClass =
-    'w-full rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3.5 py-2 text-xs text-[#3B3328] placeholder:text-[#736553]/70 focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9] dark:focus:border-[#879A78]';
+    'w-full rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-3.5 py-2 text-xs text-[#3B3328] placeholder:text-[#736553]/70 focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9] dark:focus:border-[#879A78]';
 
   return (
     <div
@@ -178,12 +178,12 @@ export function ContactDeveloperModal({
       aria-labelledby="contact-modal-title"
       className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#161C18]/60 p-4 backdrop-blur-xs"
     >
-      <div className="relative my-8 w-full max-w-[600px] rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] p-6 shadow-xl sm:p-8 dark:border-[#334137] dark:bg-[#1E2620]">
+      <div className="relative my-8 w-full max-w-[600px] rounded-2xl border border-[#D4C3A3] bg-[#F9F7F1] p-6 shadow-xl sm:p-8 dark:border-[#334137] dark:bg-[#1E2620]">
         <button
           type="button"
           onClick={onClose}
           aria-label="Close modal"
-          className="absolute top-4 right-4 inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#645847] hover:bg-[#E6D7B6] dark:text-[#B8AC96] dark:hover:bg-[#161C18]"
+          className="absolute top-4 right-4 inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#645847] hover:bg-[#F1ECE1] dark:text-[#B8AC96] dark:hover:bg-[#161C18]"
         >
           <X className="h-4 w-4" />
         </button>
@@ -204,7 +204,7 @@ export function ContactDeveloperModal({
         </p>
 
         {!user ? (
-          <div className="rounded-xl border border-[#D4C3A3] bg-[#FBF6EA] p-6 text-center dark:border-[#334137] dark:bg-[#161C18]">
+          <div className="rounded-xl border border-[#D4C3A3] bg-[#FFFFFF] p-6 text-center dark:border-[#334137] dark:bg-[#161C18]">
             <p className="font-prose mb-4 text-sm text-[#645847] dark:text-[#DED2B8]">
               Please sign in with your verified Gmail account to submit a custom storybook order request.
             </p>
@@ -310,7 +310,7 @@ export function ContactDeveloperModal({
               </label>
               <div className="flex flex-wrap items-center gap-3">
                 {childImages.length < 2 && (
-                  <label className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg border border-dashed border-[#B18A52] bg-[#FBF6EA] px-3.5 py-2 text-xs font-medium text-[#8B6735] hover:bg-[#B18A52]/10 dark:border-[#C99F61]/50 dark:bg-[#161C18] dark:text-[#C99F61]">
+                  <label className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-lg border border-dashed border-[#B18A52] bg-[#FFFFFF] px-3.5 py-2 text-xs font-medium text-[#8B6735] hover:bg-[#B18A52]/10 dark:border-[#C99F61]/50 dark:bg-[#161C18] dark:text-[#C99F61]">
                     <ImagePlus className="h-3.5 w-3.5" />
                     <span>Add Child Photo</span>
                     <input
@@ -326,7 +326,7 @@ export function ContactDeveloperModal({
                 {childImages.map((img, idx) => (
                   <div
                     key={`${img.fileName}-${idx}`}
-                    className="relative flex items-center gap-2 rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] p-1.5 pr-2 dark:border-[#334137] dark:bg-[#161C18]"
+                    className="relative flex items-center gap-2 rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] p-1.5 pr-2 dark:border-[#334137] dark:bg-[#161C18]"
                   >
                     <img
                       src={img.dataUrl}
@@ -366,7 +366,7 @@ export function ContactDeveloperModal({
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-4 py-2 text-xs font-medium text-[#645847] hover:text-[#244B37] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#B8AC96]"
+                className="rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-4 py-2 text-xs font-medium text-[#645847] hover:text-[#244B37] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#B8AC96]"
               >
                 Cancel
               </button>

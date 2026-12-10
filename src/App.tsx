@@ -38,6 +38,8 @@ import { ControlPanel } from '@/components/ControlPanel';
 import { WisdomArchive } from '@/components/WisdomArchive';
 import { AuthBar } from '@/components/AuthBar';
 import { BotanicalPollenCanvas } from '@/components/BotanicalEffects';
+import { BambooGroves } from '@/components/BambooGroves';
+import { FlyingBird } from '@/components/FlyingBird';
 import {
   auth,
   getAuthHeaders,
@@ -76,8 +78,8 @@ class AppErrorBoundary extends Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="flex min-h-screen items-center justify-center bg-[#F0E5C9] p-6 text-[#3B3328] dark:bg-[#161C18] dark:text-[#F0E5C9]">
-          <div className="max-w-md rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] p-8 text-center dark:border-[#334137] dark:bg-[#1E2620]">
+        <div className="flex min-h-screen items-center justify-center bg-[#FCFBF7] p-6 text-[#3B3328] dark:bg-[#161C18] dark:text-[#F0E5C9]">
+          <div className="max-w-md rounded-2xl border border-[#D4C3A3] bg-[#F9F7F1] p-8 text-center dark:border-[#334137] dark:bg-[#1E2620]">
             <h1 className="font-display text-2xl">Something needed a pause</h1>
             <p className="mt-2 text-sm text-[#645847] dark:text-[#B8AC96]">
               We hit an unexpected issue while syncing your studio data.
@@ -209,12 +211,12 @@ function KolponaAppContent() {
 
   const [locale, setLocale] = useState<AppLocale>(() => {
     try {
-      const saved = localStorage.getItem('kolpona_locale');
+      const saved = localStorage.getItem('kathchorki_locale');
       if (saved === 'bn' || saved === 'en') return saved;
     } catch {
       // ignore
     }
-    return 'en';
+    return 'bn';
   });
 
   const [activeView, setActiveView] = useState<AppView>(initialRoute.view);
@@ -282,8 +284,9 @@ function KolponaAppContent() {
   }, [isDark]);
 
   useEffect(() => {
+    document.documentElement.lang = locale;
     try {
-      localStorage.setItem('kolpona_locale', locale);
+      localStorage.setItem('kathchorki_locale', locale);
     } catch {
       // ignore
     }
@@ -750,22 +753,24 @@ function KolponaAppContent() {
   ];
 
   return (
-    <div className="relative min-h-screen bg-[#F0E5C9] text-[#3B3328] transition-colors duration-200 dark:bg-[#161C18] dark:text-[#F0E5C9]">
+    <div className="relative min-h-screen bg-[#FCFBF7] text-[#3B3328] transition-colors duration-200 dark:bg-[#161C18] dark:text-[#F0E5C9]">
       <div
         className="paper-grain-overlay pointer-events-none fixed inset-0 z-0"
         aria-hidden="true"
       />
       <BotanicalPollenCanvas />
+      <BambooGroves />
+      <FlyingBird />
 
       {/* Top Navigation Bar */}
-      <header className="sticky top-0 z-30 border-b border-[#D4C3A3] bg-[#F0E5C9]/95 backdrop-blur-sm dark:border-[#334137] dark:bg-[#161C18]/95">
+      <header className="sticky top-0 z-30 border-b border-[#D4C3A3] bg-[#FCFBF7]/95 backdrop-blur-sm dark:border-[#334137] dark:bg-[#161C18]/95">
         <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-8 px-4 py-3.5 sm:px-6 lg:px-8">
           <button
             type="button"
             onClick={() => navigateToView('home')}
             className="font-display text-left text-lg font-semibold tracking-tight text-[#244B37] whitespace-nowrap shrink-0 sm:text-xl dark:text-[#F0E5C9]"
           >
-            কল্পনা <span className="text-[#B18A52]" aria-hidden="true">·</span> Kolpona
+            কাঠচড়কি <span className="text-[#B18A52]" aria-hidden="true">·</span> Kathchorki
           </button>
 
           <nav aria-label="Primary" className="hidden items-center gap-6 md:flex">
@@ -834,7 +839,7 @@ function KolponaAppContent() {
               className={`btn-organic inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium whitespace-nowrap shrink-0 ${
                 activeView === 'wishlist'
                   ? 'border-[#B18A52] bg-[#B18A52]/15 text-[#244B37] dark:border-[#C99F61] dark:bg-[#C99F61]/15 dark:text-[#F0E5C9]'
-                  : 'border-[#D4C3A3] bg-[#FBF6EA] text-[#3B3328] hover:bg-[#F7EFE0] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9] dark:hover:bg-[#27322A]'
+                  : 'border-[#D4C3A3] bg-[#FFFFFF] text-[#3B3328] hover:bg-[#F9F7F1] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9] dark:hover:bg-[#27322A]'
               }`}
             >
               <Heart
@@ -902,7 +907,7 @@ function KolponaAppContent() {
       </header>
 
       {/* Quiet Utility Strip: Category Quick Routes + Story Sub-tools + Language/Theme */}
-      <div className="relative z-20 border-b border-[#D4C3A3]/70 bg-[#F7EFE0]/85 dark:border-[#334137]/70 dark:bg-[#1E2620]/80">
+      <div className="relative z-20 border-b border-[#D4C3A3]/70 bg-[#F9F7F1]/85 dark:border-[#334137]/70 dark:bg-[#1E2620]/80">
         <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center gap-4 text-xs">
             {isStorySection ? (
@@ -1015,7 +1020,7 @@ function KolponaAppContent() {
             <div
               role="group"
               aria-label="Language switch"
-              className="inline-flex items-center rounded-md border border-[#D4C3A3] bg-[#FBF6EA] p-0.5 dark:border-[#334137] dark:bg-[#161C18]"
+              className="inline-flex items-center rounded-md border border-[#D4C3A3] bg-[#FFFFFF] p-0.5 dark:border-[#334137] dark:bg-[#161C18]"
             >
               <button
                 type="button"
@@ -1045,7 +1050,7 @@ function KolponaAppContent() {
               type="button"
               onClick={() => setIsDark((prev) => !prev)}
               aria-label={isDark ? 'Switch to light theme' : 'Switch to dark theme'}
-              className="btn-organic inline-flex h-7 w-7 items-center justify-center rounded-md border border-[#D4C3A3] bg-[#FBF6EA] text-[#3B3328] hover:bg-[#E6D7B6] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
+              className="btn-organic inline-flex h-7 w-7 items-center justify-center rounded-md border border-[#D4C3A3] bg-[#FFFFFF] text-[#3B3328] hover:bg-[#F1ECE1] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
             >
               {isDark ? <Sun className="h-3.5 w-3.5 text-[#C99F61]" /> : <Moon className="h-3.5 w-3.5 text-[#244B37]" />}
             </button>
@@ -1271,12 +1276,36 @@ function KolponaAppContent() {
         onClearCart={() => setCartItems([])}
       />
 
-      <footer className="relative z-20 border-t border-[#D4C3A3] bg-[#F7EFE0] py-9 dark:border-[#334137] dark:bg-[#1E2620]">
+      <footer className="relative z-20 border-t border-[#D4C3A3] bg-[#F9F7F1] py-9 dark:border-[#334137] dark:bg-[#1E2620]">
         <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-4 px-4 text-xs text-[#645847] sm:px-6 lg:px-8 dark:text-[#B8AC96]">
           <p className="font-prose">
-            {isBn
-              ? 'কল্পনা (Kolpona) · সোর্ড হল-এর একটি সৃজনশীল উদ্যোগ · kolpona.swordhall.tech'
-              : 'কল্পনা · Kolpona — An independent creative venture by Sword Hall · kolpona.swordhall.tech'}
+            {isBn ? (
+              <>
+                কাঠচড়কি (Kathchorki) ·{' '}
+                <a
+                  href="https://swordhall.tech"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-[#244B37] underline decoration-[#B18A52] underline-offset-4 hover:text-[#1B3A2A] dark:text-[#F0E5C9] dark:hover:text-[#879A78]"
+                >
+                  সোর্ড হল (swordhall.tech)
+                </a>
+                -এর একটি সৃজনশীল উদ্যোগ · kathchorki.swordhall.tech
+              </>
+            ) : (
+              <>
+                কাঠচড়কি · Kathchorki — An independent creative studio by{' '}
+                <a
+                  href="https://swordhall.tech"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-[#244B37] underline decoration-[#B18A52] underline-offset-4 hover:text-[#1B3A2A] dark:text-[#F0E5C9] dark:hover:text-[#879A78]"
+                >
+                  Sword Hall (swordhall.tech)
+                </a>{' '}
+                · kathchorki.swordhall.tech
+              </>
+            )}
           </p>
           <div className="flex flex-wrap items-center gap-5">
             <button

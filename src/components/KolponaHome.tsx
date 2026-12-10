@@ -45,9 +45,32 @@ export function KolponaHome({
         <div className="flex flex-col justify-center lg:col-span-6">
           <div className="flex items-end justify-between gap-4">
             <p className="font-ui text-xs font-medium tracking-wide text-[#244B37] dark:text-[#879A78]">
-              {isBn
-                ? 'কল্পনা · সোর্ড হল-এর একটি সৃজনশীল স্টুডিও'
-                : 'কল্পনা · An independent creative studio by Sword Hall'}
+              {isBn ? (
+                <>
+                  কাঠচড়কি ·{' '}
+                  <a
+                    href="https://swordhall.tech"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline decoration-[#B18A52] underline-offset-4 hover:text-[#1B3A2A] dark:hover:text-[#F0E5C9]"
+                  >
+                    সোর্ড হল
+                  </a>
+                  -এর একটি সৃজনশীল স্টুডিও
+                </>
+              ) : (
+                <>
+                  কাঠচড়কি · An independent creative studio by{' '}
+                  <a
+                    href="https://swordhall.tech"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline decoration-[#B18A52] underline-offset-4 hover:text-[#1B3A2A] dark:hover:text-[#F0E5C9]"
+                  >
+                    Sword Hall
+                  </a>
+                </>
+              )}
             </p>
             <BotanicalSketchHero className="hidden h-16 w-44 shrink-0 sm:block" />
           </div>
@@ -78,14 +101,14 @@ export function KolponaHome({
               onClick={() => onSelectDepartment('stories')}
               className="btn-organic inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#244B37] px-6 py-2.5 text-sm font-medium text-[#F0E5C9] whitespace-nowrap shrink-0 hover:bg-[#1B3A2A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#244B37] dark:bg-[#3A6F52] dark:hover:bg-[#2E5B43]"
             >
-              <span>{isBn ? 'কল্পনা ঘুরে দেখুন' : 'Explore Collection'}</span>
+              <span>{isBn ? 'কাঠচড়কি ঘুরে দেখুন' : 'Explore Collection'}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
 
             <button
               type="button"
               onClick={onOpenCustomOrder}
-              className="btn-organic inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#B18A52]/70 bg-[#F7EFE0] px-5 py-2.5 text-sm font-medium text-[#3B3328] whitespace-nowrap shrink-0 hover:bg-[#E6D7B6] dark:border-[#C99F61]/50 dark:bg-[#1E2620] dark:text-[#F0E5C9] dark:hover:bg-[#27322A]"
+              className="btn-organic inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#B18A52]/70 bg-[#F9F7F1] px-5 py-2.5 text-sm font-medium text-[#3B3328] whitespace-nowrap shrink-0 hover:bg-[#F1ECE1] dark:border-[#C99F61]/50 dark:bg-[#1E2620] dark:text-[#F0E5C9] dark:hover:bg-[#27322A]"
             >
               <Sparkles className="h-4 w-4 text-[#B18A52] dark:text-[#C99F61]" aria-hidden="true" />
               <span>{isBn ? 'কাস্টম অর্ডার করুন' : 'Request Custom Creation'}</span>
@@ -100,13 +123,13 @@ export function KolponaHome({
         </div>
 
         <div className="lg:col-span-6">
-          <LiquidArtworkFrame className="h-full min-h-[300px] rounded-2xl border border-[#D4C3A3] bg-[#E6D7B6] shadow-sm dark:border-[#334137] dark:bg-[#1E2620]">
+          <LiquidArtworkFrame className="h-full min-h-[300px] rounded-2xl border border-[#D4C3A3] bg-[#F1ECE1] shadow-sm dark:border-[#334137] dark:bg-[#1E2620]">
             <img
               src={KOLPONA_IMAGES.heroStudio}
               alt={
                 isBn
-                  ? 'কল্পনা স্টুডিওর টেবিলে হাতে আঁকা গল্পের বই, বাঁশের ল্যাম্প ও কাঠের স্মৃতির বাক্স'
-                  : 'Kolpona creative studio desk with watercolor storybook, woven bamboo lamp, and engraved wooden box'
+                  ? 'কাঠচড়কি স্টুডিওর টেবিলে হাতে আঁকা গল্পের বই, বাঁশের ল্যাম্প ও কাঠের স্মৃতির বাক্স'
+                  : 'Kathchorki creative studio desk with watercolor storybook, woven bamboo lamp, and engraved wooden box'
               }
               referrerPolicy="no-referrer"
               className="h-full w-full object-cover"
@@ -148,9 +171,9 @@ export function KolponaHome({
               key={dept.id}
               type="button"
               onClick={() => onSelectDepartment(dept.id)}
-              className="paper-card group flex flex-col overflow-hidden rounded-xl border border-[#D4C3A3] bg-[#F7EFE0] text-left dark:border-[#334137] dark:bg-[#1E2620]"
+              className="paper-card group flex flex-col overflow-hidden rounded-xl border border-[#D4C3A3] bg-[#F9F7F1] text-left dark:border-[#334137] dark:bg-[#1E2620]"
             >
-              <div className="aspect-[4/3] w-full overflow-hidden border-b border-[#D4C3A3] bg-[#E6D7B6] dark:border-[#334137] dark:bg-[#161C18]">
+              <div className="aspect-[4/3] w-full overflow-hidden border-b border-[#D4C3A3] bg-[#F1ECE1] dark:border-[#334137] dark:bg-[#161C18]">
                 <img
                   src={dept.image}
                   alt={isBn ? dept.titleBn : dept.titleEn}
@@ -193,7 +216,7 @@ export function KolponaHome({
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="font-ui text-xs font-medium text-[#516446] dark:text-[#879A78]">
-              {isBn ? 'কল্পনার বিশেষ সংগ্রহ' : 'Signature Creations'}
+              {isBn ? 'কাঠচড়কির বিশেষ সংগ্রহ' : 'Signature Creations'}
             </p>
             <h2
               className={`mt-2 text-2xl font-normal text-[#244B37] sm:text-3xl dark:text-[#F0E5C9] ${
@@ -213,9 +236,9 @@ export function KolponaHome({
             return (
               <article
                 key={product.id}
-                className="paper-card group flex flex-col overflow-hidden rounded-xl border border-[#D4C3A3] bg-[#F7EFE0] dark:border-[#334137] dark:bg-[#1E2620]"
+                className="paper-card group flex flex-col overflow-hidden rounded-xl border border-[#D4C3A3] bg-[#F9F7F1] dark:border-[#334137] dark:bg-[#1E2620]"
               >
-                <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-[#D4C3A3] bg-[#E6D7B6] dark:border-[#334137] dark:bg-[#161C18]">
+                <div className="relative aspect-[4/3] w-full overflow-hidden border-b border-[#D4C3A3] bg-[#F1ECE1] dark:border-[#334137] dark:bg-[#161C18]">
                   <button
                     type="button"
                     onClick={() => onSelectProduct(product)}
@@ -239,8 +262,8 @@ export function KolponaHome({
                     }
                     className={`btn-organic absolute top-3 right-3 inline-flex h-9 w-9 items-center justify-center rounded-lg border shadow-sm backdrop-blur-xs ${
                       wishlisted
-                        ? 'border-[#B18A52] bg-[#FBF6EA]/95 text-[#B18A52] dark:border-[#C99F61] dark:bg-[#161C18]/95 dark:text-[#C99F61]'
-                        : 'border-[#D4C3A3]/90 bg-[#FBF6EA]/90 text-[#645847] hover:text-[#244B37] dark:border-[#334137] dark:bg-[#161C18]/85 dark:text-[#B8AC96] dark:hover:text-[#F0E5C9]'
+                        ? 'border-[#B18A52] bg-[#FFFFFF]/95 text-[#B18A52] dark:border-[#C99F61] dark:bg-[#161C18]/95 dark:text-[#C99F61]'
+                        : 'border-[#D4C3A3]/90 bg-[#FFFFFF]/90 text-[#645847] hover:text-[#244B37] dark:border-[#334137] dark:bg-[#161C18]/85 dark:text-[#B8AC96] dark:hover:text-[#F0E5C9]'
                     }`}
                   >
                     <Heart
@@ -307,11 +330,11 @@ export function KolponaHome({
         </div>
 
         {/* Special Featured Artwork Spotlight with Particle Dissolve */}
-        <div className="paper-card mt-10 grid grid-cols-1 overflow-hidden rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] lg:grid-cols-12 dark:border-[#334137] dark:bg-[#1E2620]">
+        <div className="paper-card mt-10 grid grid-cols-1 overflow-hidden rounded-2xl border border-[#D4C3A3] bg-[#F9F7F1] lg:grid-cols-12 dark:border-[#334137] dark:bg-[#1E2620]">
           <ParticlePortraitFrame
             src={featuredPortrait.image}
             alt={isBn ? featuredPortrait.nameBn : featuredPortrait.nameEn}
-            className="aspect-[16/10] w-full border-b border-[#D4C3A3] bg-[#E6D7B6] lg:col-span-5 lg:aspect-auto lg:border-r lg:border-b-0 dark:border-[#334137] dark:bg-[#161C18]"
+            className="aspect-[16/10] w-full border-b border-[#D4C3A3] bg-[#F1ECE1] lg:col-span-5 lg:aspect-auto lg:border-r lg:border-b-0 dark:border-[#334137] dark:bg-[#161C18]"
           />
           <div className="flex flex-col justify-center p-7 sm:p-9 lg:col-span-7">
             <p className="font-ui text-xs font-medium text-[#8B6735] dark:text-[#C99F61]">
@@ -349,10 +372,10 @@ export function KolponaHome({
 
       {/* Section 4: Dual Studio Advantage (Illustration + Physical Craft + Preserved Story Reader) */}
       <section className="py-14">
-        <div className="grid grid-cols-1 gap-8 rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] p-8 sm:p-10 lg:grid-cols-12 dark:border-[#334137] dark:bg-[#1E2620]">
+        <div className="grid grid-cols-1 gap-8 rounded-2xl border border-[#D4C3A3] bg-[#F9F7F1] p-8 sm:p-10 lg:grid-cols-12 dark:border-[#334137] dark:bg-[#1E2620]">
           <div className="lg:col-span-7">
             <p className="font-ui text-xs font-medium text-[#516446] dark:text-[#879A78]">
-              {isBn ? 'কেন কল্পনা অনন্য' : 'The Kolpona Advantage'}
+              {isBn ? 'কেন কাঠচড়কি অনন্য' : 'The Kathchorki Advantage'}
             </p>
             <h2
               className={`mt-2 text-2xl font-normal text-[#244B37] sm:text-3xl dark:text-[#F0E5C9] ${
@@ -384,7 +407,7 @@ export function KolponaHome({
               <button
                 type="button"
                 onClick={onOpenCustomOrder}
-                className="btn-organic inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#B18A52]/70 bg-[#FBF6EA] px-5 py-2 text-sm font-medium text-[#3B3328] whitespace-nowrap shrink-0 hover:bg-[#E6D7B6] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9] dark:hover:bg-[#27322A]"
+                className="btn-organic inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#B18A52]/70 bg-[#FFFFFF] px-5 py-2 text-sm font-medium text-[#3B3328] whitespace-nowrap shrink-0 hover:bg-[#F1ECE1] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9] dark:hover:bg-[#27322A]"
               >
                 <span>{isBn ? 'নিজের আইডিয়া পাঠান' : 'Share Your Gift Idea'}</span>
               </button>
@@ -415,9 +438,33 @@ export function KolponaHome({
               </ul>
             </div>
             <p className="font-ui text-xs text-[#645847] dark:text-[#B8AC96]">
-              {isBn
-                ? 'মূল প্রতিষ্ঠান: সোর্ড হল · kolpona.swordhall.tech'
-                : 'Parent studio: Sword Hall · kolpona.swordhall.tech'}
+              {isBn ? (
+                <>
+                  মূল প্রতিষ্ঠান:{' '}
+                  <a
+                    href="https://swordhall.tech"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-[#244B37] underline decoration-[#B18A52] underline-offset-4 hover:text-[#1B3A2A] dark:text-[#F0E5C9]"
+                  >
+                    সোর্ড হল (swordhall.tech)
+                  </a>{' '}
+                  · kathchorki.swordhall.tech
+                </>
+              ) : (
+                <>
+                  Parent studio:{' '}
+                  <a
+                    href="https://swordhall.tech"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-[#244B37] underline decoration-[#B18A52] underline-offset-4 hover:text-[#1B3A2A] dark:text-[#F0E5C9]"
+                  >
+                    Sword Hall (swordhall.tech)
+                  </a>{' '}
+                  · kathchorki.swordhall.tech
+                </>
+              )}
             </p>
           </div>
         </div>

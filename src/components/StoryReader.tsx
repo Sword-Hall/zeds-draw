@@ -174,7 +174,7 @@ export function StoryReader({
             className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
               isWishlisted
                 ? 'border-[#B18A52]/60 bg-[#B18A52]/12 text-[#8B6735] dark:border-[#C99F61]/50 dark:bg-[#C99F61]/15 dark:text-[#C99F61]'
-                : 'border-[#D4C3A3] bg-[#FBF6EA] text-[#645847] hover:text-[#8B6735] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#B8AC96] dark:hover:text-[#C99F61]'
+                : 'border-[#D4C3A3] bg-[#FFFFFF] text-[#645847] hover:text-[#8B6735] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#B8AC96] dark:hover:text-[#C99F61]'
             }`}
           >
             <Heart
@@ -192,7 +192,7 @@ export function StoryReader({
               <select
                 value={story.id}
                 onChange={(e) => onSelectStory(e.target.value)}
-                className="min-h-[38px] rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3 py-1.5 text-xs font-medium text-[#3B3328] focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
+                className="min-h-[38px] rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#3B3328] focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
               >
                 {stories.map((s) => (
                   <option key={s.id} value={s.id}>
@@ -206,7 +206,7 @@ export function StoryReader({
       </div>
 
       {/* Story Header & Voice Track Player */}
-      <div className="mb-6 rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] p-6 sm:p-8 dark:border-[#334137] dark:bg-[#1E2620]">
+      <div className="mb-6 rounded-2xl border border-[#D4C3A3] bg-[#F9F7F1] p-6 sm:p-8 dark:border-[#334137] dark:bg-[#1E2620]">
         <div className="flex flex-wrap items-start justify-between gap-6">
           <div>
             <p className="font-ui text-xs font-semibold tracking-wider text-[#8B6735] uppercase dark:text-[#C99F61]">
@@ -252,7 +252,7 @@ export function StoryReader({
                 <button
                   type="button"
                   onClick={() => onOpenVoiceStudio(story.id)}
-                  className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3.5 py-1.5 text-xs font-medium text-[#3B3328] whitespace-nowrap hover:bg-[#E6D7B6] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
+                  className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-3.5 py-1.5 text-xs font-medium text-[#3B3328] whitespace-nowrap hover:bg-[#F1ECE1] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
                 >
                   <Upload className="h-3.5 w-3.5 text-[#516446] dark:text-[#879A78]" aria-hidden="true" />
                   <span>Open Voice Studio</span>
@@ -263,7 +263,7 @@ export function StoryReader({
                 <button
                   type="button"
                   onClick={narration.togglePlayPause}
-                  className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3.5 py-1.5 text-xs font-medium text-[#645847] whitespace-nowrap hover:text-[#244B37] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#DED2B8]"
+                  className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-3.5 py-1.5 text-xs font-medium text-[#645847] whitespace-nowrap hover:text-[#244B37] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#DED2B8]"
                 >
                   {narration.isPlaying && !narration.isPaused ? (
                     <>
@@ -284,7 +284,7 @@ export function StoryReader({
                   type="button"
                   onClick={narration.stop}
                   aria-label="Stop browser voice"
-                  className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] text-[#645847] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#DED2B8]"
+                  className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] text-[#645847] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#DED2B8]"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
@@ -295,12 +295,12 @@ export function StoryReader({
       </div>
 
       {/* Storybook Workspace Toolbar */}
-      <div className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#D4C3A3] bg-[#E6D7B6]/70 p-3.5 dark:border-[#334137] dark:bg-[#1E2620]">
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[#D4C3A3] bg-[#F1ECE1]/70 p-3.5 dark:border-[#334137] dark:bg-[#1E2620]">
         <div className="flex flex-wrap items-center gap-3">
           <div
             role="group"
             aria-label="Reading view mode"
-            className="inline-flex items-center rounded-lg border border-[#D4C3A3] bg-[#F7EFE0] p-1 dark:border-[#334137] dark:bg-[#161C18]"
+            className="inline-flex items-center rounded-lg border border-[#D4C3A3] bg-[#F9F7F1] p-1 dark:border-[#334137] dark:bg-[#161C18]"
           >
             <button
               type="button"
@@ -333,7 +333,7 @@ export function StoryReader({
             onClick={() => void handleDownloadPdf()}
             disabled={isExportingPdf}
             aria-label={`Download ${story.title} as PDF`}
-            className="btn-organic inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-lg border border-[#244B37]/30 bg-[#FBF6EA] px-3.5 py-2 text-xs font-semibold text-[#244B37] whitespace-nowrap transition-colors hover:bg-[#F7EFE0] disabled:cursor-wait disabled:opacity-60 dark:border-[#879A78]/40 dark:bg-[#161C18] dark:text-[#879A78]"
+            className="btn-organic inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-lg border border-[#244B37]/30 bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#244B37] whitespace-nowrap transition-colors hover:bg-[#F9F7F1] disabled:cursor-wait disabled:opacity-60 dark:border-[#879A78]/40 dark:bg-[#161C18] dark:text-[#879A78]"
           >
             {isExportingPdf ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -347,7 +347,7 @@ export function StoryReader({
             type="button"
             onClick={onToggleDark}
             aria-pressed={isDark}
-            className="inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3.5 py-2 text-xs font-medium text-[#3B3328] whitespace-nowrap transition-colors hover:bg-[#F7EFE0] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
+            className="inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-3.5 py-2 text-xs font-medium text-[#3B3328] whitespace-nowrap transition-colors hover:bg-[#F9F7F1] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
           >
             {isDark ? (
               <>
@@ -369,7 +369,7 @@ export function StoryReader({
             className={`inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-lg border px-3.5 py-2 text-xs font-medium whitespace-nowrap transition-colors ${
               isAmbientOn
                 ? 'border-[#244B37] bg-[#244B37]/10 text-[#244B37] dark:border-[#879A78] dark:bg-[#879A78]/15 dark:text-[#879A78]'
-                : 'border-[#D4C3A3] bg-[#FBF6EA] text-[#3B3328] hover:bg-[#F7EFE0] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]'
+                : 'border-[#D4C3A3] bg-[#FFFFFF] text-[#3B3328] hover:bg-[#F9F7F1] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]'
             }`}
           >
             <Wind className="h-3.5 w-3.5" aria-hidden="true" />
@@ -390,7 +390,7 @@ export function StoryReader({
 
       {/* Mode 1: Illustrated Two-Column Page Spread */}
       {readingMode === 'spread' ? (
-        <div className="rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] p-6 sm:p-8 lg:p-10 dark:border-[#334137] dark:bg-[#1E2620]">
+        <div className="rounded-2xl border border-[#D4C3A3] bg-[#F9F7F1] p-6 sm:p-8 lg:p-10 dark:border-[#334137] dark:bg-[#1E2620]">
           <div className="mb-8">
             <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#736553] dark:text-[#B8AC96]">
               <span className="font-medium tracking-wide uppercase">
@@ -404,7 +404,7 @@ export function StoryReader({
                 Page {currentChapter.chapterNumber} / {chapters.length} ({progressPercent}%)
               </span>
             </div>
-            <div className="h-1 w-full overflow-hidden rounded-full bg-[#E6D7B6] dark:bg-[#334137]">
+            <div className="h-1 w-full overflow-hidden rounded-full bg-[#F1ECE1] dark:bg-[#334137]">
               <div
                 className="h-full origin-left bg-[#244B37] transition-transform duration-300 ease-out dark:bg-[#879A78]"
                 style={{ transform: `scaleX(${progressPercent / 100})` }}
@@ -442,7 +442,7 @@ export function StoryReader({
                         className={`flex min-h-[44px] flex-col items-start rounded-lg border px-2.5 py-2 text-left transition-colors ${
                           isActive
                             ? 'border-[#244B37] bg-[#244B37]/10 text-[#244B37] dark:border-[#879A78] dark:bg-[#879A78]/15 dark:text-[#F0E5C9]'
-                            : 'border-[#D4C3A3] bg-[#FBF6EA] text-[#645847] hover:border-[#244B37]/45 hover:text-[#244B37] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#B8AC96]'
+                            : 'border-[#D4C3A3] bg-[#FFFFFF] text-[#645847] hover:border-[#244B37]/45 hover:text-[#244B37] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#B8AC96]'
                         }`}
                       >
                         <span className="font-ui text-[11px] font-semibold tabular-nums">
@@ -494,7 +494,7 @@ export function StoryReader({
                 {currentChapter.glossary && (
                   <aside
                     aria-label="Story word meaning"
-                    className="mt-8 rounded-xl border border-[#D4C3A3] bg-[#FBF6EA] p-4 dark:border-[#334137] dark:bg-[#161C18]"
+                    className="mt-8 rounded-xl border border-[#D4C3A3] bg-[#FFFFFF] p-4 dark:border-[#334137] dark:bg-[#161C18]"
                   >
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
                       <span className="font-ui text-xs font-semibold tracking-wide text-[#8B6735] uppercase dark:text-[#C99F61]">
@@ -525,7 +525,7 @@ export function StoryReader({
                   type="button"
                   onClick={() => onChapterChange(safeIndex - 1)}
                   disabled={safeIndex === 0}
-                  className="btn-organic inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-4 py-2 text-sm font-medium text-[#3B3328] whitespace-nowrap transition-colors hover:bg-[#E6D7B6] disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
+                  className="btn-organic inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-4 py-2 text-sm font-medium text-[#3B3328] whitespace-nowrap transition-colors hover:bg-[#F1ECE1] disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
                 >
                   <ChevronLeft className="h-4 w-4" aria-hidden="true" />
                   <span>Previous Page</span>
@@ -550,7 +550,7 @@ export function StoryReader({
         </div>
       ) : (
         /* Mode 2: Continuous Bedtime Story Scroll View */
-        <div className="mx-auto max-w-3xl space-y-14 rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] px-6 py-10 sm:px-12 dark:border-[#334137] dark:bg-[#1E2620]">
+        <div className="mx-auto max-w-3xl space-y-14 rounded-2xl border border-[#D4C3A3] bg-[#F9F7F1] px-6 py-10 sm:px-12 dark:border-[#334137] dark:bg-[#1E2620]">
           {chapters.map((chapter, chIdx) => {
             const chVoice = savedVoices.find(
               (v) => v.id === attachment?.chapterVoiceIds?.[chapter.id]
@@ -621,7 +621,7 @@ export function StoryReader({
       {story.prompts && story.prompts.length > 0 && (
         <section
           aria-label="Talk about it"
-          className="mt-10 rounded-2xl border border-[#D4C3A3] bg-[#E6D7B6]/55 p-6 sm:p-8 dark:border-[#334137] dark:bg-[#1E2620]"
+          className="mt-10 rounded-2xl border border-[#D4C3A3] bg-[#F1ECE1]/55 p-6 sm:p-8 dark:border-[#334137] dark:bg-[#1E2620]"
         >
           <p className="font-ui text-xs font-semibold tracking-wider text-[#8B6735] uppercase dark:text-[#C99F61]">
             Family Reflection
@@ -633,7 +633,7 @@ export function StoryReader({
             {story.prompts.map((prompt, pIdx) => (
               <div
                 key={prompt.title}
-                className="paper-card rounded-xl border border-[#D4C3A3] bg-[#F7EFE0] p-5 dark:border-[#334137] dark:bg-[#161C18]"
+                className="paper-card rounded-xl border border-[#D4C3A3] bg-[#F9F7F1] p-5 dark:border-[#334137] dark:bg-[#161C18]"
               >
                 <span className="font-ui text-xs font-semibold tabular-nums text-[#8B6735] dark:text-[#C99F61]">
                   0{pIdx + 1}

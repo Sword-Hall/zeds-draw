@@ -204,7 +204,7 @@ export function PostEngagementPanel({ postId, title }: PostEngagementPanelProps)
                 className={`btn-organic inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
                   reactions.mine === kind
                     ? 'border-[#244B37] bg-[#244B37]/10 text-[#244B37] dark:border-[#879A78] dark:bg-[#879A78]/15 dark:text-[#879A78]'
-                    : 'border-[#D4C3A3] bg-[#FBF6EA] text-[#645847] hover:border-[#244B37] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#B8AC96]'
+                    : 'border-[#D4C3A3] bg-[#FFFFFF] text-[#645847] hover:border-[#244B37] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#B8AC96]'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" />
@@ -224,7 +224,7 @@ export function PostEngagementPanel({ postId, title }: PostEngagementPanelProps)
                 required
                 aria-label={`Comment on ${title}`}
                 placeholder="Write a thoughtful comment..."
-                className="min-h-[42px] min-w-0 flex-1 rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3.5 py-2 text-sm text-[#3B3328] placeholder:text-[#736553] outline-none focus:border-[#244B37] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9] dark:focus:border-[#879A78]"
+                className="min-h-[42px] min-w-0 flex-1 rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-3.5 py-2 text-sm text-[#3B3328] placeholder:text-[#736553] outline-none focus:border-[#244B37] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9] dark:focus:border-[#879A78]"
               />
               <button
                 type="submit"
@@ -239,7 +239,7 @@ export function PostEngagementPanel({ postId, title }: PostEngagementPanelProps)
             <button
               type="button"
               onClick={() => void requireSignIn()}
-              className="btn-organic inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3 py-2 text-xs font-medium text-[#645847] hover:border-[#244B37] hover:text-[#244B37] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#B8AC96]"
+              className="btn-organic inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-3 py-2 text-xs font-medium text-[#645847] hover:border-[#244B37] hover:text-[#244B37] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#B8AC96]"
             >
               <LogIn className="h-3.5 w-3.5" />
               Sign in to react or comment
@@ -256,7 +256,7 @@ export function PostEngagementPanel({ postId, title }: PostEngagementPanelProps)
               {roots.map((comment) => {
                 const replies = comments.filter((item) => item.parentId === comment.id);
                 return (
-                  <li key={comment.id} className="rounded-xl border border-[#D4C3A3]/70 bg-[#FBF6EA] px-3.5 py-3 dark:border-[#334137] dark:bg-[#161C18]">
+                  <li key={comment.id} className="rounded-xl border border-[#D4C3A3]/70 bg-[#FFFFFF] px-3.5 py-3 dark:border-[#334137] dark:bg-[#161C18]">
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="text-xs font-semibold text-[#244B37] dark:text-[#F0E5C9]">
@@ -285,7 +285,7 @@ export function PostEngagementPanel({ postId, title }: PostEngagementPanelProps)
                     {replies.length > 0 && (
                       <ul className="ml-3 mt-3 space-y-2 border-t border-dashed border-[#D4C3A3]/70 pt-2.5 dark:border-[#334137]">
                         {replies.map((reply) => (
-                          <li key={reply.id} className="rounded-lg border border-[#D4C3A3]/60 bg-[#F7EFE0] px-3 py-2 dark:border-[#334137] dark:bg-[#1E2620]">
+                          <li key={reply.id} className="rounded-lg border border-[#D4C3A3]/60 bg-[#F9F7F1] px-3 py-2 dark:border-[#334137] dark:bg-[#1E2620]">
                             <p className="text-xs font-semibold text-[#244B37] dark:text-[#F0E5C9]">
                               {reply.displayName}
                               <span className="ml-2 font-normal text-[#736553] dark:text-[#A49884]">{timeLabel(reply.createdAt)}</span>
@@ -309,7 +309,7 @@ export function PostEngagementPanel({ postId, title }: PostEngagementPanelProps)
                           required
                           aria-label={`Reply to ${comment.displayName}`}
                           placeholder="Write a reply..."
-                          className="min-h-[38px] min-w-0 flex-1 rounded-lg border border-[#D4C3A3] bg-[#F7EFE0] px-3 py-2 text-xs text-[#3B3328] outline-none focus:border-[#244B37] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
+                          className="min-h-[38px] min-w-0 flex-1 rounded-lg border border-[#D4C3A3] bg-[#F9F7F1] px-3 py-2 text-xs text-[#3B3328] outline-none focus:border-[#244B37] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
                         />
                         <button type="submit" disabled={isSubmitting || replyBody.trim().length < 2} className="btn-organic rounded-lg bg-[#244B37] px-3 text-xs font-medium text-[#FBF6EA] hover:bg-[#1B3A2A] disabled:opacity-50 dark:bg-[#3A6F52] dark:text-[#F0E5C9] dark:hover:bg-[#2E5A42]">Reply</button>
                       </form>

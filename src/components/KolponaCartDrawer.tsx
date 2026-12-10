@@ -154,7 +154,7 @@ export function KolponaCartDrawer({
   };
 
   const compactInputClass =
-    'min-h-[38px] w-full rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3 text-xs text-[#3B3328] placeholder:text-[#736553]/70 focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9] dark:focus:border-[#879A78]';
+    'min-h-[38px] w-full rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-3 text-xs text-[#3B3328] placeholder:text-[#736553]/70 focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9] dark:focus:border-[#879A78]';
 
   return (
     <div
@@ -163,7 +163,7 @@ export function KolponaCartDrawer({
       aria-label="Order bag and checkout"
       className="fixed inset-0 z-50 flex justify-end bg-[#161C18]/55 backdrop-blur-xs"
     >
-      <div className="flex h-full w-full max-w-[460px] flex-col border-l border-[#D4C3A3] bg-[#F7EFE0] shadow-2xl dark:border-[#334137] dark:bg-[#1E2620]">
+      <div className="flex h-full w-full max-w-[460px] flex-col border-l border-[#D4C3A3] bg-[#F9F7F1] shadow-2xl dark:border-[#334137] dark:bg-[#1E2620]">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-[#D4C3A3] px-6 py-4 dark:border-[#334137]">
           <div className="flex items-center gap-2.5">
@@ -183,7 +183,7 @@ export function KolponaCartDrawer({
               onClose();
             }}
             aria-label="Close bag"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#645847] hover:bg-[#E6D7B6] dark:text-[#DED2B8] dark:hover:bg-[#161C18]"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#645847] hover:bg-[#F1ECE1] dark:text-[#DED2B8] dark:hover:bg-[#161C18]"
           >
             <X className="h-4 w-4" />
           </button>
@@ -255,7 +255,7 @@ export function KolponaCartDrawer({
                         </p>
                       )}
                       <div className="mt-2.5 flex items-center justify-between">
-                        <div className="inline-flex items-center rounded-md border border-[#D4C3A3] bg-[#FBF6EA] dark:border-[#334137] dark:bg-[#161C18]">
+                        <div className="inline-flex items-center rounded-md border border-[#D4C3A3] bg-[#FFFFFF] dark:border-[#334137] dark:bg-[#161C18]">
                           <button
                             type="button"
                             onClick={() => onUpdateQty(idx, -1)}
@@ -374,7 +374,7 @@ export function KolponaCartDrawer({
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
                     placeholder={isBn ? 'বাড়ি, রোড, এলাকা ও জেলা' : 'House, road, area & city'}
-                    className="w-full rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] p-2.5 text-xs text-[#3B3328] placeholder:text-[#736553]/70 focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
+                    className="w-full rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] p-2.5 text-xs text-[#3B3328] placeholder:text-[#736553]/70 focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
                   />
                 </div>
 

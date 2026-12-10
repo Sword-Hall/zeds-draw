@@ -51,7 +51,7 @@ export function StoryIllustration({
 
   return (
     <figure className={`flex flex-col ${className}`}>
-      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-[#D4C3A3] bg-[#E6D7B6] dark:border-[#334137] dark:bg-[#161C18]">
+      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl border border-[#D4C3A3] bg-[#F1ECE1] dark:border-[#334137] dark:bg-[#161C18]">
         {showImage ? (
           <img
             src={src}

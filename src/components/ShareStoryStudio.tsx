@@ -268,8 +268,8 @@ export function ShareStoryStudio({
   if (!user) {
     return (
       <div className="mx-auto max-w-[700px] px-4 py-16 text-center sm:px-6 lg:px-8">
-        <div className="rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] p-8 sm:p-12 dark:border-[#334137] dark:bg-[#1E2620]">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl border border-[#D4C3A3] bg-[#FBF6EA] text-[#244B37] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#879A78]">
+        <div className="rounded-2xl border border-[#D4C3A3] bg-[#F9F7F1] p-8 sm:p-12 dark:border-[#334137] dark:bg-[#1E2620]">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl border border-[#D4C3A3] bg-[#FFFFFF] text-[#244B37] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#879A78]">
             <Lock className="h-6 w-6" aria-hidden="true" />
           </div>
 
@@ -298,7 +298,7 @@ export function ShareStoryStudio({
             <button
               type="button"
               onClick={onCancel}
-              className="btn-organic inline-flex min-h-[44px] items-center rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-5 py-2.5 text-sm font-medium text-[#3B3328] hover:bg-[#E6D7B6] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
+              className="btn-organic inline-flex min-h-[44px] items-center rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-5 py-2.5 text-sm font-medium text-[#3B3328] hover:bg-[#F1ECE1] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
             >
               Back to Library
             </button>
@@ -333,7 +333,7 @@ export function ShareStoryStudio({
 
       <form onSubmit={handleSubmit} className="space-y-8">
         {/* Story Details */}
-        <section className="rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] p-6 sm:p-8 dark:border-[#334137] dark:bg-[#1E2620]">
+        <section className="rounded-2xl border border-[#D4C3A3] bg-[#F9F7F1] p-6 sm:p-8 dark:border-[#334137] dark:bg-[#1E2620]">
           <h2 className="font-display text-xl font-normal text-[#244B37] dark:text-[#F0E5C9]">
             <span className="font-ui mr-2 text-xs font-semibold tracking-wider text-[#8B6735] dark:text-[#C99F61]">01.</span>
             Story Details &amp; Cover Art
@@ -354,7 +354,7 @@ export function ShareStoryStudio({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g., Amina’s Basket of Dates"
-                className="min-h-[42px] w-full rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3.5 py-2 text-sm text-[#3B3328] placeholder:text-[#736553] focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
+                className="min-h-[42px] w-full rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-3.5 py-2 text-sm text-[#3B3328] placeholder:text-[#736553] focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
               />
             </div>
 
@@ -371,7 +371,7 @@ export function ShareStoryStudio({
                 value={authorName}
                 onChange={(e) => setAuthorName(e.target.value)}
                 placeholder={user.displayName || 'Umm Yusuf'}
-                className="min-h-[42px] w-full rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3.5 py-2 text-sm text-[#3B3328] placeholder:text-[#736553] focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
+                className="min-h-[42px] w-full rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-3.5 py-2 text-sm text-[#3B3328] placeholder:text-[#736553] focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
               />
             </div>
 
@@ -388,7 +388,7 @@ export function ShareStoryStudio({
                 value={ageRange}
                 onChange={(e) => setAgeRange(e.target.value)}
                 placeholder="Ages 4–9"
-                className="min-h-[42px] w-full rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3.5 py-2 text-sm text-[#3B3328] placeholder:text-[#736553] focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
+                className="min-h-[42px] w-full rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-3.5 py-2 text-sm text-[#3B3328] placeholder:text-[#736553] focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
               />
             </div>
 
@@ -405,7 +405,7 @@ export function ShareStoryStudio({
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="A gentle bedtime story about kindness, sharing, and gratitude..."
-                className="w-full rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] p-3.5 text-sm text-[#3B3328] placeholder:text-[#736553] focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
+                className="w-full rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] p-3.5 text-sm text-[#3B3328] placeholder:text-[#736553] focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
               />
             </div>
 
@@ -421,7 +421,7 @@ export function ShareStoryStudio({
                 type="text"
                 value={tagsText}
                 onChange={(e) => setTagsText(e.target.value)}
-                className="min-h-[42px] w-full rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3.5 py-2 text-sm text-[#3B3328] focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
+                className="min-h-[42px] w-full rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-3.5 py-2 text-sm text-[#3B3328] focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
               />
             </div>
 
@@ -452,7 +452,7 @@ export function ShareStoryStudio({
                     />
                   </button>
                 ))}
-                <label className="flex aspect-[4/3] cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-[#D4C3A3] bg-[#FBF6EA] p-2 text-center text-[11px] font-medium text-[#645847] hover:border-[#244B37] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#B8AC96]">
+                <label className="flex aspect-[4/3] cursor-pointer flex-col items-center justify-center rounded-lg border border-dashed border-[#D4C3A3] bg-[#FFFFFF] p-2 text-center text-[11px] font-medium text-[#645847] hover:border-[#244B37] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#B8AC96]">
                   <ImagePlus className="mb-1 h-4 w-4" aria-hidden="true" />
                   <span>{coverUpload ? 'Uploaded' : 'Upload'}</span>
                   <input
@@ -468,7 +468,7 @@ export function ShareStoryStudio({
         </section>
 
         {/* Chapters */}
-        <section className="rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] p-6 sm:p-8 dark:border-[#334137] dark:bg-[#1E2620]">
+        <section className="rounded-2xl border border-[#D4C3A3] bg-[#F9F7F1] p-6 sm:p-8 dark:border-[#334137] dark:bg-[#1E2620]">
           <div className="flex items-center justify-between gap-4">
             <h2 className="font-display text-xl font-normal text-[#244B37] dark:text-[#F0E5C9]">
               <span className="font-ui mr-2 text-xs font-semibold tracking-wider text-[#8B6735] dark:text-[#C99F61]">02.</span>
@@ -477,7 +477,7 @@ export function ShareStoryStudio({
             <button
               type="button"
               onClick={addChapter}
-              className="btn-organic inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3.5 py-1.5 text-xs font-medium text-[#3B3328] hover:bg-[#E6D7B6] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
+              className="btn-organic inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-3.5 py-1.5 text-xs font-medium text-[#3B3328] hover:bg-[#F1ECE1] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Add Chapter</span>
@@ -488,7 +488,7 @@ export function ShareStoryStudio({
             {chapters.map((ch, idx) => (
               <div
                 key={idx}
-                className="rounded-xl border border-[#D4C3A3] bg-[#FBF6EA] p-5 dark:border-[#334137] dark:bg-[#161C18]"
+                className="rounded-xl border border-[#D4C3A3] bg-[#FFFFFF] p-5 dark:border-[#334137] dark:bg-[#161C18]"
               >
                 <div className="mb-4 flex items-center justify-between">
                   <span className="font-ui text-xs font-semibold text-[#8B6735] uppercase dark:text-[#C99F61]">
@@ -512,7 +512,7 @@ export function ShareStoryStudio({
                     value={ch.title}
                     onChange={(e) => updateChapter(idx, 'title', e.target.value)}
                     placeholder="Chapter title"
-                    className="min-h-[40px] rounded-lg border border-[#D4C3A3] bg-[#F7EFE0] px-3 py-2 text-sm text-[#3B3328] placeholder:text-[#736553] focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
+                    className="min-h-[40px] rounded-lg border border-[#D4C3A3] bg-[#F9F7F1] px-3 py-2 text-sm text-[#3B3328] placeholder:text-[#736553] focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
                   />
                   <input
                     type="text"
@@ -521,14 +521,14 @@ export function ShareStoryStudio({
                       updateChapter(idx, 'timeOfDay', e.target.value)
                     }
                     placeholder="Setting / time of day (e.g., Golden Sunset)"
-                    className="min-h-[40px] rounded-lg border border-[#D4C3A3] bg-[#F7EFE0] px-3 py-2 text-sm text-[#3B3328] placeholder:text-[#736553] focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
+                    className="min-h-[40px] rounded-lg border border-[#D4C3A3] bg-[#F9F7F1] px-3 py-2 text-sm text-[#3B3328] placeholder:text-[#736553] focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
                   />
                   <textarea
                     rows={5}
                     value={ch.text}
                     onChange={(e) => updateChapter(idx, 'text', e.target.value)}
                     placeholder="Write or paste the story paragraphs for this chapter..."
-                    className="sm:col-span-2 rounded-lg border border-[#D4C3A3] bg-[#F7EFE0] p-3.5 text-sm leading-relaxed text-[#3B3328] placeholder:text-[#736553] focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
+                    className="sm:col-span-2 rounded-lg border border-[#D4C3A3] bg-[#F9F7F1] p-3.5 text-sm leading-relaxed text-[#3B3328] placeholder:text-[#736553] focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
                   />
                 </div>
               </div>
@@ -537,7 +537,7 @@ export function ShareStoryStudio({
         </section>
 
         {/* Voice Attachment */}
-        <section className="rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] p-6 sm:p-8 dark:border-[#334137] dark:bg-[#1E2620]">
+        <section className="rounded-2xl border border-[#D4C3A3] bg-[#F9F7F1] p-6 sm:p-8 dark:border-[#334137] dark:bg-[#1E2620]">
           <h2 className="font-display text-xl font-normal text-[#244B37] dark:text-[#F0E5C9]">
             <span className="font-ui mr-2 text-xs font-semibold tracking-wider text-[#8B6735] dark:text-[#C99F61]">03.</span>
             Attach Voice Recording (Optional)
@@ -555,7 +555,7 @@ export function ShareStoryStudio({
               >
                 Upload Voice File (.wav, .mp3, .m4a)
               </label>
-              <label className="flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3.5 py-2 text-sm text-[#3B3328] hover:border-[#244B37] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]">
+              <label className="flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-3.5 py-2 text-sm text-[#3B3328] hover:border-[#244B37] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]">
                 <FileAudio
                   className="h-4 w-4 shrink-0 text-[#244B37] dark:text-[#879A78]"
                   aria-hidden="true"
@@ -586,7 +586,7 @@ export function ShareStoryStudio({
                 value={voiceNarratorName}
                 onChange={(e) => setVoiceNarratorName(e.target.value)}
                 placeholder={user.displayName || 'AI Studio Sulafat'}
-                className="min-h-[44px] w-full rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3.5 py-2 text-sm text-[#3B3328] placeholder:text-[#736553] focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
+                className="min-h-[44px] w-full rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-3.5 py-2 text-sm text-[#3B3328] placeholder:text-[#736553] focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
               />
             </div>
 
@@ -602,7 +602,7 @@ export function ShareStoryStudio({
                   id="share-existing-voice"
                   value={selectedExistingVoiceId}
                   onChange={(e) => setSelectedExistingVoiceId(e.target.value)}
-                  className="min-h-[42px] w-full rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3 py-2 text-sm text-[#3B3328] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
+                  className="min-h-[42px] w-full rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-3 py-2 text-sm text-[#3B3328] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
                 >
                   <option value="">None (attach later)</option>
                   {savedVoices.map((v) => (
@@ -629,7 +629,7 @@ export function ShareStoryStudio({
           <button
             type="button"
             onClick={onCancel}
-            className="btn-organic inline-flex min-h-[44px] items-center rounded-lg border border-[#D4C3A3] bg-[#F7EFE0] px-5 py-2 text-sm font-medium text-[#3B3328] hover:bg-[#E6D7B6] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
+            className="btn-organic inline-flex min-h-[44px] items-center rounded-lg border border-[#D4C3A3] bg-[#F9F7F1] px-5 py-2 text-sm font-medium text-[#3B3328] hover:bg-[#F1ECE1] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
           >
             Cancel
           </button>

@@ -9,7 +9,9 @@ dotenv.config({ path: ['.env.local', '.env'], quiet: true });
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, '..');
-const DATA_DIR = path.join(ROOT_DIR, 'data');
+const DATA_DIR = process.env.VERCEL
+  ? path.join('/tmp', 'kathchorki-data')
+  : path.join(ROOT_DIR, 'data');
 const AUDIO_DIR = path.join(DATA_DIR, 'audio');
 const COVERS_DIR = path.join(DATA_DIR, 'covers');
 const STORIES_FILE = path.join(DATA_DIR, 'stories.json');

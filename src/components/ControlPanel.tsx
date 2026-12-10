@@ -338,7 +338,7 @@ export function ControlPanel({
   if (!user) {
     return (
       <div className="mx-auto max-w-[760px] px-4 py-16 text-center">
-        <div className="rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] p-8 dark:border-[#334137] dark:bg-[#1E2620]">
+        <div className="rounded-2xl border border-[#D4C3A3] bg-[#F9F7F1] p-8 dark:border-[#334137] dark:bg-[#1E2620]">
           <ShieldCheck className="mx-auto h-12 w-12 text-[#244B37] dark:text-[#879A78]" aria-hidden="true" />
           <h1 className="font-display mt-4 text-2xl text-[#244B37] dark:text-[#F0E5C9]">
             Owner Control Console
@@ -349,7 +349,7 @@ export function ControlPanel({
           <button
             type="button"
             onClick={onBackToLibrary}
-            className="btn-organic mt-6 inline-flex items-center gap-2 rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-4 py-2 text-sm text-[#3B3328] hover:bg-[#E6D7B6] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
+            className="btn-organic mt-6 inline-flex items-center gap-2 rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-4 py-2 text-sm text-[#3B3328] hover:bg-[#F1ECE1] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
           >
             <ArrowLeft className="h-4 w-4" /> Back to Storyhouse
           </button>
@@ -369,7 +369,7 @@ export function ControlPanel({
   if (!isOwner) {
     return (
       <div className="mx-auto max-w-[760px] px-4 py-16 text-center">
-        <div className="rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] p-8 dark:border-[#334137] dark:bg-[#1E2620]">
+        <div className="rounded-2xl border border-[#D4C3A3] bg-[#F9F7F1] p-8 dark:border-[#334137] dark:bg-[#1E2620]">
           <ShieldCheck className="mx-auto h-12 w-12 text-[#9B442E] dark:text-[#F3B59B]" aria-hidden="true" />
           <h1 className="font-display mt-4 text-2xl text-[#244B37] dark:text-[#F0E5C9]">
             Owner access only
@@ -380,7 +380,7 @@ export function ControlPanel({
           <button
             type="button"
             onClick={onBackToLibrary}
-            className="btn-organic mt-6 inline-flex items-center gap-2 rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-4 py-2 text-sm text-[#3B3328] hover:bg-[#E6D7B6] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
+            className="btn-organic mt-6 inline-flex items-center gap-2 rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-4 py-2 text-sm text-[#3B3328] hover:bg-[#F1ECE1] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
           >
             <ArrowLeft className="h-4 w-4" /> Back to Storyhouse
           </button>
@@ -397,7 +397,7 @@ export function ControlPanel({
             <ShieldCheck className="h-4 w-4" /> Owner-only backend controls
           </div>
           <h1 className="font-display mt-2 text-3xl text-[#244B37] dark:text-[#F0E5C9]">
-            Kolpona Studio Control Console
+            Kathchorki Studio Control Console
           </h1>
           <p className="mt-1 text-sm text-[#645847] dark:text-[#B8AC96]">
             Signed in as {user.email || OWNER_EMAIL}
@@ -407,14 +407,14 @@ export function ControlPanel({
           <button
             type="button"
             onClick={() => void loadAdminData()}
-            className="btn-organic inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[#D4C3A3] bg-[#F7EFE0] px-4 py-2 text-xs font-medium text-[#3B3328] hover:bg-[#E6D7B6] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
+            className="btn-organic inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[#D4C3A3] bg-[#F9F7F1] px-4 py-2 text-xs font-medium text-[#3B3328] hover:bg-[#F1ECE1] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
           >
             <RefreshCw className="h-3.5 w-3.5" /> Refresh
           </button>
           <button
             type="button"
             onClick={onBackToLibrary}
-            className="btn-organic inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[#D4C3A3] bg-[#F7EFE0] px-4 py-2 text-xs font-medium text-[#3B3328] hover:bg-[#E6D7B6] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
+            className="btn-organic inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-[#D4C3A3] bg-[#F9F7F1] px-4 py-2 text-xs font-medium text-[#3B3328] hover:bg-[#F1ECE1] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
           >
             <ArrowLeft className="h-3.5 w-3.5" /> Storyhouse
           </button>
@@ -457,7 +457,7 @@ export function ControlPanel({
         ].map(({ label, value, icon: Icon }) => (
           <div
             key={label}
-            className="rounded-xl border border-[#D4C3A3] bg-[#F7EFE0] p-4 dark:border-[#334137] dark:bg-[#1E2620]"
+            className="rounded-xl border border-[#D4C3A3] bg-[#F9F7F1] p-4 dark:border-[#334137] dark:bg-[#1E2620]"
           >
             <Icon className="h-4 w-4 text-[#244B37] dark:text-[#879A78]" />
             <p className="mt-3 text-xs text-[#736553] dark:text-[#A49884]">{label}</p>
@@ -469,7 +469,7 @@ export function ControlPanel({
       </section>
 
       {/* Orders Management (6-Stage Workflow) */}
-      <section className="mb-8 rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] p-5 dark:border-[#334137] dark:bg-[#1E2620] sm:p-6">
+      <section className="mb-8 rounded-2xl border border-[#D4C3A3] bg-[#F9F7F1] p-5 dark:border-[#334137] dark:bg-[#1E2620] sm:p-6">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-display text-xl text-[#244B37] dark:text-[#F0E5C9]">
@@ -487,7 +487,7 @@ export function ControlPanel({
               className={`rounded-md px-2.5 py-1 text-xs font-medium ${
                 orderStatusFilter === 'all'
                   ? 'bg-[#244B37] text-[#FBF6EA] dark:bg-[#3A6F52] dark:text-[#F0E5C9]'
-                  : 'border border-[#D4C3A3] bg-[#FBF6EA] text-[#645847] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#B8AC96]'
+                  : 'border border-[#D4C3A3] bg-[#FFFFFF] text-[#645847] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#B8AC96]'
               }`}
             >
               All ({overview.recentOrders.length})
@@ -504,7 +504,7 @@ export function ControlPanel({
                   className={`rounded-md px-2.5 py-1 text-xs font-medium ${
                     orderStatusFilter === stage.id
                       ? 'bg-[#244B37] text-[#FBF6EA] dark:bg-[#3A6F52] dark:text-[#F0E5C9]'
-                      : 'border border-[#D4C3A3] bg-[#FBF6EA] text-[#645847] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#B8AC96]'
+                      : 'border border-[#D4C3A3] bg-[#FFFFFF] text-[#645847] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#B8AC96]'
                   }`}
                 >
                   {stage.label.replace(/^\d+\.\s/, '')} ({cnt})
@@ -527,12 +527,12 @@ export function ControlPanel({
               return (
                 <li
                   key={order.id}
-                  className="rounded-xl border border-[#D4C3A3] bg-[#FBF6EA] p-4 dark:border-[#334137] dark:bg-[#161C18]"
+                  className="rounded-xl border border-[#D4C3A3] bg-[#FFFFFF] p-4 dark:border-[#334137] dark:bg-[#161C18]"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2 text-xs">
-                        <span className="rounded bg-[#E6D7B6] px-2 py-0.5 font-mono font-semibold text-[#3B3328] dark:bg-[#252E27] dark:text-[#F0E5C9]">
+                        <span className="rounded bg-[#F1ECE1] px-2 py-0.5 font-mono font-semibold text-[#3B3328] dark:bg-[#252E27] dark:text-[#F0E5C9]">
                           {order.id}
                         </span>
                         <span className="rounded bg-[#244B37]/10 px-2 py-0.5 font-medium text-[#244B37] dark:bg-[#879A78]/15 dark:text-[#879A78]">
@@ -648,7 +648,7 @@ export function ControlPanel({
                         }))
                       }
                       aria-label={`Order status for ${order.id}`}
-                      className="min-h-[36px] rounded-lg border border-[#D4C3A3] bg-[#F7EFE0] px-2.5 text-xs font-medium text-[#3B3328] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
+                      className="min-h-[36px] rounded-lg border border-[#D4C3A3] bg-[#F9F7F1] px-2.5 text-xs font-medium text-[#3B3328] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
                     >
                       {ORDER_STAGE_OPTIONS.map((stage) => (
                         <option key={stage.id} value={stage.id}>
@@ -670,7 +670,7 @@ export function ControlPanel({
                         }))
                       }
                       placeholder="Quote amount, courier tracking ID, or internal studio note..."
-                      className="min-h-[36px] flex-1 rounded-lg border border-[#D4C3A3] bg-[#F7EFE0] px-3 text-xs text-[#3B3328] placeholder:text-[#736553] focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
+                      className="min-h-[36px] flex-1 rounded-lg border border-[#D4C3A3] bg-[#F9F7F1] px-3 text-xs text-[#3B3328] placeholder:text-[#736553] focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
                     />
 
                     <button
@@ -691,7 +691,7 @@ export function ControlPanel({
       </section>
 
       {/* Customer Enquiries & Support */}
-      <section className="mb-8 rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] p-5 dark:border-[#334137] dark:bg-[#1E2620] sm:p-6">
+      <section className="mb-8 rounded-2xl border border-[#D4C3A3] bg-[#F9F7F1] p-5 dark:border-[#334137] dark:bg-[#1E2620] sm:p-6">
         <h2 className="mb-4 font-display text-xl text-[#244B37] dark:text-[#F0E5C9]">
           Customer Enquiries & Support ({overview.recentEnquiries.length})
         </h2>
@@ -704,12 +704,12 @@ export function ControlPanel({
               return (
                 <li
                   key={enquiry.id}
-                  className="rounded-xl border border-[#D4C3A3] bg-[#FBF6EA] p-4 dark:border-[#334137] dark:bg-[#161C18]"
+                  className="rounded-xl border border-[#D4C3A3] bg-[#FFFFFF] p-4 dark:border-[#334137] dark:bg-[#161C18]"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2 text-xs">
-                        <span className="rounded bg-[#E6D7B6] px-2 py-0.5 font-mono font-semibold text-[#3B3328] dark:bg-[#252E27] dark:text-[#F0E5C9]">
+                        <span className="rounded bg-[#F1ECE1] px-2 py-0.5 font-mono font-semibold text-[#3B3328] dark:bg-[#252E27] dark:text-[#F0E5C9]">
                           {enquiry.id}
                         </span>
                         <span className="rounded bg-[#244B37]/10 px-2 py-0.5 font-medium text-[#244B37] dark:bg-[#879A78]/15 dark:text-[#879A78]">
@@ -747,7 +747,7 @@ export function ControlPanel({
                           )
                         }
                         aria-label={`Enquiry status for ${enquiry.id}`}
-                        className="min-h-[34px] rounded-lg border border-[#D4C3A3] bg-[#F7EFE0] px-2.5 text-xs font-medium text-[#3B3328] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
+                        className="min-h-[34px] rounded-lg border border-[#D4C3A3] bg-[#F9F7F1] px-2.5 text-xs font-medium text-[#3B3328] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
                       >
                         {ENQUIRY_STATUS_OPTIONS.map((opt) => (
                           <option key={opt.id} value={opt.id}>
@@ -797,7 +797,7 @@ export function ControlPanel({
         )}
       </section>
 
-      <section className="mb-8 rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] p-5 dark:border-[#334137] dark:bg-[#1E2620] sm:p-6">
+      <section className="mb-8 rounded-2xl border border-[#D4C3A3] bg-[#F9F7F1] p-5 dark:border-[#334137] dark:bg-[#1E2620] sm:p-6">
         <div className="mb-4 flex items-center gap-2">
           <Users className="h-5 w-5 text-[#244B37] dark:text-[#879A78]" />
           <h2 className="font-display text-xl text-[#244B37] dark:text-[#F0E5C9]">
@@ -817,7 +817,7 @@ export function ControlPanel({
             onChange={(event) => setNewMemberEmail(event.target.value)}
             placeholder="person@example.com"
             required
-            className="min-h-[42px] min-w-0 flex-1 rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3.5 text-sm text-[#3B3328] placeholder:text-[#736553] focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
+            className="min-h-[42px] min-w-0 flex-1 rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-3.5 text-sm text-[#3B3328] placeholder:text-[#736553] focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
           />
           <button
             type="submit"
@@ -836,7 +836,7 @@ export function ControlPanel({
               return (
                 <li
                   key={email}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3.5 py-2.5 text-sm dark:border-[#334137] dark:bg-[#161C18]"
+                  className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-3.5 py-2.5 text-sm dark:border-[#334137] dark:bg-[#161C18]"
                 >
                   <span className="break-all text-[#3B3328] dark:text-[#F0E5C9]">{email}</span>
                   {confirmKey === memberKey ? (
@@ -873,7 +873,7 @@ export function ControlPanel({
       </section>
 
       <div className="grid gap-8 lg:grid-cols-2">
-        <section className="rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] p-5 dark:border-[#334137] dark:bg-[#1E2620] sm:p-6">
+        <section className="rounded-2xl border border-[#D4C3A3] bg-[#F9F7F1] p-5 dark:border-[#334137] dark:bg-[#1E2620] sm:p-6">
           <h2 className="mb-4 font-display text-xl text-[#244B37] dark:text-[#F0E5C9]">
             Community Ayats & Hadith posts
           </h2>
@@ -886,7 +886,7 @@ export function ControlPanel({
                 return (
                   <li
                     key={post.id}
-                    className="rounded-xl border border-[#D4C3A3] bg-[#FBF6EA] p-3.5 dark:border-[#334137] dark:bg-[#161C18]"
+                    className="rounded-xl border border-[#D4C3A3] bg-[#FFFFFF] p-3.5 dark:border-[#334137] dark:bg-[#161C18]"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
@@ -938,7 +938,7 @@ export function ControlPanel({
           )}
         </section>
 
-        <section className="rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] p-5 dark:border-[#334137] dark:bg-[#1E2620] sm:p-6">
+        <section className="rounded-2xl border border-[#D4C3A3] bg-[#F9F7F1] p-5 dark:border-[#334137] dark:bg-[#1E2620] sm:p-6">
           <h2 className="mb-4 font-display text-xl text-[#244B37] dark:text-[#F0E5C9]">
             Recent comments & replies
           </h2>
@@ -951,7 +951,7 @@ export function ControlPanel({
                 return (
                   <li
                     key={comment.id}
-                    className="rounded-xl border border-[#D4C3A3] bg-[#FBF6EA] p-3.5 dark:border-[#334137] dark:bg-[#161C18]"
+                    className="rounded-xl border border-[#D4C3A3] bg-[#FFFFFF] p-3.5 dark:border-[#334137] dark:bg-[#161C18]"
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
@@ -1006,7 +1006,7 @@ export function ControlPanel({
         </section>
       </div>
 
-      <section className="mt-8 rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] p-5 dark:border-[#334137] dark:bg-[#1E2620] sm:p-6">
+      <section className="mt-8 rounded-2xl border border-[#D4C3A3] bg-[#F9F7F1] p-5 dark:border-[#334137] dark:bg-[#1E2620] sm:p-6">
         <h2 className="mb-2 font-display text-xl text-[#244B37] dark:text-[#F0E5C9]">
           Storage and service health
         </h2>
@@ -1034,7 +1034,7 @@ export function ControlPanel({
         )}
       </section>
 
-      <section className="mt-8 rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] p-5 dark:border-[#334137] dark:bg-[#1E2620] sm:p-6">
+      <section className="mt-8 rounded-2xl border border-[#D4C3A3] bg-[#F9F7F1] p-5 dark:border-[#334137] dark:bg-[#1E2620] sm:p-6">
         <h2 className="mb-4 font-display text-xl text-[#244B37] dark:text-[#F0E5C9]">
           Published stories ({customStories.length})
         </h2>
@@ -1095,7 +1095,7 @@ export function ControlPanel({
         )}
       </section>
 
-      <section className="mt-8 rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] p-5 dark:border-[#334137] dark:bg-[#1E2620] sm:p-6">
+      <section className="mt-8 rounded-2xl border border-[#D4C3A3] bg-[#F9F7F1] p-5 dark:border-[#334137] dark:bg-[#1E2620] sm:p-6">
         <h2 className="mb-4 font-display text-xl text-[#244B37] dark:text-[#F0E5C9]">
           Voice recordings ({voices.length})
         </h2>

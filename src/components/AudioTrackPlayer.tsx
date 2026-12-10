@@ -66,7 +66,7 @@ export function AudioTrackPlayer({
 
   return (
     <div
-      className={`rounded-xl border border-[#D4C3A3] bg-[#FBF6EA] dark:border-[#334137] dark:bg-[#161C18] ${
+      className={`rounded-xl border border-[#D4C3A3] bg-[#FFFFFF] dark:border-[#334137] dark:bg-[#161C18] ${
         compact ? 'p-3.5' : 'p-4 sm:p-5'
       }`}
     >
@@ -121,7 +121,7 @@ export function AudioTrackPlayer({
             onChange={(e) =>
               setPlaybackRate(Number(e.target.value) as 0.85 | 1 | 1.15)
             }
-            className="min-h-[36px] rounded-lg border border-[#D4C3A3] bg-[#F7EFE0] px-2.5 py-1 text-xs font-medium text-[#3B3328] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
+            className="min-h-[36px] rounded-lg border border-[#D4C3A3] bg-[#F9F7F1] px-2.5 py-1 text-xs font-medium text-[#3B3328] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
           >
             <option value={0.85}>0.85× Bedtime</option>
             <option value={1}>1.0× Normal</option>
@@ -132,7 +132,7 @@ export function AudioTrackPlayer({
             href={voice.url}
             download={voice.fileName}
             title="Download voice audio file"
-            className="btn-organic inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#D4C3A3] bg-[#F7EFE0] px-3 py-1.5 text-xs font-medium text-[#3B3328] whitespace-nowrap shrink-0 transition-colors hover:bg-[#E6D7B6] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9] dark:hover:bg-[#252E27]"
+            className="btn-organic inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-[#D4C3A3] bg-[#F9F7F1] px-3 py-1.5 text-xs font-medium text-[#3B3328] whitespace-nowrap shrink-0 transition-colors hover:bg-[#F1ECE1] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9] dark:hover:bg-[#252E27]"
           >
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Download</span>

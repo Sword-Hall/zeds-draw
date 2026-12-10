@@ -133,11 +133,11 @@ export function KindNotesPanel({ storyId, storyTitle }: KindNotesPanelProps) {
   return (
     <section
       aria-label="Kind notes and reflections for this story"
-      className="mt-10 rounded-2xl border border-[#D4C3A3] bg-[#F7EFE0] p-6 sm:p-8 dark:border-[#334137] dark:bg-[#1E2620]"
+      className="mt-10 rounded-2xl border border-[#D4C3A3] bg-[#F9F7F1] p-6 sm:p-8 dark:border-[#334137] dark:bg-[#1E2620]"
     >
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-start gap-3">
-          <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] text-[#244B37] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#879A78]">
+          <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] text-[#244B37] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#879A78]">
             <MessageSquareHeart className="h-4 w-4" aria-hidden="true" />
           </div>
           <div>
@@ -194,7 +194,7 @@ export function KindNotesPanel({ storyId, storyTitle }: KindNotesPanelProps) {
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
                 placeholder="e.g., Auntie Maryam"
-                className="min-h-[42px] w-full rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3.5 py-2 text-sm text-[#3B3328] placeholder:text-[#736553] focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9] dark:focus:border-[#879A78]"
+                className="min-h-[42px] w-full rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-3.5 py-2 text-sm text-[#3B3328] placeholder:text-[#736553] focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9] dark:focus:border-[#879A78]"
               />
             )}
           </div>
@@ -216,7 +216,7 @@ export function KindNotesPanel({ storyId, storyTitle }: KindNotesPanelProps) {
                 value={body}
                 onChange={(e) => setBody(e.target.value)}
                 placeholder="What moment stayed with your family tonight?"
-                className="min-h-[42px] flex-1 rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3.5 py-2 text-sm text-[#3B3328] placeholder:text-[#736553] focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9] dark:focus:border-[#879A78]"
+                className="min-h-[42px] flex-1 rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-3.5 py-2 text-sm text-[#3B3328] placeholder:text-[#736553] focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9] dark:focus:border-[#879A78]"
               />
               <button
                 type="submit"
@@ -256,7 +256,7 @@ export function KindNotesPanel({ storyId, storyTitle }: KindNotesPanelProps) {
             {notes.map((note) => (
               <li
                 key={note.id}
-                className="flex items-start justify-between gap-4 rounded-xl border border-[#D4C3A3] bg-[#FBF6EA] px-4 py-3.5 dark:border-[#334137] dark:bg-[#161C18]"
+                className="flex items-start justify-between gap-4 rounded-xl border border-[#D4C3A3] bg-[#FFFFFF] px-4 py-3.5 dark:border-[#334137] dark:bg-[#161C18]"
               >
                 <div>
                   <p className="font-ui text-xs font-medium text-[#244B37] dark:text-[#F0E5C9]">
@@ -277,7 +277,7 @@ export function KindNotesPanel({ storyId, storyTitle }: KindNotesPanelProps) {
                   type="button"
                   onClick={() => handleDelete(note.id)}
                   aria-label={`Remove note from ${note.displayName}`}
-                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#736553] transition-colors hover:bg-[#E6D7B6] hover:text-[#9B442E] dark:text-[#A49884] dark:hover:bg-[#1E2620] dark:hover:text-[#F3B59B]"
+                  className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[#736553] transition-colors hover:bg-[#F1ECE1] hover:text-[#9B442E] dark:text-[#A49884] dark:hover:bg-[#1E2620] dark:hover:text-[#F3B59B]"
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>

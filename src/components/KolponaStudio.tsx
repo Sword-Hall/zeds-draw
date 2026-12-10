@@ -25,7 +25,32 @@ export function KolponaStudio({
       {/* Studio Intro */}
       <section className="border-b border-[#D4C3A3] pb-10 dark:border-[#334137]">
         <p className="font-ui text-xs font-semibold tracking-wider text-[#8B6735] uppercase dark:text-[#C99F61]">
-          {isBn ? 'আমাদের স্টুডিও · সোর্ড হল-এর একটি উদ্যোগ' : 'Our Studio · An independent venture by Sword Hall'}
+          {isBn ? (
+            <>
+              আমাদের স্টুডিও ·{' '}
+              <a
+                href="https://swordhall.tech"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline decoration-[#B18A52] underline-offset-4 hover:text-[#244B37] dark:hover:text-[#F0E5C9]"
+              >
+                সোর্ড হল (swordhall.tech)
+              </a>
+              -এর একটি উদ্যোগ
+            </>
+          ) : (
+            <>
+              Our Studio · An independent venture by{' '}
+              <a
+                href="https://swordhall.tech"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline decoration-[#B18A52] underline-offset-4 hover:text-[#244B37] dark:hover:text-[#F0E5C9]"
+              >
+                Sword Hall (swordhall.tech)
+              </a>
+            </>
+          )}
         </p>
         <h1
           className={`mt-2 text-3xl font-normal text-[#244B37] sm:text-4xl dark:text-[#F0E5C9] ${
@@ -33,17 +58,40 @@ export function KolponaStudio({
           }`}
         >
           {isBn
-            ? 'কল্পনা: যেখানে গল্প, চিত্রকলা ও কারুশিল্প একসাথে প্রাণ পায়'
-            : 'Kolpona: Where Bengali heritage meets contemporary craft'}
+            ? 'কাঠচড়কি: যেখানে গল্প, চিত্রকলা ও কারুশিল্প একসাথে প্রাণ পায়'
+            : 'Kathchorki: Where Bengali heritage meets contemporary craft'}
         </h1>
         <p
           className={`mt-4 max-w-3xl text-base leading-relaxed text-[#645847] dark:text-[#DED2B8] ${
             isBn ? 'font-bengali' : 'font-prose'
           }`}
         >
-          {isBn
-            ? 'সোর্ড হল-এর কারিগরি সহায়তায় কল্পনা পরিচালিত হয় একটি স্বাধীন সৃজনশীল ব্র্যান্ড হিসেবে। আমাদের লক্ষ্য সাধারণ দোকান থেকে আলাদা—প্রতিটি উপহার ও গল্পে মানুষের হাতের ছোঁয়া ও ব্যক্তিগত স্মৃতি ধরে রাখা।'
-            : 'While Sword Hall provides digital infrastructure and software engineering, Kolpona stands as an independent creative brand—uniting illustrators, writers, bamboo weavers, and woodworkers to make objects people can see, read, hold, and gift.'}
+          {isBn ? (
+            <>
+              <a
+                href="https://swordhall.tech"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-[#244B37] underline decoration-[#B18A52] underline-offset-4 hover:text-[#1B3A2A] dark:text-[#F0E5C9]"
+              >
+                সোর্ড হল (swordhall.tech)
+              </a>
+              -এর কারিগরি সহায়তায় কাঠচড়কি পরিচালিত হয় একটি স্বাধীন সৃজনশীল ব্র্যান্ড হিসেবে। আমাদের লক্ষ্য সাধারণ দোকান থেকে আলাদা—প্রতিটি উপহার ও গল্পে মানুষের হাতের ছোঁয়া ও ব্যক্তিগত স্মৃতি ধরে রাখা।
+            </>
+          ) : (
+            <>
+              While{' '}
+              <a
+                href="https://swordhall.tech"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-[#244B37] underline decoration-[#B18A52] underline-offset-4 hover:text-[#1B3A2A] dark:text-[#F0E5C9]"
+              >
+                Sword Hall (swordhall.tech)
+              </a>{' '}
+              provides digital infrastructure and software engineering, Kathchorki stands as an independent creative brand—uniting illustrators, writers, bamboo weavers, and woodworkers to make objects people can see, read, hold, and gift.
+            </>
+          )}
         </p>
       </section>
 
@@ -54,13 +102,13 @@ export function KolponaStudio({
             isBn ? 'font-bengali' : 'font-display'
           }`}
         >
-          {isBn ? 'স্টুডিও টিম ও দায়িত্ব' : 'Kolpona Studio Team'}
+          {isBn ? 'স্টুডিও টিম ও দায়িত্ব' : 'Kathchorki Studio Team'}
         </h2>
         <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {STUDIO_TEAM.map((member) => (
             <div
               key={member.roleEn}
-              className="paper-card rounded-xl border border-[#D4C3A3] bg-[#F7EFE0] p-6 dark:border-[#334137] dark:bg-[#1E2620]"
+              className="paper-card rounded-xl border border-[#D4C3A3] bg-[#F9F7F1] p-6 dark:border-[#334137] dark:bg-[#1E2620]"
             >
               <h3
                 className={`text-base font-medium text-[#244B37] dark:text-[#F0E5C9] ${
@@ -79,7 +127,7 @@ export function KolponaStudio({
 
       {/* Quality & Safety Standards */}
       <section className="grid grid-cols-1 gap-8 border-b border-[#D4C3A3] py-12 md:grid-cols-2 dark:border-[#334137]">
-        <div className="rounded-xl border border-[#D4C3A3] bg-[#F7EFE0] p-6 sm:p-8 dark:border-[#334137] dark:bg-[#1E2620]">
+        <div className="rounded-xl border border-[#D4C3A3] bg-[#F9F7F1] p-6 sm:p-8 dark:border-[#334137] dark:bg-[#1E2620]">
           <h2
             className={`text-xl font-normal text-[#244B37] dark:text-[#F0E5C9] ${
               isBn ? 'font-bengali' : 'font-display'
@@ -106,7 +154,7 @@ export function KolponaStudio({
           </ul>
         </div>
 
-        <div className="rounded-xl border border-[#D4C3A3] bg-[#F7EFE0] p-6 sm:p-8 dark:border-[#334137] dark:bg-[#1E2620]">
+        <div className="rounded-xl border border-[#D4C3A3] bg-[#F9F7F1] p-6 sm:p-8 dark:border-[#334137] dark:bg-[#1E2620]">
           <h2
             className={`text-xl font-normal text-[#244B37] dark:text-[#F0E5C9] ${
               isBn ? 'font-bengali' : 'font-display'
@@ -128,7 +176,7 @@ export function KolponaStudio({
             <button
               type="button"
               onClick={() => onNavigate('kindness')}
-              className="btn-organic inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3.5 py-1.5 text-xs font-medium text-[#3B3328] hover:bg-[#E6D7B6] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
+              className="btn-organic inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-3.5 py-1.5 text-xs font-medium text-[#3B3328] hover:bg-[#F1ECE1] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
             >
               <TreeDeciduous className="h-3.5 w-3.5 text-[#516446] dark:text-[#879A78]" aria-hidden="true" />
               <span>{isBn ? 'দয়ার বাগান' : 'Kindness Tree'}</span>
@@ -136,7 +184,7 @@ export function KolponaStudio({
             <button
               type="button"
               onClick={() => onNavigate('wisdom')}
-              className="btn-organic inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#D4C3A3] bg-[#FBF6EA] px-3.5 py-1.5 text-xs font-medium text-[#3B3328] hover:bg-[#E6D7B6] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
+              className="btn-organic inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-3.5 py-1.5 text-xs font-medium text-[#3B3328] hover:bg-[#F1ECE1] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
             >
               <BookOpenText className="h-3.5 w-3.5 text-[#B18A52] dark:text-[#C99F61]" aria-hidden="true" />
               <span>{isBn ? 'আয়াত ও হাদিস' : 'Ayats & Hadiths'}</span>
