@@ -10,7 +10,6 @@ import {
 } from 'lucide-react';
 import { AppLocale, EnquiryTopic } from '@/types/story';
 import { auth, getAuthHeaders, onAuthStateChanged } from '@/utils/firebase';
-import { syncEnquiryToGoogleWorkspace } from '@/utils/googleSync';
 
 interface KolponaContactProps {
   locale: AppLocale;
@@ -122,13 +121,6 @@ export function KolponaContact({ locale, onOpenOrderPortal }: KolponaContactProp
           data.enquiry?.routedEmail ||
           ROUTING_CARDS.find((c) => c.id === topic)?.email ||
           'hello@swordhall.tech',
-      });
-      void syncEnquiryToGoogleWorkspace({
-        id: enquiryId,
-        name: name.trim(),
-        email: email.trim(),
-        topic,
-        message: message.trim(),
       });
       setSubject('');
       setMessage('');
