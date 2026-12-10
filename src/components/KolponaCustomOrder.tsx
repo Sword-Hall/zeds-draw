@@ -17,7 +17,6 @@ import {
 } from '@/types/story';
 import { formatBdt, KOLPONA_PRODUCTS } from '@/data/kolponaData';
 import { auth, getAuthHeaders, onAuthStateChanged } from '@/utils/firebase';
-import { syncOrderToGoogleWorkspace } from '@/utils/googleSync';
 
 interface KolponaCustomOrderProps {
   locale: AppLocale;
@@ -308,18 +307,6 @@ export function KolponaCustomOrder({
         id: orderId,
         summary: productSummary,
         total: estimatedTotalBdt,
-      });
-      void syncOrderToGoogleWorkspace({
-        id: orderId,
-        orderType,
-        parentName: customerName.trim(),
-        childName: recipientName.trim() || customerName.trim(),
-        storyTheme: productSummary,
-        customerEmail: customerEmail.trim(),
-        phone: phone.trim(),
-        estimatedTotalBdt,
-        paymentMethod,
-        specialNotes: combinedNotes,
       });
       setIdeaSummary('');
       setDimensions('');
