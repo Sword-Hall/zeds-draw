@@ -83,7 +83,7 @@ export function KolponaHome({
             }`}
           >
             {isBn
-              ? 'ভাবনা থেকে সৃষ্টি। কিছু ধারণা বাস্তব হওয়ার দাবি রাখে।'
+              ? 'মাথায় একটা সুন্দর আইডিয়া এসেছে? সেটাকে বাস্তব রূপ দিতে আমরা আছি।'
               : 'Some ideas deserve to become real.'}
           </h1>
 
@@ -93,7 +93,7 @@ export function KolponaHome({
             }`}
           >
             {isBn
-              ? 'ব্যক্তিগতকৃত গল্পের বই, জলরঙের অলংকরণ, হাতে বোনা বাঁশের আলো এবং খোদাই করা কাঠের স্মারক—কল্পনা ও যত্নে বাংলাদেশে হাতে তৈরি।'
+              ? 'কাস্টম গল্পের বই, জলরঙের ছবি, হাতে বোনা বাঁশের ল্যাম্প আর খোদাই করা কাঠের উপহার—সবই যত্ন করে বাংলাদেশে বানানো।'
               : 'Personal stories, thoughtful illustrations, hand-woven bamboo lighting, and carved wooden keepsakes—made from imagination and crafted with care in Bangladesh.'}
           </p>
 
@@ -103,7 +103,7 @@ export function KolponaHome({
               onClick={() => onSelectDepartment('stories')}
               className="btn-organic inline-flex min-h-[44px] items-center gap-2 rounded-lg bg-[#244B37] px-6 py-2.5 text-sm font-medium text-[#F0E5C9] whitespace-nowrap shrink-0 hover:bg-[#1B3A2A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#244B37] dark:bg-[#3A6F52] dark:hover:bg-[#2E5B43]"
             >
-              <span>{isBn ? 'কাঠচড়কি ঘুরে দেখুন' : 'Explore Collection'}</span>
+              <span>{isBn ? 'আমাদের কাজগুলো দেখুন' : 'Explore Collection'}</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
 
@@ -113,13 +113,13 @@ export function KolponaHome({
               className="btn-organic inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[#B18A52]/70 bg-[#F9F7F1] px-5 py-2.5 text-sm font-medium text-[#3B3328] whitespace-nowrap shrink-0 hover:bg-[#F1ECE1] dark:border-[#C99F61]/50 dark:bg-[#1E2620] dark:text-[#F0E5C9] dark:hover:bg-[#27322A]"
             >
               <Sparkles className="h-4 w-4 text-[#B18A52] dark:text-[#C99F61]" aria-hidden="true" />
-              <span>{isBn ? 'কাস্টম অর্ডার করুন' : 'Request Custom Creation'}</span>
+              <span>{isBn ? 'নিজের মতো কিছু বানাতে অর্ডার দিন' : 'Request Custom Creation'}</span>
             </button>
           </div>
 
           <p className="font-ui mt-6 text-xs text-[#645847] dark:text-[#B8AC96]">
             {isBn
-              ? 'গল্প · অলংকরণ · বাঁশ · কাঠ · কাস্টম উপহার · বিকাশ, নগদ ও ক্যাশ অন ডেলিভারি'
+              ? 'গল্প · ছবি · বাঁশের কাজ · কাঠের কাজ · কাস্টম গিফট · বিকাশ, নগদ ও ক্যাশ অন ডেলিভারি'
               : 'Stories · Art · Bamboo · Wood · Custom Gifts · BDT pricing with bKash, Nagad & COD'}
           </p>
         </div>
@@ -130,7 +130,7 @@ export function KolponaHome({
               src={KOLPONA_IMAGES.heroStudio}
               alt={
                 isBn
-                  ? 'কাঠচড়কি স্টুডিওর টেবিলে হাতে আঁকা গল্পের বই, বাঁশের ল্যাম্প ও কাঠের স্মৃতির বাক্স'
+                  ? 'কাঠচড়কি স্টুডিওর হাতে আঁকা গল্পের বই, বাঁশের ল্যাম্প আর কাঠের স্মৃতির বাক্স'
                   : 'Kathchorki creative studio desk with watercolor storybook, woven bamboo lamp, and engraved wooden box'
               }
               referrerPolicy="no-referrer"
@@ -147,14 +147,14 @@ export function KolponaHome({
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="font-ui text-xs font-medium text-[#516446] dark:text-[#879A78]">
-              {isBn ? 'চারটি সৃজনশীল বিভাগ' : 'Four Craft & Story Departments'}
+              {isBn ? 'আমাদের চারটি কালেকশন' : 'Four Craft & Story Departments'}
             </p>
             <h2
               className={`mt-2 text-2xl font-normal text-[#244B37] sm:text-3xl dark:text-[#F0E5C9] ${
                 isBn ? 'font-bengali' : 'font-display'
               }`}
             >
-              {isBn ? 'ছবি, গল্প আর প্রাকৃতিক উপাদানের মেলবন্ধন' : 'Where illustration meets handmade craft'}
+              {isBn ? 'গল্প, ছবি আর প্রাকৃতিক উপকরণে হাতে বানানো কাজ' : 'Where illustration meets handmade craft'}
             </h2>
           </div>
           <button
@@ -163,7 +163,7 @@ export function KolponaHome({
             className="btn-organic inline-flex min-h-[40px] items-center gap-2 text-sm font-medium text-[#244B37] underline underline-offset-4 decoration-[#B18A52] hover:text-[#1B3A2A] dark:text-[#879A78]"
           >
             <BookOpen className="h-4 w-4 text-[#B18A52] dark:text-[#C99F61]" aria-hidden="true" />
-            <span>{isBn ? 'ডিজিটাল গল্প ও অডিও লাইব্রেরি পড়ুন' : 'Open Interactive Story & Audio Reader'}</span>
+            <span>{isBn ? 'গল্প পড়ুন, অডিওতে শুনুন' : 'Open Interactive Story & Audio Reader'}</span>
           </button>
         </div>
 
@@ -202,7 +202,7 @@ export function KolponaHome({
                   {isBn ? dept.summaryBn : dept.summaryEn}
                 </p>
                 <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-[#244B37] dark:text-[#879A78]">
-                  <span>{isBn ? 'পণ্য দেখুন' : 'Browse works'}</span>
+                  <span>{isBn ? 'কাজগুলো দেখুন' : 'Browse works'}</span>
                   <ArrowRight className="h-3.5 w-3.5 text-[#B18A52]" aria-hidden="true" />
                 </span>
               </div>
@@ -218,7 +218,7 @@ export function KolponaHome({
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="font-ui text-xs font-medium text-[#516446] dark:text-[#879A78]">
-              {isBn ? 'কাঠচড়কির বিশেষ সংগ্রহ' : 'Signature Creations'}
+              {isBn ? 'কাঠচড়কির পছন্দের কাজ' : 'Signature Creations'}
             </p>
             <h2
               className={`mt-2 text-2xl font-normal text-[#244B37] sm:text-3xl dark:text-[#F0E5C9] ${
@@ -226,7 +226,7 @@ export function KolponaHome({
               }`}
             >
               {isBn
-                ? 'স্মৃতির বাক্স, আলো, আমার গল্প ও ছোট পৃথিবী'
+                ? 'স্মৃতির বাক্স, বাঁশের আলো, আমার গল্প আর ছোট পৃথিবী'
                 : 'Smritir Baksho, Alo, Amar Golpo & Chhoto Prithibi'}
             </h2>
           </div>
@@ -298,7 +298,7 @@ export function KolponaHome({
                             ? 'স্টকে আছে'
                             : 'In Stock'
                           : isBn
-                          ? 'অর্ডারে তৈরি'
+                          ? 'অর্ডার পেলে বানানো হবে'
                           : 'Made to Order'}
                       </span>
                     </p>
@@ -334,7 +334,7 @@ export function KolponaHome({
                       onClick={() => onSelectProduct(product)}
                       className="btn-organic inline-flex min-h-[40px] items-center rounded-lg bg-[#244B37] px-4 py-2 text-xs font-medium text-[#F0E5C9] whitespace-nowrap shrink-0 hover:bg-[#1B3A2A] dark:bg-[#3A6F52] dark:hover:bg-[#2E5B43]"
                     >
-                      {isBn ? 'বিস্তারিত ও অর্ডার' : 'View & Order'}
+                      {isBn ? 'বিস্তারিত দেখুন, অর্ডার দিন' : 'View & Order'}
                     </button>
                   </div>
                 </div>
@@ -352,7 +352,7 @@ export function KolponaHome({
           />
           <div className="flex flex-col justify-center p-7 sm:p-9 lg:col-span-7">
             <p className="font-ui text-xs font-medium text-[#8B6735] dark:text-[#C99F61]">
-              {isBn ? 'নির্বাচিত স্টুডিও পোর্ট্রেট' : 'Featured Sketchbook Portrait'}
+              {isBn ? 'স্টুডিওর বিশেষ পোর্ট্রেট' : 'Featured Sketchbook Portrait'}
             </p>
             <h3
               className={`mt-2 text-2xl font-normal text-[#244B37] dark:text-[#F0E5C9] ${
@@ -370,7 +370,7 @@ export function KolponaHome({
                 onClick={() => onSelectProduct(featuredPortrait)}
                 className="btn-organic inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-[#244B37] px-5 py-2 text-xs font-medium text-[#F0E5C9] hover:bg-[#1B3A2A] dark:bg-[#3A6F52] dark:hover:bg-[#2E5B43]"
               >
-                <span>{isBn ? 'পোর্ট্রেট দেখুন' : 'Explore Portrait Edition'}</span>
+                <span>{isBn ? 'পোর্ট্রেটটা দেখুন' : 'Explore Portrait Edition'}</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
               {onShareProduct && (
@@ -407,7 +407,7 @@ export function KolponaHome({
               }`}
             >
               {isBn
-                ? 'ডিজিটাল গল্পপাঠ ও বাস্তব কারুশিল্প—একই ছাদের নিচে'
+                ? 'গল্পও থাক, হাতে বানানো স্মৃতিও থাক'
                 : 'Personal stories you can read aloud—and hold in your hands'}
             </h2>
             <p
@@ -416,7 +416,7 @@ export function KolponaHome({
               }`}
             >
               {isBn
-                ? 'আমাদের স্টুডিওর শুরু হয়েছিল শিশুদের অলংকৃত গল্প ও অডিও পাঠের মাধ্যমে। এখন সেই গল্পগুলোকে আমরা নিয়ে এসেছি কাঠের স্মৃতির বাক্স, বাঁশের আলো ও বিশেষ উপহারের জগতে।'
+                ? 'শুরুটা হয়েছিল শিশুদের গল্পের বই আর অডিও গল্প দিয়ে। এখন সেই গল্পের পাশাপাশি আমরা বানাই কাঠের স্মৃতির বাক্স, বাঁশের ল্যাম্প আর প্রিয়জনকে দেওয়ার মতো বিশেষ উপহার।'
                 : 'Born from our illustrated storytelling and audio studio (Zed’s Draw), Kolpona brings illustration together with real bamboo and wood craftmakers—so your family’s story can live both in our interactive audio reader and as a handmade heirloom.'}
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
@@ -426,14 +426,14 @@ export function KolponaHome({
                 className="btn-organic inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[#244B37] px-5 py-2 text-sm font-medium text-[#F0E5C9] whitespace-nowrap shrink-0 hover:bg-[#1B3A2A] dark:bg-[#3A6F52] dark:hover:bg-[#2E5B43]"
               >
                 <BookOpen className="h-4 w-4" aria-hidden="true" />
-                <span>{isBn ? 'গল্প ও অডিও স্টুডিও খুলুন' : 'Read Illustrated Stories'}</span>
+                <span>{isBn ? 'গল্প পড়তে চলে যান' : 'Read Illustrated Stories'}</span>
               </button>
               <button
                 type="button"
                 onClick={onOpenCustomOrder}
                 className="btn-organic inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#B18A52]/70 bg-[#FFFFFF] px-5 py-2 text-sm font-medium text-[#3B3328] whitespace-nowrap shrink-0 hover:bg-[#F1ECE1] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9] dark:hover:bg-[#27322A]"
               >
-                <span>{isBn ? 'নিজের আইডিয়া পাঠান' : 'Share Your Gift Idea'}</span>
+                <span>{isBn ? 'আপনার আইডিয়া জানান' : 'Share Your Gift Idea'}</span>
               </button>
             </div>
           </div>
@@ -441,22 +441,22 @@ export function KolponaHome({
           <div className="flex flex-col justify-between gap-4 border-t border-[#D4C3A3] pt-6 lg:col-span-5 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-8 dark:border-[#334137]">
             <div>
               <p className="font-ui text-xs font-medium text-[#8B6735] dark:text-[#C99F61]">
-                {isBn ? 'বাংলাদেশ অর্ডার ও ডেলিভারি' : 'Ordering Across Bangladesh'}
+                {isBn ? 'অর্ডার ও ডেলিভারি' : 'Ordering Across Bangladesh'}
               </p>
               <ul className="mt-3 space-y-2.5 text-sm text-[#3B3328] dark:text-[#DED2B8]">
                 <li>
                   {isBn
-                    ? '· বিকাশ, নগদ, ব্যাংক ট্রান্সফার ও ক্যাশ অন ডেলিভারি সুবিধা'
+                    ? '· বিকাশ, নগদ, ব্যাংক ট্রান্সফার আর ক্যাশ অন ডেলিভারি—সবই আছে'
                     : '· bKash, Nagad, Bank Transfer & Cash on Delivery (ready items)'}
                 </li>
                 <li>
                   {isBn
-                    ? '· ঢাকায় ডেলিভারি ৳৮০ এবং ঢাকার বাইরে ৳১৫০ (৳৩,৫০০+ অর্ডারে ফ্রি)'
+                    ? '· ঢাকার ভেতরে ডেলিভারি ৳৮০, ঢাকার বাইরে ৳১৫০ (৳৩,৫০০ বা বেশি অর্ডারে ডেলিভারি ফ্রি)'
                     : '· Dhaka delivery ৳80 · Nationwide ৳150 (Free above ৳3,500)'}
                 </li>
                 <li>
                   {isBn
-                    ? '· কাস্টম অর্ডারে ডিজাইন ও খরচ অনুমোদনের পর ৫০% অগ্রিম'
+                    ? '· কাস্টম কাজ শুরু করার আগে ডিজাইন আর খরচ ঠিক করে ৫০% অগ্রিম দিতে হবে'
                     : '· Custom work follows feasibility check, quote & design approval'}
                 </li>
               </ul>
