@@ -305,9 +305,10 @@ function KolponaAppContent() {
 
   const [isDark, setIsDark] = useState<boolean>(() => {
     try {
-      return localStorage.getItem('zayd_theme') === 'dark';
+      const saved = localStorage.getItem('zayd_theme');
+      return saved ? saved === 'dark' : true;
     } catch {
-      return false;
+      return true;
     }
   });
 
