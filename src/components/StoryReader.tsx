@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   BookOpen,
@@ -17,18 +17,26 @@ import {
   Play,
   RotateCcw,
   ScrollText,
+  Share2,
   Sun,
   Upload,
   Wind,
 } from 'lucide-react';
 import {
+  AppLocale,
   StoryAudioAttachment,
   StoryRecord,
   StoredVoiceRecord,
 } from '@/types/story';
+import {
+  BambooLayerKey,
+  BambooSoundLayers,
+  DEFAULT_BAMBOO_LAYERS,
+} from '@/hooks/useAmbientSound';
 import { StoryIllustration } from '@/components/StoryIllustration';
 import { AudioTrackPlayer } from '@/components/AudioTrackPlayer';
 import { PostEngagementPanel } from '@/components/PostEngagementPanel';
+import { BambooSoundMixer } from '@/components/BambooSoundMixer';
 import { downloadStoryAsPdf } from '@/utils/storyPdf';
 
 type ReadingMode = 'spread' | 'scroll';
@@ -43,6 +51,12 @@ interface StoryReaderProps {
   onToggleDark: () => void;
   isAmbientOn: boolean;
   onToggleAmbient: () => void;
+  isBambooWindOn?: boolean;
+  onToggleBambooWind?: () => void;
+  bambooLayers?: BambooSoundLayers;
+  onChangeBambooLayer?: (layer: BambooLayerKey, value: number) => void;
+  onApplyBambooPreset?: (preset: BambooSoundLayers) => void;
+  locale?: AppLocale;
   savedVoices: StoredVoiceRecord[];
   attachment?: StoryAudioAttachment;
   attachments: Record<string, StoryAudioAttachment>;
@@ -51,6 +65,7 @@ interface StoryReaderProps {
   onBackToLibrary: () => void;
   isWishlisted: boolean;
   onToggleWishlist: () => void;
+  onShareStory?: () => void;
   narration: {
     isPlaying: boolean;
     isPaused: boolean;
@@ -78,6 +93,12 @@ export function StoryReader({
   onToggleDark,
   isAmbientOn,
   onToggleAmbient,
+  isBambooWindOn = false,
+  onToggleBambooWind,
+  bambooLayers = DEFAULT_BAMBOO_LAYERS,
+  onChangeBambooLayer,
+  onApplyBambooPreset,
+  locale = 'en',
   savedVoices,
   attachment,
   onOpenVoiceStudio,
@@ -85,11 +106,25 @@ export function StoryReader({
   onBackToLibrary,
   isWishlisted,
   onToggleWishlist,
+  onShareStory,
   narration,
 }: StoryReaderProps) {
   const [readingMode, setReadingMode] = useState<ReadingMode>('spread');
   const [isExportingPdf, setIsExportingPdf] = useState(false);
   const [pdfError, setPdfError] = useState<string | null>(null);
+  const [scrollChapterIndex, setScrollChapterIndex] = useState(0);
+  const [scrollProgressPercent, setScrollProgressPercent] = useState<number | null>(null);
+  const [pageTurn, setPageTurn] = useState<{ count: number; dir: 'next' | 'prev' } | null>(
+    null
+  );
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+  const scrollArticleRefs = useRef<Array<HTMLElement | null>>([]);
+  const prevChapterTrackRef = useRef<{ storyId: string; index: number }>({
+    storyId: story.id,
+    index: activeChapterIndex,
+  });
+  const pendingTurnIndexRef = useRef<number | null>(null);
+  const turnResetTimerRef = useRef<number | null>(null);
 
   const handleDownloadPdf = async () => {
     setIsExportingPdf(true);
@@ -105,6 +140,109 @@ export function StoryReader({
   const chapters = story.chapters;
   const safeIndex = Math.min(activeChapterIndex, Math.max(0, chapters.length - 1));
   const currentChapter = chapters[safeIndex];
+
+  const triggerPageTurn = (dir: 'next' | 'prev') => {
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (prefersReduced) return;
+
+    setPageTurn((current) => ({
+      count: (current?.count ?? 0) + 1,
+      dir,
+    }));
+
+    if (turnResetTimerRef.current !== null) {
+      window.clearTimeout(turnResetTimerRef.current);
+    }
+    turnResetTimerRef.current = window.setTimeout(() => {
+      setPageTurn(null);
+      turnResetTimerRef.current = null;
+    }, 520);
+  };
+
+  // Detect forward/backward chapter turns (including narration auto-advance)
+  useEffect(() => {
+    const prev = prevChapterTrackRef.current;
+    if (prev.storyId !== story.id) {
+      prevChapterTrackRef.current = { storyId: story.id, index: safeIndex };
+      pendingTurnIndexRef.current = null;
+      setPageTurn(null);
+      return;
+    }
+
+    if (prev.index !== safeIndex) {
+      const dir: 'next' | 'prev' = safeIndex > prev.index ? 'next' : 'prev';
+      prevChapterTrackRef.current = { storyId: story.id, index: safeIndex };
+      if (pendingTurnIndexRef.current === safeIndex) {
+        pendingTurnIndexRef.current = null;
+        return;
+      }
+      triggerPageTurn(dir);
+    }
+  }, [story.id, safeIndex]);
+
+  useEffect(() => {
+    return () => {
+      if (turnResetTimerRef.current !== null) {
+        window.clearTimeout(turnResetTimerRef.current);
+      }
+    };
+  }, []);
+
+  const handleTurnChapter = (nextIndex: number) => {
+    const bounded = Math.max(0, Math.min(chapters.length - 1, nextIndex));
+    if (bounded === safeIndex) return;
+    pendingTurnIndexRef.current = bounded;
+    triggerPageTurn(bounded > safeIndex ? 'next' : 'prev');
+    onChapterChange(bounded);
+  };
+
+  // Track chapter & scroll completion percentage smoothly when reading in Full Story scroll mode
+  useEffect(() => {
+    if (readingMode !== 'scroll') {
+      setScrollProgressPercent(null);
+      return;
+    }
+
+    const updateScrollProgress = () => {
+      const container = scrollContainerRef.current;
+      if (!container) return;
+
+      const headerH =
+        parseFloat(
+          getComputedStyle(document.documentElement).getPropertyValue('--site-header-height')
+        ) || 69;
+      const anchorY = headerH + 80;
+
+      let activeIdx = 0;
+      scrollArticleRefs.current.forEach((articleEl, idx) => {
+        if (!articleEl) return;
+        const rect = articleEl.getBoundingClientRect();
+        if (rect.top <= anchorY) {
+          activeIdx = idx;
+        }
+      });
+      setScrollChapterIndex(activeIdx);
+
+      const containerRect = container.getBoundingClientRect();
+      const totalScrollable = Math.max(1, containerRect.height - window.innerHeight * 0.55);
+      const passed = Math.max(0, anchorY - containerRect.top);
+      const minPct = Math.round((1 / Math.max(1, chapters.length)) * 100);
+      const ratio = Math.min(1, passed / totalScrollable);
+      const pct = Math.max(minPct, Math.min(100, Math.round(ratio * 100)));
+      setScrollProgressPercent(pct);
+    };
+
+    updateScrollProgress();
+    window.addEventListener('scroll', updateScrollProgress, { passive: true });
+    window.addEventListener('resize', updateScrollProgress, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', updateScrollProgress);
+      window.removeEventListener('resize', updateScrollProgress);
+    };
+  }, [readingMode, chapters.length, story.id]);
 
   // Record reading progress in localStorage
   useEffect(() => {
@@ -131,6 +269,14 @@ export function StoryReader({
   );
 
   const progressPercent = Math.round(((safeIndex + 1) / chapters.length) * 100);
+  const displayedChapter =
+    readingMode === 'scroll'
+      ? chapters[Math.min(scrollChapterIndex, Math.max(0, chapters.length - 1))] || currentChapter
+      : currentChapter;
+  const displayedProgressPercent =
+    readingMode === 'scroll' && scrollProgressPercent !== null
+      ? scrollProgressPercent
+      : progressPercent;
 
   const chapterColsClass =
     chapters.length === 1
@@ -153,8 +299,47 @@ export function StoryReader({
   return (
     <section
       aria-label={`Reading ${story.title}`}
-      className="mx-auto max-w-[1200px] px-4 py-8 sm:px-6 lg:px-8"
+      className="mx-auto max-w-[1200px] px-4 pt-0 pb-8 sm:px-6 lg:px-8"
     >
+      {/* Subtle Sticky Chapter Reading Progress Bar */}
+      <div
+        role="progressbar"
+        aria-label="Chapter completion progress"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={displayedProgressPercent}
+        style={{ top: 'var(--site-header-height, 69px)' }}
+        className="sticky z-30 -mx-4 mb-6 border-b border-[#D4C3A3]/70 bg-[#FCFBF7]/92 backdrop-blur-sm sm:-mx-6 lg:-mx-8 dark:border-[#334137]/70 dark:bg-[#161C18]/92"
+      >
+        <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-4 px-4 py-1 text-[11px] text-[#645847] sm:px-6 sm:py-1.5 lg:px-8 dark:text-[#B8AC96]">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="font-display truncate font-medium text-[#244B37] dark:text-[#F0E5C9]">
+              {story.title}
+            </span>
+            <span className="hidden text-[#B18A52] sm:inline" aria-hidden="true">
+              ·
+            </span>
+            <span className="hidden truncate sm:inline">{displayedChapter.title}</span>
+          </div>
+          <div className="font-ui flex shrink-0 items-center gap-2 tabular-nums">
+            <span>
+              Ch. 0{displayedChapter.chapterNumber}/0{chapters.length}
+            </span>
+            <span className="text-[#B18A52]" aria-hidden="true">
+              ·
+            </span>
+            <span className="font-semibold text-[#244B37] dark:text-[#879A78]">
+              {displayedProgressPercent}%
+            </span>
+          </div>
+        </div>
+        <div className="h-[2.5px] w-full overflow-hidden bg-[#D4C3A3]/35 dark:bg-[#334137]/50">
+          <div
+            className="h-full w-full origin-left bg-gradient-to-r from-[#244B37] via-[#516446] to-[#B18A52] transition-transform duration-300 ease-out dark:from-[#879A78] dark:via-[#A3B895] dark:to-[#C99F61]"
+            style={{ transform: `scaleX(${displayedProgressPercent / 100})` }}
+          />
+        </div>
+      </div>
       {/* Top Navigation & Story Switcher Bar */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b border-[#D4C3A3] pb-5 dark:border-[#334137]">
         <button
@@ -183,6 +368,17 @@ export function StoryReader({
             />
             <span>{isWishlisted ? 'Saved to Wishlist' : 'Save to Wishlist'}</span>
           </button>
+
+          {onShareStory && (
+            <button
+              type="button"
+              onClick={onShareStory}
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#3B3328] whitespace-nowrap transition-colors hover:text-[#244B37] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9] dark:hover:text-[#879A78]"
+            >
+              <Share2 className="h-3.5 w-3.5 text-[#244B37] dark:text-[#879A78]" aria-hidden="true" />
+              <span>Share Story</span>
+            </button>
+          )}
 
           {stories.length > 1 && (
             <div className="flex items-center gap-2">
@@ -375,6 +571,19 @@ export function StoryReader({
             <Wind className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{isAmbientOn ? 'Breeze On' : 'Evening Breeze'}</span>
           </button>
+
+          {onToggleBambooWind && onChangeBambooLayer && onApplyBambooPreset && (
+            <BambooSoundMixer
+              locale={locale}
+              isOn={isBambooWindOn}
+              onToggle={onToggleBambooWind}
+              layers={bambooLayers}
+              onChangeLayer={onChangeBambooLayer}
+              onApplyPreset={onApplyBambooPreset}
+              variant="toolbar"
+              align="left"
+            />
+          )}
         </div>
 
         <p className="font-ui text-xs tabular-nums text-[#645847] dark:text-[#B8AC96]">
@@ -390,7 +599,24 @@ export function StoryReader({
 
       {/* Mode 1: Illustrated Two-Column Page Spread */}
       {readingMode === 'spread' ? (
-        <div className="rounded-2xl border border-[#D4C3A3] bg-[#F9F7F1] p-6 sm:p-8 lg:p-10 dark:border-[#334137] dark:bg-[#1E2620]">
+        <div className="relative overflow-hidden rounded-2xl border border-[#D4C3A3] bg-[#F9F7F1] p-6 sm:p-8 lg:p-10 dark:border-[#334137] dark:bg-[#1E2620]">
+          {/* Subtle center book-spine crease on wide desktop spreads */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-y-6 left-1/2 hidden w-px -translate-x-1/2 bg-gradient-to-b from-transparent via-[#D4C3A3]/45 to-transparent lg:block dark:via-[#334137]/60"
+          />
+
+          {/* Soft translucent paper-curl highlight sweeping across page on chapter flip */}
+          {pageTurn && (
+            <div
+              key={`sheen-${pageTurn.count}`}
+              aria-hidden="true"
+              className={`pointer-events-none absolute inset-y-0 left-0 z-20 w-1/2 bg-gradient-to-r from-transparent via-[#FFFDF7]/55 to-[#D4C3A3]/20 dark:via-[#F0E5C9]/10 dark:to-[#0F1411]/30 ${
+                pageTurn.dir === 'next' ? 'animate-page-sheen-next' : 'animate-page-sheen-prev'
+              }`}
+            />
+          )}
+
           <div className="mb-8">
             <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#736553] dark:text-[#B8AC96]">
               <span className="font-medium tracking-wide uppercase">
@@ -412,7 +638,16 @@ export function StoryReader({
             </div>
           </div>
 
-          <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12 lg:gap-12">
+          <div
+            key={currentChapter.id}
+            className={`grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12 lg:gap-12 ${
+              pageTurn
+                ? pageTurn.dir === 'next'
+                  ? 'animate-page-flip-next'
+                  : 'animate-page-flip-prev'
+                : ''
+            }`}
+          >
             <div className="flex flex-col lg:col-span-6">
               <StoryIllustration
                 src={currentChapter.imageSrc}
@@ -438,7 +673,7 @@ export function StoryReader({
                         type="button"
                         role="tab"
                         aria-selected={isActive}
-                        onClick={() => onChapterChange(idx)}
+                        onClick={() => handleTurnChapter(idx)}
                         className={`flex min-h-[44px] flex-col items-start rounded-lg border px-2.5 py-2 text-left transition-colors ${
                           isActive
                             ? 'border-[#244B37] bg-[#244B37]/10 text-[#244B37] dark:border-[#879A78] dark:bg-[#879A78]/15 dark:text-[#F0E5C9]'
@@ -523,7 +758,7 @@ export function StoryReader({
               <div className="mt-8 flex items-center justify-between gap-4 border-t border-[#D4C3A3] pt-5 dark:border-[#334137]">
                 <button
                   type="button"
-                  onClick={() => onChapterChange(safeIndex - 1)}
+                  onClick={() => handleTurnChapter(safeIndex - 1)}
                   disabled={safeIndex === 0}
                   className="btn-organic inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-4 py-2 text-sm font-medium text-[#3B3328] whitespace-nowrap transition-colors hover:bg-[#F1ECE1] disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
                 >
@@ -533,7 +768,7 @@ export function StoryReader({
 
                 <button
                   type="button"
-                  onClick={() => onChapterChange(safeIndex + 1)}
+                  onClick={() => handleTurnChapter(safeIndex + 1)}
                   disabled={safeIndex === chapters.length - 1}
                   className="btn-organic inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-lg bg-[#244B37] px-5 py-2 text-sm font-medium text-[#F7EFE0] whitespace-nowrap transition-colors hover:bg-[#1B3A2A] disabled:cursor-not-allowed disabled:opacity-40 dark:bg-[#3A6F52] dark:hover:bg-[#2E5A42]"
                 >
@@ -550,7 +785,10 @@ export function StoryReader({
         </div>
       ) : (
         /* Mode 2: Continuous Bedtime Story Scroll View */
-        <div className="mx-auto max-w-3xl space-y-14 rounded-2xl border border-[#D4C3A3] bg-[#F9F7F1] px-6 py-10 sm:px-12 dark:border-[#334137] dark:bg-[#1E2620]">
+        <div
+          ref={scrollContainerRef}
+          className="mx-auto max-w-3xl space-y-14 rounded-2xl border border-[#D4C3A3] bg-[#F9F7F1] px-6 py-10 sm:px-12 dark:border-[#334137] dark:bg-[#1E2620]"
+        >
           {chapters.map((chapter, chIdx) => {
             const chVoice = savedVoices.find(
               (v) => v.id === attachment?.chapterVoiceIds?.[chapter.id]
@@ -559,6 +797,9 @@ export function StoryReader({
             return (
               <article
                 key={chapter.id}
+                ref={(el) => {
+                  scrollArticleRefs.current[chIdx] = el;
+                }}
                 className={
                   chIdx > 0
                     ? 'border-t border-[#D4C3A3] pt-12 dark:border-[#334137]'

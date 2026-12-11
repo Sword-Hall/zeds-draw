@@ -3,9 +3,10 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { Component, ErrorInfo, ReactNode, useCallback, useEffect, useState } from 'react';
+import { Component, ErrorInfo, ReactNode, useCallback, useEffect, useRef, useState } from 'react';
 import { Heart, Moon, ShoppingBag, Sun } from 'lucide-react';
 import { BUILT_IN_STORIES } from '@/data/storyData';
+import { formatBdt, KOLPONA_PRODUCTS } from '@/data/kolponaData';
 import {
   AppLocale,
   AppView,
@@ -28,6 +29,7 @@ import { KolponaStudio } from '@/components/KolponaStudio';
 import { KolponaContact } from '@/components/KolponaContact';
 import { KolponaCartDrawer } from '@/components/KolponaCartDrawer';
 import { KolponaWishlist } from '@/components/KolponaWishlist';
+import { ShareDialog, ShareTarget } from '@/components/ShareDialog';
 import { StoryLibrary } from '@/components/StoryLibrary';
 import { StoryReader } from '@/components/StoryReader';
 import { VoiceStudio } from '@/components/VoiceStudio';
@@ -38,7 +40,9 @@ import { ControlPanel } from '@/components/ControlPanel';
 import { WisdomArchive } from '@/components/WisdomArchive';
 import { AuthBar } from '@/components/AuthBar';
 import { BotanicalPollenCanvas } from '@/components/BotanicalEffects';
+import { BotanicalViewTransition } from '@/components/BotanicalViewTransition';
 import { BambooGroves } from '@/components/BambooGroves';
+import { BambooSoundMixer } from '@/components/BambooSoundMixer';
 import { FlyingBird } from '@/components/FlyingBird';
 import {
   auth,
@@ -104,6 +108,7 @@ interface ParsedRoute {
   department: ProductDepartment | 'all';
   orderMode: OrderEntryType;
   storyId?: string;
+  productId?: string;
 }
 
 function parseLocationState(): ParsedRoute {
@@ -117,6 +122,17 @@ function parseLocationState(): ParsedRoute {
         department: 'all',
         orderMode: 'product',
         storyId: storyParam,
+      };
+    }
+
+    const productParam = params.get('product');
+    if (productParam) {
+      const matched = KOLPONA_PRODUCTS.find((p) => p.id === productParam);
+      return {
+        view: 'shop',
+        department: matched?.department ?? 'all',
+        orderMode: 'product',
+        productId: productParam,
       };
     }
 
@@ -223,6 +239,10 @@ function KolponaAppContent() {
   const [shopDepartment, setShopDepartment] = useState<ProductDepartment | 'all'>(
     initialRoute.department
   );
+  const [selectedShopProductId, setSelectedShopProductId] = useState<string | undefined>(
+    initialRoute.productId
+  );
+  const [shareTarget, setShareTarget] = useState<ShareTarget | null>(null);
   const [orderPortalMode, setOrderPortalMode] = useState<OrderEntryType>(
     initialRoute.orderMode
   );
@@ -260,6 +280,28 @@ function KolponaAppContent() {
   );
   const [voiceTargetStoryId, setVoiceTargetStoryId] = useState<string | undefined>(undefined);
   const [activeChapterIndex, setActiveChapterIndex] = useState(0);
+  const headerRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const headerEl = headerRef.current;
+    if (!headerEl) return;
+
+    const updateHeaderHeight = () => {
+      document.documentElement.style.setProperty(
+        '--site-header-height',
+        `${Math.round(headerEl.getBoundingClientRect().height)}px`
+      );
+    };
+
+    updateHeaderHeight();
+    if (typeof ResizeObserver !== 'undefined') {
+      const observer = new ResizeObserver(updateHeaderHeight);
+      observer.observe(headerEl);
+      return () => observer.disconnect();
+    }
+    window.addEventListener('resize', updateHeaderHeight, { passive: true });
+    return () => window.removeEventListener('resize', updateHeaderHeight);
+  }, []);
 
   const [isDark, setIsDark] = useState<boolean>(() => {
     try {
@@ -453,12 +495,20 @@ function KolponaAppContent() {
     onChapterChange: setActiveChapterIndex,
   });
 
-  const { isAmbientOn, toggleAmbient } = useAmbientSound();
+  const {
+    isAmbientOn,
+    toggleAmbient,
+    isBambooWindOn,
+    toggleBambooWind,
+    bambooLayers,
+    setBambooLayer,
+    applyBambooPreset,
+  } = useAmbientSound();
 
   const navigateToView = useCallback(
     (
       view: AppView,
-      opts?: { department?: ProductDepartment | 'all'; orderMode?: OrderEntryType }
+      opts?: { department?: ProductDepartment | 'all'; orderMode?: OrderEntryType; productId?: string }
     ) => {
       if (view === 'share' && !canPublishStories) {
         setActiveView('library');
@@ -475,6 +525,11 @@ function KolponaAppContent() {
       if (opts?.department !== undefined) {
         setShopDepartment(opts.department);
       }
+      if (opts?.productId !== undefined) {
+        setSelectedShopProductId(opts.productId);
+      } else if (view !== 'shop') {
+        setSelectedShopProductId(undefined);
+      }
       if (opts?.orderMode !== undefined) {
         setOrderPortalMode(opts.orderMode);
       } else if (view === 'order') {
@@ -484,13 +539,53 @@ function KolponaAppContent() {
       }
 
       setActiveView(view);
-      const nextPath = buildPathForView(view, nextDept);
+      const basePath = buildPathForView(view, nextDept);
+      const nextPath =
+        view === 'shop' && opts?.productId
+          ? `${basePath}?product=${encodeURIComponent(opts.productId)}`
+          : basePath;
       if (window.location.pathname + window.location.search !== nextPath) {
         window.history.pushState({}, '', nextPath);
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     },
     [canPublishStories, canManageContent, narration, shopDepartment]
+  );
+
+  const handleOpenShareStoryDialog = useCallback((story: StoryRecord) => {
+    const shareUrl = `${window.location.origin}/storyhouse?story=${encodeURIComponent(story.id)}`;
+    setShareTarget({
+      kind: 'story',
+      id: story.id,
+      title: story.title,
+      subtitle: story.subtitle || story.description,
+      imageUrl: story.coverImage,
+      url: shareUrl,
+      metaLabel: `${story.authorName} · ${story.chapters.length} ${
+        story.chapters.length === 1 ? 'Chapter' : 'Chapters'
+      }`,
+    });
+  }, []);
+
+  const handleOpenShareProductDialog = useCallback(
+    (product: KolponaProduct) => {
+      const shareUrl = `${window.location.origin}${buildPathForView('shop', product.department)}?product=${encodeURIComponent(product.id)}`;
+      const title = locale === 'bn' ? product.nameBn : product.nameEn;
+      const subtitle = locale === 'bn' ? product.subtitleBn : product.subtitleEn;
+      setShareTarget({
+        kind: 'product',
+        id: product.id,
+        title,
+        subtitle,
+        imageUrl: product.image,
+        url: shareUrl,
+        metaLabel: `${product.collectionName || product.department} · ${formatBdt(
+          product.priceBdt,
+          locale
+        )}`,
+      });
+    },
+    [locale]
   );
 
   const handleOpenStory = (storyId: string) => {
@@ -761,16 +856,28 @@ function KolponaAppContent() {
       <BotanicalPollenCanvas />
       <BambooGroves />
       <FlyingBird />
+      <BotanicalViewTransition
+        transitionKey={
+          activeView === 'shop'
+            ? `${activeView}-${shopDepartment}`
+            : activeView === 'reader'
+            ? `${activeView}-${activeStoryId}`
+            : activeView
+        }
+      />
 
-      {/* Top Navigation Bar */}
-      <header className="sticky top-0 z-30 border-b border-[#D4C3A3] bg-[#FCFBF7]/95 backdrop-blur-sm dark:border-[#334137] dark:bg-[#161C18]/95">
+      {/* Top Navigation Bar (English) */}
+      <header
+        ref={headerRef}
+        className="sticky top-0 z-30 border-b border-[#D4C3A3] bg-[#FCFBF7]/95 backdrop-blur-sm dark:border-[#334137] dark:bg-[#161C18]/95"
+      >
         <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-8 px-4 py-3.5 sm:px-6 lg:px-8">
           <button
             type="button"
             onClick={() => navigateToView('home')}
             className="font-display text-left text-lg font-semibold tracking-tight text-[#244B37] whitespace-nowrap shrink-0 sm:text-xl dark:text-[#F0E5C9]"
           >
-            কাঠচড়কি <span className="text-[#B18A52]" aria-hidden="true">·</span> Kathchorki
+            Kathchorki
           </button>
 
           <nav aria-label="Primary" className="hidden items-center gap-6 md:flex">
@@ -783,7 +890,7 @@ function KolponaAppContent() {
                   : 'text-[#645847] hover:text-[#244B37] dark:text-[#B8AC96] dark:hover:text-[#F0E5C9]'
               }`}
             >
-              {isBn ? 'নীড়' : 'Home'}
+              Home
             </button>
             <button
               type="button"
@@ -794,7 +901,7 @@ function KolponaAppContent() {
                   : 'text-[#645847] hover:text-[#244B37] dark:text-[#B8AC96] dark:hover:text-[#F0E5C9]'
               }`}
             >
-              {isBn ? 'শপ' : 'Shop'}
+              Shop
             </button>
             <button
               type="button"
@@ -805,7 +912,7 @@ function KolponaAppContent() {
                   : 'text-[#645847] hover:text-[#244B37] dark:text-[#B8AC96] dark:hover:text-[#F0E5C9]'
               }`}
             >
-              {isBn ? 'গল্পঘর' : 'Storyhouse'}
+              Storyhouse
             </button>
             <button
               type="button"
@@ -816,7 +923,7 @@ function KolponaAppContent() {
                   : 'text-[#645847] hover:text-[#244B37] dark:text-[#B8AC96] dark:hover:text-[#F0E5C9]'
               }`}
             >
-              {isBn ? 'অর্ডার পোর্টাল' : 'Order Portal'}
+              Order Portal
             </button>
             <button
               type="button"
@@ -827,7 +934,7 @@ function KolponaAppContent() {
                   : 'text-[#645847] hover:text-[#244B37] dark:text-[#B8AC96] dark:hover:text-[#F0E5C9]'
               }`}
             >
-              {isBn ? 'যোগাযোগ' : 'Contact'}
+              Contact
             </button>
           </nav>
 
@@ -848,11 +955,7 @@ function KolponaAppContent() {
                 }`}
                 aria-hidden="true"
               />
-              <span className="tabular-nums">
-                {isBn
-                  ? `পছন্দ (${totalWishlistCount})`
-                  : `Wishlist (${totalWishlistCount})`}
-              </span>
+              <span className="tabular-nums">Wishlist ({totalWishlistCount})</span>
             </button>
 
             <button
@@ -861,25 +964,23 @@ function KolponaAppContent() {
               className="btn-organic inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-[#244B37] px-4 py-2 text-xs font-medium text-[#F0E5C9] whitespace-nowrap shrink-0 hover:bg-[#1B3A2A] dark:bg-[#3A6F52] dark:hover:bg-[#2E5B43]"
             >
               <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="tabular-nums">
-                {isBn ? `ব্যাগ (${totalBagCount})` : `Bag (${totalBagCount})`}
-              </span>
+              <span className="tabular-nums">Bag ({totalBagCount})</span>
             </button>
           </div>
         </div>
 
-        {/* Mobile Nav */}
+        {/* Mobile Nav (English) */}
         <nav
           aria-label="Mobile navigation"
           className="grid grid-cols-5 border-t border-[#D4C3A3]/70 px-2 py-1.5 md:hidden dark:border-[#334137]/70"
         >
           {(
             [
-              { id: 'home', en: 'Home', bn: 'নীড়' },
-              { id: 'shop', en: 'Shop', bn: 'শপ' },
-              { id: 'library', en: 'Stories', bn: 'গল্প' },
-              { id: 'order', en: 'Order', bn: 'অর্ডার' },
-              { id: 'contact', en: 'Contact', bn: 'যোগাযোগ' },
+              { id: 'home', label: 'Home' },
+              { id: 'shop', label: 'Shop' },
+              { id: 'library', label: 'Stories' },
+              { id: 'order', label: 'Order' },
+              { id: 'contact', label: 'Contact' },
             ] as const
           ).map((tab) => (
             <button
@@ -900,14 +1001,14 @@ function KolponaAppContent() {
                   : 'text-[#645847] dark:text-[#B8AC96]'
               }`}
             >
-              {isBn ? tab.bn : tab.en}
+              {tab.label}
             </button>
           ))}
         </nav>
       </header>
 
       {/* Quiet Utility Strip: Category Quick Routes + Story Sub-tools + Language/Theme */}
-      <div className="relative z-20 border-b border-[#D4C3A3]/70 bg-[#F9F7F1]/85 dark:border-[#334137]/70 dark:bg-[#1E2620]/80">
+      <div className="relative z-[25] border-b border-[#D4C3A3]/70 bg-[#F9F7F1]/85 dark:border-[#334137]/70 dark:bg-[#1E2620]/80">
         <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-3 px-4 py-2 sm:px-6 lg:px-8">
           <div className="flex flex-wrap items-center gap-4 text-xs">
             {isStorySection ? (
@@ -1046,6 +1147,17 @@ function KolponaAppContent() {
               </button>
             </div>
 
+            <BambooSoundMixer
+              locale={locale}
+              isOn={isBambooWindOn}
+              onToggle={toggleBambooWind}
+              layers={bambooLayers}
+              onChangeLayer={setBambooLayer}
+              onApplyPreset={applyBambooPreset}
+              variant="compact"
+              align="right"
+            />
+
             <button
               type="button"
               onClick={() => setIsDark((prev) => !prev)}
@@ -1059,7 +1171,16 @@ function KolponaAppContent() {
       </div>
 
       <main id="top" className="relative z-20">
-        <div key={`${activeView}-${shopDepartment}`} className="animate-paper-unfold">
+        <div
+          key={
+            activeView === 'shop'
+              ? `${activeView}-${shopDepartment}`
+              : activeView === 'reader'
+              ? `${activeView}-${activeStoryId}`
+              : activeView
+          }
+          className="animate-paper-unfold"
+        >
         {activeView === 'home' && (
           <KolponaHome
             locale={locale}
@@ -1067,7 +1188,7 @@ function KolponaAppContent() {
               navigateToView('shop', { department: dept });
             }}
             onSelectProduct={(product) => {
-              navigateToView('shop', { department: product.department });
+              navigateToView('shop', { department: product.department, productId: product.id });
             }}
             onOpenCustomOrder={() => navigateToView('custom', { orderMode: 'custom' })}
             onOpenStories={() => navigateToView('library')}
@@ -1075,6 +1196,7 @@ function KolponaAppContent() {
             onToggleProductWishlist={(product) =>
               handleToggleProductWishlist(product)
             }
+            onShareProduct={handleOpenShareProductDialog}
           />
         )}
 
@@ -1082,10 +1204,19 @@ function KolponaAppContent() {
           <KolponaShop
             locale={locale}
             initialDepartment={shopDepartment}
+            initialProductId={selectedShopProductId}
+            onClearInitialProduct={() => {
+              setSelectedShopProductId(undefined);
+              const nextPath = buildPathForView('shop', shopDepartment);
+              if (window.location.pathname + window.location.search !== nextPath) {
+                window.history.replaceState({}, '', nextPath);
+              }
+            }}
             onDepartmentChange={(nextDept) => {
               setShopDepartment(nextDept);
+              setSelectedShopProductId(undefined);
               const nextPath = buildPathForView('shop', nextDept);
-              if (window.location.pathname !== nextPath) {
+              if (window.location.pathname + window.location.search !== nextPath) {
                 window.history.pushState({}, '', nextPath);
               }
             }}
@@ -1103,6 +1234,7 @@ function KolponaAppContent() {
             onToggleProductWishlist={handleToggleProductWishlist}
             onOpenWishlist={() => navigateToView('wishlist')}
             wishlistCount={totalWishlistCount}
+            onShareProduct={handleOpenShareProductDialog}
           />
         )}
 
@@ -1166,6 +1298,7 @@ function KolponaAppContent() {
             onOpenStory={handleOpenStory}
             onOpenVoiceStudio={handleOpenVoiceStudio}
             onOpenShareStory={() => navigateToView('share')}
+            onShareStory={handleOpenShareStoryDialog}
             canManageContent={canManageContent}
             canPublishStories={canPublishStories}
             onDeleteStory={handleDeleteStory}
@@ -1186,6 +1319,12 @@ function KolponaAppContent() {
               onToggleDark={() => setIsDark((prev) => !prev)}
               isAmbientOn={isAmbientOn}
               onToggleAmbient={toggleAmbient}
+              isBambooWindOn={isBambooWindOn}
+              onToggleBambooWind={toggleBambooWind}
+              bambooLayers={bambooLayers}
+              onChangeBambooLayer={setBambooLayer}
+              onApplyBambooPreset={applyBambooPreset}
+              locale={locale}
               savedVoices={savedVoices}
               attachment={attachments[activeStory.id]}
               attachments={attachments}
@@ -1194,6 +1333,7 @@ function KolponaAppContent() {
               onBackToLibrary={() => navigateToView('library')}
               isWishlisted={isStoryWishlisted(activeStory.id)}
               onToggleWishlist={() => handleToggleStoryWishlist(activeStory)}
+              onShareStory={() => handleOpenShareStoryDialog(activeStory)}
               narration={narration}
             />
             {activeStory.id === 'zayd-little-seed' && (
@@ -1274,6 +1414,12 @@ function KolponaAppContent() {
           setCartItems((prev) => prev.filter((_, i) => i !== idx))
         }
         onClearCart={() => setCartItems([])}
+      />
+
+      <ShareDialog
+        target={shareTarget}
+        locale={locale}
+        onClose={() => setShareTarget(null)}
       />
 
       <footer className="relative z-20 border-t border-[#D4C3A3] bg-[#F9F7F1] py-9 dark:border-[#334137] dark:bg-[#1E2620]">
