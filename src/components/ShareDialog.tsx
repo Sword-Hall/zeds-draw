@@ -46,10 +46,10 @@ export function ShareDialog({ target, locale, onClose }: ShareDialogProps) {
   const shareMessage =
     target.kind === 'story'
       ? isBn
-        ? `কাঠচড়কি গল্পঘরে পড়ুন: "${target.title}"`
+        ? `কাঠচড়কির গল্পঘরে পড়ুন: "${target.title}"`
         : `Read "${target.title}" on Kathchorki Storyhouse`
       : isBn
-      ? `কাঠচড়কির হাতে তৈরি সংগ্রহ দেখুন: "${target.title}"`
+      ? `কাঠচড়কির হাতে বানানো কাজগুলো দেখুন: "${target.title}"`
       : `Explore "${target.title}" from Kathchorki`;
 
   const encodedUrl = encodeURIComponent(target.url);
@@ -194,14 +194,14 @@ export function ShareDialog({ target, locale, onClose }: ShareDialogProps) {
                 isBn ? 'font-bengali' : 'font-display'
               }`}
             >
-              {isBn ? 'বন্ধু ও পরিবারের সাথে শেয়ার করুন' : 'Share with friends & family'}
+              {isBn ? 'বন্ধু আর পরিবারের সাথে শেয়ার করুন' : 'Share with friends & family'}
             </h2>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            aria-label={isBn ? 'শেয়ার ডায়ালগ বন্ধ করুন' : 'Close share dialog'}
+            aria-label={isBn ? 'শেয়ার উইন্ডো বন্ধ করুন' : 'Close share dialog'}
             className="btn-organic inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] text-[#3B3328] hover:bg-[#F1ECE1] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
@@ -248,7 +248,7 @@ export function ShareDialog({ target, locale, onClose }: ShareDialogProps) {
         {/* Social Platforms Grid */}
         <div className="mt-5">
           <p className="font-ui mb-2.5 text-xs font-medium text-[#645847] dark:text-[#B8AC96]">
-            {isBn ? 'সোশ্যাল মিডিয়ায় শেয়ার' : 'Share via social media'}
+            {isBn ? 'সোশ্যাল মিডিয়ায় শেয়ার করুন' : 'Share via social media'}
           </p>
           <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
             {socialChannels.map((channel) => (
@@ -271,7 +271,7 @@ export function ShareDialog({ target, locale, onClose }: ShareDialogProps) {
                 className="btn-organic inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-3 py-2 text-xs font-medium text-[#3B3328] transition-colors hover:border-[#244B37]/50 hover:bg-[#244B37]/8 hover:text-[#244B37] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9] dark:hover:text-[#879A78]"
               >
                 <Share2 className="h-4 w-4" aria-hidden="true" />
-                <span>{isBn ? 'আরও অ্যাপ' : 'More Apps'}</span>
+                <span>{isBn ? 'অন্য অ্যাপে শেয়ার' : 'More Apps'}</span>
               </button>
             )}
           </div>
@@ -284,7 +284,7 @@ export function ShareDialog({ target, locale, onClose }: ShareDialogProps) {
             className="font-ui mb-2 flex items-center gap-1.5 text-xs font-medium text-[#645847] dark:text-[#B8AC96]"
           >
             <Link2 className="h-3.5 w-3.5 text-[#244B37] dark:text-[#879A78]" aria-hidden="true" />
-            <span>{isBn ? 'সরাসরি লিঙ্ক কপি করুন' : 'Direct link'}</span>
+            <span>{isBn ? 'লিংক কপি করুন' : 'Direct link'}</span>
           </label>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <input
@@ -309,12 +309,12 @@ export function ShareDialog({ target, locale, onClose }: ShareDialogProps) {
               {copied ? (
                 <>
                   <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{isBn ? 'কপি হয়েছে!' : 'Link Copied!'}</span>
+                  <span>{isBn ? 'কপি হয়ে গেছে!' : 'Link Copied!'}</span>
                 </>
               ) : (
                 <>
                   <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{isBn ? 'লিঙ্ক কপি' : 'Copy Link'}</span>
+                  <span>{isBn ? 'লিংক কপি' : 'Copy Link'}</span>
                 </>
               )}
             </button>
@@ -322,7 +322,7 @@ export function ShareDialog({ target, locale, onClose }: ShareDialogProps) {
           {copyError && (
             <p className="mt-2 text-xs text-[#9B442E] dark:text-[#F3B59B]">
               {isBn
-                ? 'অনুগ্রহ করে উপরের লিঙ্কটি সিলেক্ট করে কপি করুন।'
+                ? 'উপরে থাকা লিংকটা সিলেক্ট করে কপি করুন।'
                 : 'Please select and copy the link from the field above.'}
             </p>
           )}
