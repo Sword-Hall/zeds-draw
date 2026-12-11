@@ -399,10 +399,8 @@ export function StoryLibrary({
                           }
                         >
                           {attachedCount > 0
-                            ? `${attachedCount} Voice ${
-                                attachedCount === 1 ? 'Track' : 'Tracks'
-                              } Attached`
-                            : isBn ? 'এখনো অডিও যোগ হয়নি' : 'No Voice File Yet'}
+                            ? (isBn ? `${attachedCount}টি অডিও ট্র্যাক যুক্ত` : `${attachedCount} Voice ${attachedCount === 1 ? 'Track' : 'Tracks'} Attached`)
+                            : (isBn ? 'এখনো অডিও যোগ হয়নি' : 'No Voice File Yet')}
                         </span>
                       </p>
 
