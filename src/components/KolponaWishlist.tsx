@@ -163,7 +163,7 @@ export function KolponaWishlist({
       <section className="border-b border-[#D4C3A3] pb-8 dark:border-[#334137]">
         <p className="font-ui text-xs font-semibold tracking-wider text-[#8B6735] uppercase dark:text-[#C99F61]">
           {isBn
-            ? 'কাঠচড়কি পছন্দের তালিকা · পণ্য ও গল্পের সংগ্রহ'
+            ? 'আপনার পছন্দের জিনিস · পণ্য আর গল্প'
             : 'Kathchorki Saved Keepsakes · Crafts & Storybooks'}
         </p>
 
@@ -178,7 +178,7 @@ export function KolponaWishlist({
             </h1>
             <p className="mt-2 max-w-2xl text-sm text-[#645847] sm:text-base dark:text-[#DED2B8]">
               {isBn
-                ? 'কাঠচড়কি শপের প্রিয় কারুশিল্প ও গল্পঘরের পছন্দের গল্পগুলো এখানে সংরক্ষিত থাকে—যেকোনো সময় অর্ডার ব্যাগে নিন বা পড়তে শুরু করুন।'
+                ? 'যে পণ্য বা গল্প ভালো লেগেছে, এখানে রেখে দিন। পরে সময় করে আবার দেখুন, অর্ডার ব্যাগে রাখুন বা গল্প পড়া শুরু করুন।'
                 : 'Keep handcrafted Kathchorki pieces and favorite illustrated storybooks together in one quiet shelf—ready to move to your bag or read aloud anytime.'}
             </p>
           </div>
@@ -202,7 +202,7 @@ export function KolponaWishlist({
                     <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>
                       {isBn
-                        ? `সব পণ্য ব্যাগে নিন (${savedProducts.length})`
+                        ? `সব পণ্য ব্যাগে রাখুন (${savedProducts.length})`
                         : `Add All Products to Bag (${savedProducts.length})`}
                     </span>
                   </>
@@ -224,7 +224,7 @@ export function KolponaWishlist({
             {confirmClear && (
               <div className="inline-flex items-center gap-2 rounded-lg border border-[#B18A52]/60 bg-[#F9F7F1] px-3 py-1.5 dark:border-[#C99F61]/50 dark:bg-[#1E2620]">
                 <span className="text-xs font-medium text-[#3B3328] dark:text-[#F0E5C9]">
-                  {isBn ? 'সব মুছে ফেলবেন?' : 'Clear all saved items?'}
+                  {isBn ? 'সবগুলো সরিয়ে দেবেন?' : 'Clear all saved items?'}
                 </span>
                 <button
                   type="button"
@@ -234,14 +234,14 @@ export function KolponaWishlist({
                   }}
                   className="rounded-md bg-[#9B442E] px-2.5 py-1 text-xs font-medium text-[#F7EFE0] hover:opacity-90"
                 >
-                  {isBn ? 'হ্যাঁ, মুছুন' : 'Yes, clear'}
+                  {isBn ? 'হ্যাঁ, সরিয়ে দিন' : 'Yes, clear'}
                 </button>
                 <button
                   type="button"
                   onClick={() => setConfirmClear(false)}
                   className="rounded-md border border-[#D4C3A3] px-2.5 py-1 text-xs font-medium text-[#3B3328] dark:border-[#334137] dark:text-[#F0E5C9]"
                 >
-                  {isBn ? 'বাতিল' : 'Cancel'}
+                  {isBn ? 'না, থাক' : 'Cancel'}
                 </button>
               </div>
             )}
@@ -258,7 +258,7 @@ export function KolponaWishlist({
                     ? 'সিঙ্ক হচ্ছে…'
                     : 'Syncing…'
                   : isBn
-                  ? 'অ্যাকাউন্টে সংরক্ষিত'
+                  ? 'অ্যাকাউন্টে সেভ আছে'
                   : 'Synced to your account'}
               </span>
               <span className="mx-2" aria-hidden="true">
@@ -270,7 +270,7 @@ export function KolponaWishlist({
             <div className="flex w-full flex-wrap items-center justify-between gap-3">
               <p className="text-[#645847] dark:text-[#DED2B8]">
                 {isBn
-                  ? 'এই ডিভাইসে সংরক্ষিত আছে। সব ডিভাইসে সিঙ্ক করতে Google দিয়ে সাইন ইন করুন।'
+                  ? 'এখন এই ডিভাইসেই সেভ আছে। অন্য ডিভাইসেও দেখতে চাইলে Google দিয়ে সাইন ইন করুন।'
                   : 'Saved on this browser. Sign in with Google to sync your wishlist across devices.'}
               </p>
               <button
@@ -280,7 +280,7 @@ export function KolponaWishlist({
                 className="btn-organic inline-flex min-h-[34px] items-center gap-1.5 rounded-lg bg-[#244B37] px-3 py-1.5 text-xs font-medium text-[#F7EFE0] hover:bg-[#1B3A2A] disabled:opacity-60 dark:bg-[#3A6F52] dark:hover:bg-[#2E5A42]"
               >
                 <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{isBn ? 'Google সাইন ইন' : 'Sign In to Sync'}</span>
+                <span>{isBn ? 'Google দিয়ে সাইন ইন' : 'Sign In to Sync'}</span>
               </button>
             </div>
           )}
@@ -339,7 +339,7 @@ export function KolponaWishlist({
             onClick={() => onOpenShop('all')}
             className="inline-flex items-center gap-1 font-medium text-[#244B37] hover:underline dark:text-[#C99F61]"
           >
-            <span>{isBn ? 'শপ দেখুন' : 'Browse Shop'}</span>
+            <span>{isBn ? 'শপে ঘুরে দেখুন' : 'Browse Shop'}</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
           <button
@@ -347,7 +347,7 @@ export function KolponaWishlist({
             onClick={onOpenLibrary}
             className="inline-flex items-center gap-1 font-medium text-[#516446] hover:underline dark:text-[#879A78]"
           >
-            <span>{isBn ? 'গল্পঘরে যান' : 'Browse Storybooks'}</span>
+            <span>{isBn ? 'গল্পের বই দেখুন' : 'Browse Storybooks'}</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </div>
@@ -367,11 +367,11 @@ export function KolponaWishlist({
           >
             {filter === 'product'
               ? isBn
-                ? 'কোনো পণ্য এখনো সেভ করা হয়নি'
+                ? 'এখনো কোনো পণ্য সেভ করেননি'
                 : 'No saved Kathchorki products yet'
               : filter === 'story'
               ? isBn
-                ? 'কোনো গল্পের বই এখনো সেভ করা হয়নি'
+                ? 'এখনো কোনো গল্প সেভ করেননি'
                 : 'No saved storybooks yet'
               : isBn
               ? 'আপনার পছন্দের তালিকা এখনো খালি'
@@ -379,7 +379,7 @@ export function KolponaWishlist({
           </h2>
           <p className="mx-auto mt-2 max-w-md text-sm text-[#645847] dark:text-[#DED2B8]">
             {isBn
-              ? 'শপ থেকে বাঁশের আলো, কাঠের স্মৃতির বাক্স অথবা গল্পঘর থেকে পছন্দের গল্পের পাশে থাকা হার্ট আইকনে ট্যাপ করে এখানে সেভ করুন।'
+              ? 'শপে কোনো পণ্য বা গল্প ভালো লাগলে তার পাশের হার্ট আইকনে চাপ দিন। তাহলে সেটা এখানে সেভ হয়ে থাকবে।'
               : 'Tap the heart icon on any handcrafted product in the shop or any illustrated tale in the Story Library to save it here.'}
           </p>
 
@@ -390,7 +390,7 @@ export function KolponaWishlist({
               className="btn-organic inline-flex min-h-[42px] items-center gap-2 rounded-lg bg-[#244B37] px-5 py-2 text-xs font-medium text-[#F7EFE0] hover:bg-[#1B3A2A] dark:bg-[#3A6F52] dark:hover:bg-[#2E5A42]"
             >
               <Sparkles className="h-3.5 w-3.5 text-[#C99F61]" aria-hidden="true" />
-              <span>{isBn ? 'কাঠচড়কি শপ ঘুরে দেখুন' : 'Explore Kathchorki Shop'}</span>
+              <span>{isBn ? 'শপ ঘুরে দেখুন' : 'Explore Kathchorki Shop'}</span>
             </button>
             <button
               type="button"
@@ -398,7 +398,7 @@ export function KolponaWishlist({
               className="btn-organic inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-5 py-2 text-xs font-medium text-[#3B3328] hover:bg-[#F1ECE1] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
             >
               <BookOpen className="h-3.5 w-3.5 text-[#516446] dark:text-[#879A78]" aria-hidden="true" />
-              <span>{isBn ? 'গল্পের লাইব্রেরি খুলুন' : 'Browse Storybooks'}</span>
+              <span>{isBn ? 'গল্পের বই দেখুন' : 'Browse Storybooks'}</span>
             </button>
           </div>
         </section>
@@ -498,10 +498,10 @@ export function KolponaWishlist({
                           <span className="font-ui text-xs text-[#516446] dark:text-[#879A78]">
                             {product.availability === 'ready-stock'
                               ? isBn
-                                ? 'স্টকে প্রস্তুত'
+                                ? 'স্টকে আছে'
                                 : 'Ready to ship'
                               : isBn
-                              ? 'অর্ডারে তৈরি'
+                              ? 'অর্ডার পেলে বানানো হবে'
                               : 'Made to order'}
                           </span>
                         </div>
@@ -520,7 +520,7 @@ export function KolponaWishlist({
                             ) : (
                               <>
                                 <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
-                                <span>{isBn ? 'ব্যাগে নিন' : 'Add to Bag'}</span>
+                                <span>{isBn ? 'ব্যাগে রাখুন' : 'Add to Bag'}</span>
                               </>
                             )}
                           </button>
@@ -532,7 +532,7 @@ export function KolponaWishlist({
                               className="inline-flex min-h-[38px] items-center gap-1 rounded-lg border border-[#516446] px-3 py-2 text-xs font-medium text-[#516446] hover:bg-[#516446]/10 dark:border-[#879A78] dark:text-[#879A78]"
                             >
                               <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                              <span>{isBn ? 'নমুনা পড়ুন' : 'Read'}</span>
+                              <span>{isBn ? 'একটু পড়ে দেখুন' : 'Read'}</span>
                             </button>
                           ) : (
                             <button
@@ -579,7 +579,7 @@ export function KolponaWishlist({
                   onClick={onOpenLibrary}
                   className="text-xs font-medium text-[#516446] hover:underline dark:text-[#879A78]"
                 >
-                  {isBn ? 'গল্পের লাইব্রেরি দেখুন' : 'Explore Story Library'}
+                  {isBn ? 'সব গল্প দেখুন' : 'Explore Story Library'}
                 </button>
               </div>
 
@@ -676,7 +676,7 @@ export function KolponaWishlist({
                             className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#645847] hover:text-[#9B442E] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#B8AC96] dark:hover:text-[#F3B59B]"
                           >
                             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>{isBn ? 'সরান' : 'Remove'}</span>
+                            <span>{isBn ? 'সরিয়ে দিন' : 'Remove'}</span>
                           </button>
                         </div>
                       </div>
