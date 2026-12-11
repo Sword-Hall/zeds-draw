@@ -198,10 +198,10 @@ export function KolponaCartDrawer({
                 aria-hidden="true"
               />
               <h3 className="font-display mt-4 text-xl text-[#244B37] dark:text-[#F0E5C9]">
-                {isBn ? 'অর্ডার নিশ্চিত হয়েছে' : 'Order Received'}
+                {isBn ? 'অর্ডার চলে এসেছে!' : 'Order Received'}
               </h3>
               <p className="mt-2 text-xs text-[#736553] tabular-nums dark:text-[#B8AC96]">
-                {isBn ? 'রেফারেন্স নম্বর:' : 'Order Reference:'}{' '}
+                {isBn ? 'অর্ডার নম্বর:' : 'Order Reference:'}{' '}
                 <strong className="text-[#3B3328] dark:text-[#F0E5C9]">{confirmedRef}</strong>
               </p>
               <p className="mt-3 text-sm leading-relaxed text-[#645847] dark:text-[#DED2B8]">
@@ -217,17 +217,17 @@ export function KolponaCartDrawer({
                 }}
                 className="btn-organic mt-6 inline-flex min-h-[40px] items-center rounded-lg bg-[#244B37] px-5 py-2 text-xs font-medium text-[#F7EFE0] hover:bg-[#1B3A2A] dark:bg-[#3A6F52] dark:hover:bg-[#2E5A42]"
               >
-                {isBn ? 'কেনাকাটা চালিয়ে যান' : 'Continue Browsing'}
+                {isBn ? 'শপ ঘুরে দেখুন' : 'Continue Browsing'}
               </button>
             </div>
           ) : enriched.length === 0 ? (
             <div className="py-16 text-center">
               <p className="font-display text-lg text-[#244B37] dark:text-[#F0E5C9]">
-                {isBn ? 'আপনার ব্যাগ এখন খালি' : 'Your bag is empty'}
+                {isBn ? 'অর্ডার ব্যাগে এখনো কিছু নেই' : 'Your bag is empty'}
               </p>
               <p className="mt-2 text-sm text-[#645847] dark:text-[#DED2B8]">
                 {isBn
-                  ? 'শপ থেকে গল্পের বই, বাঁশের আলো বা কাঠের স্মৃতির বাক্স যোগ করুন।'
+                  ? 'শপ থেকে পছন্দের গল্পের বই, বাঁশের ল্যাম্প বা কাঠের গিফট বক্স ব্যাগে যোগ করুন।'
                   : 'Add handcrafted bamboo lighting, wooden boxes, or custom storybooks from the shop.'}
               </p>
             </div>
@@ -299,18 +299,18 @@ export function KolponaCartDrawer({
               {/* Totals */}
               <div className="space-y-2 border-t border-b border-[#D4C3A3] py-4 text-xs dark:border-[#334137]">
                 <div className="flex justify-between text-[#645847] dark:text-[#DED2B8]">
-                  <span>{isBn ? 'পণ্যের মূল্য' : 'Subtotal'}</span>
+                  <span>{isBn ? 'পণ্যের দাম' : 'Subtotal'}</span>
                   <span className="font-medium tabular-nums">{formatBdt(subtotal, locale)}</span>
                 </div>
                 <div className="flex justify-between text-[#645847] dark:text-[#DED2B8]">
                   <span>
-                    {isBn ? 'ডেলিভারি চার্জ' : 'Delivery'}
+                    {isBn ? 'ডেলিভারি খরচ' : 'Delivery'}
                     {freeShipping && (isBn ? ' (৳৩,৫০০+ ফ্রি)' : ' (Free over ৳3,500)')}
                   </span>
                   <span className="font-medium tabular-nums">{formatBdt(deliveryFee, locale)}</span>
                 </div>
                 <div className="flex justify-between pt-1 text-sm font-semibold text-[#244B37] dark:text-[#F0E5C9]">
-                  <span>{isBn ? 'সর্বমোট' : 'Total'}</span>
+                  <span>{isBn ? 'মোট' : 'Total'}</span>
                   <span className="tabular-nums">{formatBdt(total, locale)}</span>
                 </div>
               </div>
@@ -325,7 +325,7 @@ export function KolponaCartDrawer({
 
                 <div>
                   <label className="mb-1 block text-xs font-medium text-[#3B3328] dark:text-[#DED2B8]">
-                    {isBn ? 'গ্রাহকের নাম *' : 'Full Name *'}
+                    {isBn ? 'আপনার নাম *' : 'Full Name *'}
                   </label>
                   <input
                     type="text"
@@ -352,7 +352,7 @@ export function KolponaCartDrawer({
                   </div>
                   <div>
                     <label className="mb-1 block text-xs font-medium text-[#3B3328] dark:text-[#DED2B8]">
-                      {isBn ? 'ইমেইল (ঐচ্ছিক)' : 'Email (Optional)'}
+                      {isBn ? 'ইমেইল (ইচ্ছা হলে)' : 'Email (Optional)'}
                     </label>
                     <input
                       type="email"
@@ -366,14 +366,14 @@ export function KolponaCartDrawer({
 
                 <div>
                   <label className="mb-1 block text-xs font-medium text-[#3B3328] dark:text-[#DED2B8]">
-                    {isBn ? 'ডেলিভারি ঠিকানা *' : 'Delivery Address *'}
+                    {isBn ? 'ডেলিভারির ঠিকানা *' : 'Delivery Address *'}
                   </label>
                   <textarea
                     rows={2}
                     required
                     value={address}
                     onChange={(e) => setAddress(e.target.value)}
-                    placeholder={isBn ? 'বাড়ি, রোড, এলাকা ও জেলা' : 'House, road, area & city'}
+                    placeholder={isBn ? 'বাসা/হোল্ডিং, রোড, ডেলিভারি এলাকা, থানা, জেলা' : 'House, road, area & city'}
                     className="w-full rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] p-2.5 text-xs text-[#3B3328] placeholder:text-[#736553]/70 focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
                   />
                 </div>
@@ -381,7 +381,7 @@ export function KolponaCartDrawer({
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="mb-1 block text-xs font-medium text-[#3B3328] dark:text-[#DED2B8]">
-                      {isBn ? 'এলাকা' : 'Delivery Zone'}
+                      {isBn ? 'ডেলিভারি এলাকা' : 'Delivery Zone'}
                     </label>
                     <select
                       value={deliveryZone}
@@ -392,14 +392,14 @@ export function KolponaCartDrawer({
                     >
                       <option value="dhaka">{isBn ? 'ঢাকা (৳৮০)' : 'Dhaka (৳80)'}</option>
                       <option value="nationwide">
-                        {isBn ? 'সারা দেশ (৳১৫০)' : 'Nationwide (৳150)'}
+                        {isBn ? 'ঢাকার বাইরে (৳১৫০)' : 'Nationwide (৳150)'}
                       </option>
                     </select>
                   </div>
 
                   <div>
                     <label className="mb-1 block text-xs font-medium text-[#3B3328] dark:text-[#DED2B8]">
-                      {isBn ? 'পেমেন্ট মাধ্যম' : 'Payment Method'}
+                      {isBn ? 'পেমেন্ট কীভাবে করবেন?' : 'Payment Method'}
                     </label>
                     <select
                       value={paymentMethod}
@@ -415,7 +415,7 @@ export function KolponaCartDrawer({
                       <option value="Bank">{isBn ? 'ব্যাংক ট্রান্সফার' : 'Bank Transfer'}</option>
                       {!hasMadeToOrder && (
                         <option value="COD">
-                          {isBn ? 'ক্যাশ অন ডেলিভারি' : 'Cash on Delivery'}
+                          {isBn ? 'পণ্য হাতে পেয়ে টাকা দেব' : 'Cash on Delivery'}
                         </option>
                       )}
                     </select>
@@ -425,7 +425,7 @@ export function KolponaCartDrawer({
                 {hasMadeToOrder && (
                   <p className="text-[11px] text-[#736553] dark:text-[#B8AC96]">
                     {isBn
-                      ? 'অর্ডারে তৈরি/পার্সোনালাইজড পণ্যের জন্য বিকাশ/নগদ বা ব্যাংক ট্রান্সফার প্রযোজ্য।'
+                      ? 'অর্ডার পেলে বানানো বা নিজের মতো করে তৈরি পণ্যের জন্য বিকাশ, নগদ বা ব্যাংক ট্রান্সফারে পেমেন্ট করতে হবে।'
                       : 'Personalized / made-to-order pieces require bKash, Nagad, or Bank confirmation.'}
                   </p>
                 )}
@@ -437,7 +437,7 @@ export function KolponaCartDrawer({
                 >
                   {isSubmitting
                     ? isBn
-                      ? 'অর্ডার জমা হচ্ছে...'
+                      ? 'অর্ডার পাঠানো হচ্ছে...'
                       : 'Placing Order...'
                     : isBn
                     ? `অর্ডার নিশ্চিত করুন · ${formatBdt(total, locale)}`
