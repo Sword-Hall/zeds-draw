@@ -143,7 +143,7 @@ export function KolponaStudio({
             </li>
             <li>
               {isBn
-                ? '· বাঁশের ল্যাম্পে কম তাপের LED ব্যবহার করা হয় এবং পাঠানোর আগে তার ও সংযোগ পরীক্ষা করা হয়।'
+                ? '· বাঁশের ল্যাম্পে কম তাপের LED ব্যবহার করা হয়, আর পাঠানোর আগে তার আর কানেকশন ভালো করে চেক করে নেওয়া হয়।'
                 : '· Dedicated electrical insulation & low-heat LED testing on every Alo bamboo lamp before dispatch'}
             </li>
             <li>

@@ -440,7 +440,7 @@ export function KolponaCartDrawer({
                       ? 'অর্ডার পাঠানো হচ্ছে...'
                       : 'Placing Order...'
                     : isBn
-                    ? `অর্ডার নিশ্চিত করুন · ${formatBdt(total, locale)}`
+                    ? `অর্ডার কনফার্ম করুন · ${formatBdt(total, locale)}`
                     : `Place Order · ${formatBdt(total, locale)}`}
                 </button>
               </form>
