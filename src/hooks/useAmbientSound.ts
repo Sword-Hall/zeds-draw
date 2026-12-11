@@ -57,10 +57,13 @@ interface BambooNodes {
 
 export function useAmbientSound() {
   const [isAmbientOn, setIsAmbientOn] = useState(false);
-  const [isBambooWindOn, setIsBambooWindOn] = useState(false);
+  const [isBambooWindOn, setIsBambooWindOn] = useState(true);
   const [bambooLayers, setBambooLayersState] = useState<BambooSoundLayers>(() =>
     loadSavedLayers()
   );
+
+  const isBambooWindOnRef = useRef(isBambooWindOn);
+  isBambooWindOnRef.current = isBambooWindOn;
 
   const levelsRef = useRef<BambooSoundLayers>(bambooLayers);
   const ctxRef = useRef<AudioContext | null>(null);
@@ -652,7 +655,27 @@ export function useAmbientSound() {
   }, [isBambooWindOn, startBambooWind, stopBambooWind]);
 
   useEffect(() => {
+    if (isBambooWindOnRef.current && !bambooNodesRef.current) {
+      startBambooWind();
+    }
+
+    const unlockAudio = () => {
+      if (!isBambooWindOnRef.current) return;
+      if (!bambooNodesRef.current) {
+        startBambooWind();
+      }
+      const ctx = ctxRef.current;
+      if (ctx && ctx.state === 'suspended') {
+        void ctx.resume().catch(() => {});
+      }
+    };
+
+    window.addEventListener('pointerdown', unlockAudio, { passive: true });
+    window.addEventListener('keydown', unlockAudio, { passive: true });
+
     return () => {
+      window.removeEventListener('pointerdown', unlockAudio);
+      window.removeEventListener('keydown', unlockAudio);
       if (bambooNodesRef.current) {
         bambooNodesRef.current.stopped = true;
         bambooNodesRef.current.timers.forEach((tid) => window.clearTimeout(tid));
@@ -662,7 +685,7 @@ export function useAmbientSound() {
         ctxRef.current = null;
       }
     };
-  }, []);
+  }, [startBambooWind]);
 
   return {
     isAmbientOn,
