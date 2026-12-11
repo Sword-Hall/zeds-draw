@@ -842,8 +842,8 @@ function KolponaAppContent() {
     bn: string;
   }> = [
     { dept: 'stories', en: 'Stories & Art', bn: 'গল্প ও ছবি' },
-    { dept: 'bamboo', en: 'Bamboo', bn: 'বাঁশ' },
-    { dept: 'woodcraft', en: 'Woodcraft', bn: 'কাঠ' },
+    { dept: 'bamboo', en: 'Bamboo', bn: 'বাঁশের কাজ' },
+    { dept: 'woodcraft', en: 'Woodcraft', bn: 'কাঠের কাজ' },
     { dept: 'gifts', en: 'Custom Gifts', bn: 'কাস্টম উপহার' },
   ];
 
@@ -1022,7 +1022,7 @@ function KolponaAppContent() {
                       : 'text-[#645847] dark:text-[#B8AC96]'
                   }`}
                 >
-                  {isBn ? 'গল্পের লাইব্রেরি' : 'Story Library'}
+                  {isBn ? 'গল্পের সংগ্রহ' : 'Story Library'}
                 </button>
                 <button
                   type="button"
@@ -1044,7 +1044,7 @@ function KolponaAppContent() {
                       : 'text-[#645847] dark:text-[#B8AC96]'
                   }`}
                 >
-                  {isBn ? 'দয়ার বাগান' : 'Kindness Tree'}
+                  {isBn ? 'ভালো কাজের বাগান' : 'Kindness Tree'}
                 </button>
                 <button
                   type="button"
@@ -1096,7 +1096,7 @@ function KolponaAppContent() {
                       : 'text-[#645847] hover:text-[#244B37] dark:text-[#B8AC96] dark:hover:text-[#F0E5C9]'
                   }`}
                 >
-                  {isBn ? 'কাস্টম তৈরি' : 'Custom Requests'}
+                  {isBn ? 'কাস্টম অর্ডার' : 'Custom Requests'}
                 </button>
                 <button
                   type="button"
@@ -1107,7 +1107,7 @@ function KolponaAppContent() {
                       : 'text-[#645847] hover:text-[#244B37] dark:text-[#B8AC96] dark:hover:text-[#F0E5C9]'
                   }`}
                 >
-                  {isBn ? 'আমাদের স্টুডিও' : 'About Studio'}
+                  {isBn ? 'আমাদের সম্পর্কে' : 'About Studio'}
                 </button>
               </>
             )}
@@ -1427,7 +1427,7 @@ function KolponaAppContent() {
           <p className="font-prose">
             {isBn ? (
               <>
-                কাঠচড়কি (Kathchorki) ·{' '}
+                কাঠের কাজচড়কি (Kathchorki) ·{' '}
                 <a
                   href="https://swordhall.tech"
                   target="_blank"
@@ -1440,7 +1440,7 @@ function KolponaAppContent() {
               </>
             ) : (
               <>
-                কাঠচড়কি · Kathchorki — An independent creative studio by{' '}
+                কাঠের কাজচড়কি · Kathchorki — An independent creative studio by{' '}
                 <a
                   href="https://swordhall.tech"
                   target="_blank"
@@ -1473,35 +1473,35 @@ function KolponaAppContent() {
               onClick={() => navigateToView('shop', { department: 'bamboo' })}
               className="font-ui font-medium text-[#3B3328] hover:text-[#244B37] hover:underline hover:underline-offset-4 decoration-[#B18A52] dark:text-[#F0E5C9]"
             >
-              {isBn ? 'বাঁশ' : 'Bamboo'}
+              {isBn ? 'বাঁশের কাজ' : 'Bamboo'}
             </button>
             <button
               type="button"
               onClick={() => navigateToView('shop', { department: 'woodcraft' })}
               className="font-ui font-medium text-[#3B3328] hover:text-[#244B37] hover:underline hover:underline-offset-4 decoration-[#B18A52] dark:text-[#F0E5C9]"
             >
-              {isBn ? 'কাঠ' : 'Woodcraft'}
+              {isBn ? 'কাঠের কাজ' : 'Woodcraft'}
             </button>
             <button
               type="button"
               onClick={() => navigateToView('order', { orderMode: 'product' })}
               className="font-ui font-medium text-[#3B3328] hover:text-[#244B37] hover:underline hover:underline-offset-4 decoration-[#B18A52] dark:text-[#F0E5C9]"
             >
-              {isBn ? 'অর্ডার পোর্টাল' : 'Order Portal'}
+              {isBn ? 'অর্ডার দিন' : 'Order Portal'}
             </button>
             <button
               type="button"
               onClick={() => navigateToView('contact')}
               className="font-ui font-medium text-[#3B3328] hover:text-[#244B37] hover:underline hover:underline-offset-4 decoration-[#B18A52] dark:text-[#F0E5C9]"
             >
-              {isBn ? 'যোগাযোগ' : 'Contact'}
+              {isBn ? 'কথা বলুন' : 'Contact'}
             </button>
             <button
               type="button"
               onClick={() => navigateToView('studio')}
               className="font-ui font-medium text-[#3B3328] hover:text-[#244B37] hover:underline hover:underline-offset-4 decoration-[#B18A52] dark:text-[#F0E5C9]"
             >
-              {isBn ? 'স্টুডিও' : 'About'}
+              {isBn ? 'আমাদের সম্পর্কে' : 'About'}
             </button>
             {canManageContent && (
               <button
