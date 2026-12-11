@@ -14,7 +14,6 @@ import {
   getAuthHeaders,
   onAuthStateChanged,
 } from '@/utils/firebase';
-import { syncOrderToGoogleWorkspace } from '@/utils/googleSync';
 
 interface KolponaCartDrawerProps {
   isOpen: boolean;
@@ -134,18 +133,6 @@ export function KolponaCartDrawer({
       const orderId = data.order?.id || `KLP-${Date.now().toString(36).toUpperCase()}`;
       setConfirmedRef(orderId);
       onClearCart();
-      void syncOrderToGoogleWorkspace({
-        id: orderId,
-        orderType: 'product',
-        parentName: customerName.trim(),
-        childName: `${enriched.length} item(s)`,
-        storyTheme: summaryText,
-        customerEmail: customerEmail.trim(),
-        phone: phone.trim(),
-        estimatedTotalBdt: total,
-        paymentMethod,
-        specialNotes: summaryText,
-      });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to submit order.');
     } finally {
