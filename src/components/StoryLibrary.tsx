@@ -40,6 +40,7 @@ interface StoryLibraryProps {
   onOpenStory: (storyId: string) => void;
   onOpenVoiceStudio: (storyId?: string) => void;
   onOpenShareStory: () => void;
+  onShareStory?: (story: StoryRecord) => void;
   canManageContent: boolean;
   canPublishStories: boolean;
   onDeleteStory: (storyId: string) => void;
@@ -62,6 +63,7 @@ export function StoryLibrary({
   onOpenStory,
   onOpenVoiceStudio,
   onOpenShareStory,
+  onShareStory,
   canManageContent,
   canPublishStories,
   onDeleteStory,
@@ -478,7 +480,10 @@ export function StoryLibrary({
 
                         <button
                           type="button"
-                          onClick={() => handleCopyShareLink(story)}
+                          onClick={() =>
+                            onShareStory ? onShareStory(story) : void handleCopyShareLink(story)
+                          }
+                          aria-label={`Share ${story.title}`}
                           className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#645847] whitespace-nowrap transition-colors hover:text-[#244B37] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#B8AC96] dark:hover:text-[#F0E5C9]"
                         >
                           {copiedId === story.id ? (

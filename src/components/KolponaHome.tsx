@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, Heart, Sparkles } from 'lucide-react';
+import { ArrowRight, BookOpen, Heart, Share2, Sparkles } from 'lucide-react';
 import { AppLocale, KolponaProduct, ProductDepartment } from '@/types/story';
 import {
   formatBdt,
@@ -21,6 +21,7 @@ interface KolponaHomeProps {
   onOpenStories: () => void;
   isProductWishlisted: (productId: string) => boolean;
   onToggleProductWishlist: (product: KolponaProduct) => void;
+  onShareProduct?: (product: KolponaProduct) => void;
 }
 
 export function KolponaHome({
@@ -31,6 +32,7 @@ export function KolponaHome({
   onOpenStories,
   isProductWishlisted,
   onToggleProductWishlist,
+  onShareProduct,
 }: KolponaHomeProps) {
   const isBn = locale === 'bn';
   const featuredProducts = KOLPONA_PRODUCTS.slice(0, 6);
@@ -251,26 +253,38 @@ export function KolponaHome({
                       className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                     />
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => onToggleProductWishlist(product)}
-                    aria-pressed={wishlisted}
-                    aria-label={
-                      wishlisted
-                        ? `Remove ${isBn ? product.nameBn : product.nameEn} from wishlist`
-                        : `Save ${isBn ? product.nameBn : product.nameEn} to wishlist`
-                    }
-                    className={`btn-organic absolute top-3 right-3 inline-flex h-9 w-9 items-center justify-center rounded-lg border shadow-sm backdrop-blur-xs ${
-                      wishlisted
-                        ? 'border-[#B18A52] bg-[#FFFFFF]/95 text-[#B18A52] dark:border-[#C99F61] dark:bg-[#161C18]/95 dark:text-[#C99F61]'
-                        : 'border-[#D4C3A3]/90 bg-[#FFFFFF]/90 text-[#645847] hover:text-[#244B37] dark:border-[#334137] dark:bg-[#161C18]/85 dark:text-[#B8AC96] dark:hover:text-[#F0E5C9]'
-                    }`}
-                  >
-                    <Heart
-                      className={`h-4 w-4 ${wishlisted ? 'fill-current' : ''}`}
-                      aria-hidden="true"
-                    />
-                  </button>
+                  <div className="absolute top-3 right-3 flex items-center gap-1.5">
+                    {onShareProduct && (
+                      <button
+                        type="button"
+                        onClick={() => onShareProduct(product)}
+                        aria-label={`Share ${isBn ? product.nameBn : product.nameEn}`}
+                        className="btn-organic inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#D4C3A3]/90 bg-[#FFFFFF]/90 text-[#645847] shadow-sm backdrop-blur-xs hover:text-[#244B37] dark:border-[#334137] dark:bg-[#161C18]/85 dark:text-[#B8AC96] dark:hover:text-[#F0E5C9]"
+                      >
+                        <Share2 className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => onToggleProductWishlist(product)}
+                      aria-pressed={wishlisted}
+                      aria-label={
+                        wishlisted
+                          ? `Remove ${isBn ? product.nameBn : product.nameEn} from wishlist`
+                          : `Save ${isBn ? product.nameBn : product.nameEn} to wishlist`
+                      }
+                      className={`btn-organic inline-flex h-9 w-9 items-center justify-center rounded-lg border shadow-sm backdrop-blur-xs ${
+                        wishlisted
+                          ? 'border-[#B18A52] bg-[#FFFFFF]/95 text-[#B18A52] dark:border-[#C99F61] dark:bg-[#161C18]/95 dark:text-[#C99F61]'
+                          : 'border-[#D4C3A3]/90 bg-[#FFFFFF]/90 text-[#645847] hover:text-[#244B37] dark:border-[#334137] dark:bg-[#161C18]/85 dark:text-[#B8AC96] dark:hover:text-[#F0E5C9]'
+                      }`}
+                    >
+                      <Heart
+                        className={`h-4 w-4 ${wishlisted ? 'fill-current' : ''}`}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </div>
                 </div>
 
                 <div className="flex flex-1 flex-col justify-between p-6">
@@ -359,6 +373,16 @@ export function KolponaHome({
                 <span>{isBn ? 'পোর্ট্রেট দেখুন' : 'Explore Portrait Edition'}</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
+              {onShareProduct && (
+                <button
+                  type="button"
+                  onClick={() => onShareProduct(featuredPortrait)}
+                  className="btn-organic inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-4 py-2 text-xs font-medium text-[#3B3328] hover:bg-[#F1ECE1] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
+                >
+                  <Share2 className="h-3.5 w-3.5 text-[#244B37] dark:text-[#879A78]" aria-hidden="true" />
+                  <span>{isBn ? 'শেয়ার' : 'Share'}</span>
+                </button>
+              )}
               <span className="font-ui text-xs text-[#645847] tabular-nums dark:text-[#B8AC96]">
                 {formatBdt(featuredPortrait.priceBdt, locale)} ·{' '}
                 {isBn ? featuredPortrait.leadTimeBn : featuredPortrait.leadTimeEn}
