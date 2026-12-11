@@ -33,10 +33,10 @@ const DEPARTMENT_OPTIONS: Array<{
   en: string;
   bn: string;
 }> = [
-  { id: 'stories', en: 'Stories & Illustration', bn: 'গল্প ও অলংকরণ' },
-  { id: 'bamboo', en: 'Bamboo Studio', bn: 'বাঁশের কারুশিল্প' },
-  { id: 'woodcraft', en: 'Woodcraft Studio', bn: 'কাঠের সৃষ্টি' },
-  { id: 'gifts', en: 'Custom Gift Collection', bn: 'কাস্টম উপহার সংগ্রহ' },
+  { id: 'stories', en: 'Stories & Illustration', bn: 'গল্প ও ছবি' },
+  { id: 'bamboo', en: 'Bamboo Studio', bn: 'বাঁশের কাজ' },
+  { id: 'woodcraft', en: 'Woodcraft Studio', bn: 'কাঠের কাজ' },
+  { id: 'gifts', en: 'Custom Gift Collection', bn: 'কাস্টম গিফট' },
 ];
 
 async function compressReferencePhoto(file: File): Promise<BookOrderImage> {
@@ -218,7 +218,7 @@ export function KolponaCustomOrder({
     } catch {
       setError(
         isBn
-          ? 'ছবিটি প্রসেস করা যায়নি। অনুগ্রহ করে JPG বা PNG ছবি দিন।'
+          ? 'ছবিটা খোলা যাচ্ছে না। JPG বা PNG ফাইল দিয়ে আবার চেষ্টা করুন।'
           : 'Could not process the selected photo. Please try a JPG or PNG image.'
       );
     }
@@ -231,7 +231,7 @@ export function KolponaCustomOrder({
     if (!agreedTerms) {
       setError(
         isBn
-          ? 'অর্ডার পাঠানোর আগে শর্তাবলি ও সংশোধন নীতিমালায় সম্মতি দিন।'
+          ? 'অর্ডার পাঠানোর আগে শর্তগুলো পড়ে সম্মতি দিন।'
           : 'Please agree to the order and revision terms before submitting.'
       );
       return;
@@ -324,11 +324,11 @@ export function KolponaCustomOrder({
 
   const lifecycleStages = isBn
     ? [
-        '১. পর্যালোচনা (Review) — টিম তথ্য ও স্টক যাচাই করে',
-        '২. কোটেশন (Quote) — কাস্টম কাজে খরচ ও সময় জানানো হয়',
-        '৩. নিশ্চিতকরণ (Confirm) — ৫০% অগ্রিম বা পেমেন্ট চূড়ান্ত হয়',
-        '৪. প্রস্তুত (Production) — হাতে তৈরি, খোদাই ও প্রিন্ট সম্পন্ন হয়',
-        '৫. পাঠানো ও ডেলিভারি (Dispatch → Delivered)',
+        '১. আগে দেখি — পণ্য আছে কি না বা আপনার আইডিয়াটা করা যাবে কি না।',
+        '২. দাম ও সময় — কাস্টম কাজ হলে কত খরচ আর কয়দিন লাগবে জানাব।',
+        '৩. কনফার্ম — ডিজাইন আর পেমেন্ট ঠিক হলে কাজ শুরু হবে।',
+        '৪. তৈরি — হাতে বানানো, খোদাই বা প্রিন্টের কাজ চলবে।',
+        '৫. পাঠিয়ে দিই — কুরিয়ারে পাঠানোর আপডেট জানিয়ে দেব।',
       ]
     : [
         '1. Review — Our makers check availability or custom feasibility',
@@ -346,7 +346,7 @@ export function KolponaCustomOrder({
       <section className="border-b border-[#D4C3A3] pb-8 dark:border-[#334137]">
         <p className="font-ui text-xs font-semibold tracking-wider text-[#8B6735] uppercase dark:text-[#C99F61]">
           {isBn
-            ? 'কাঠচড়কি অর্ডার পোর্টাল · সরাসরি স্টুডিওতে অর্ডার'
+            ? 'কাঠচড়কি অর্ডার · সরাসরি আমাদের স্টুডিওতে'
             : 'Kathchorki Order Portal · Direct Studio Fulfillment'}
         </p>
         <div className="mt-2 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -358,15 +358,15 @@ export function KolponaCustomOrder({
             >
               {orderType === 'product'
                 ? isBn
-                  ? 'স্টুডিও পণ্য অর্ডার করুন'
+                  ? 'পছন্দের জিনিসটা অর্ডার দিন'
                   : 'Order a Handcrafted Kathchorki Piece'
                 : isBn
-                ? 'কাস্টম সৃষ্টি বা কোটেশন অনুরোধ করুন'
+                ? 'নিজের মতো কিছু বানাতে চান? আইডিয়াটা জানান'
                 : 'Commission a Custom Story, Woodcraft or Gift'}
             </h1>
             <p className="mt-2 max-w-2xl text-sm text-[#645847] sm:text-base dark:text-[#DED2B8]">
               {isBn
-                ? 'সব অর্ডার প্রথমে আমাদের ডাটাবেসে সংরক্ষিত হয় এবং স্বয়ংক্রিয়ভাবে orders@swordhall.tech-এ পাঠানো হয়—কোনো সাইন-ইন বাধ্যতামূলক নয়।'
+                ? 'অর্ডার পাঠালেই আমরা সেটা পেয়ে যাব এবং টিমকে জানিয়ে দেব। অর্ডার করতে কোনো অ্যাকাউন্টে সাইন-ইন করতে হবে না।'
                 : 'Every order is saved directly in our studio database with a unique tracking reference and routed to orders@swordhall.tech—no account required.'}
             </p>
           </div>
@@ -423,7 +423,7 @@ export function KolponaCustomOrder({
                 isBn ? 'font-bengali' : 'font-display'
               }`}
             >
-              {isBn ? 'অর্ডার ধাপসমূহ' : 'Studio Order Lifecycle'}
+              {isBn ? 'অর্ডার কীভাবে এগোবে' : 'Studio Order Lifecycle'}
             </h2>
             <ul className="mt-4 space-y-2.5 text-xs leading-relaxed text-[#645847] dark:text-[#DED2B8]">
               {lifecycleStages.map((stage) => (
@@ -438,11 +438,11 @@ export function KolponaCustomOrder({
                 isBn ? 'font-bengali' : 'font-display'
               }`}
             >
-              {isBn ? 'পেমেন্ট ও সংশোধন নীতিমালা' : 'Payment & Revision Policy'}
+              {isBn ? 'পেমেন্ট আর ডিজাইন পরিবর্তন' : 'Payment & Revision Policy'}
             </h3>
             <p className="mt-2 text-xs leading-relaxed text-[#645847] dark:text-[#DED2B8]">
               {isBn
-                ? 'কাস্টম বা পার্সোনালাইজড পণ্যের ক্ষেত্রে কোটেশন অনুমোদনের পর বিকাশ, নগদ বা ব্যাংক ট্রান্সফারে ৫০% অগ্রিম নেওয়া হয়। প্রিন্ট বা খোদাইয়ের আগে ২ বার পর্যন্ত ডিজাইন সংশোধন অন্তর্ভুক্ত।'
+                ? 'কাস্টম বা নিজের মতো করে বানানো জিনিসের দাম ঠিক হলে বিকাশ, নগদ বা ব্যাংক ট্রান্সফারে ৫০% অগ্রিম দিতে হবে। প্রিন্ট বা খোদাইয়ের আগে ডিজাইন ২ বার পর্যন্ত বদলানো যাবে।'
                 : 'Custom and personalized pieces begin production after design approval and 50% deposit (bKash, Nagad, or Bank Transfer). Up to 2 layout/sketch revisions are included before printing or carving.'}
             </p>
           </div>
@@ -454,7 +454,7 @@ export function KolponaCustomOrder({
             </div>
             <p className="mt-2 text-xs leading-relaxed text-[#645847] dark:text-[#DED2B8]">
               {isBn
-                ? 'বিদ্যমান অর্ডারের তথ্য বা সাধারণ প্রশ্নের জন্য যোগাযোগ পাতা ব্যবহার করুন।'
+                ? 'আগের কোনো অর্ডার নিয়ে জানতে চান, বা অন্য প্রশ্ন আছে? আমাদের মেসেজ দিন।'
                 : 'Need support on an existing order, partnership, or wholesale enquiry?'}
             </p>
             {onOpenContact && (
@@ -463,7 +463,7 @@ export function KolponaCustomOrder({
                 onClick={onOpenContact}
                 className="mt-3 text-xs font-medium text-[#244B37] underline underline-offset-4 hover:text-[#1B3A2A] dark:text-[#C99F61]"
               >
-                {isBn ? 'যোগাযোগ ও সাপোর্ট পাতা →' : 'Open Contact & Support →'}
+                {isBn ? 'আমাদের সাথে কথা বলুন →' : 'Open Contact & Support →'}
               </button>
             )}
           </div>
@@ -478,10 +478,10 @@ export function KolponaCustomOrder({
                 aria-hidden="true"
               />
               <h2 className="font-display mt-4 text-2xl text-[#244B37] dark:text-[#F0E5C9]">
-                {isBn ? 'আপনার অর্ডার সংরক্ষিত হয়েছে' : 'Order Saved & Routed to Studio'}
+                {isBn ? 'আপনার অর্ডার পেয়ে গেছি!' : 'Order Saved & Routed to Studio'}
               </h2>
               <p className="mt-2 text-sm text-[#645847] tabular-nums dark:text-[#DED2B8]">
-                {isBn ? 'অর্ডার আইডি:' : 'Order ID:'}{' '}
+                {isBn ? 'অর্ডার নম্বর:' : 'Order ID:'}{' '}
                 <strong className="rounded bg-[#F1ECE1] px-2 py-0.5 text-[#3B3328] dark:bg-[#161C18] dark:text-[#F0E5C9]">
                   {submittedOrder.id}
                 </strong>
@@ -494,7 +494,7 @@ export function KolponaCustomOrder({
               </p>
               <p className="mx-auto mt-3 max-w-md text-sm text-[#645847] dark:text-[#DED2B8]">
                 {isBn
-                  ? `ধন্যবাদ ${customerName}! আপনার অর্ডার আমাদের orders@swordhall.tech টিমের কাছে পৌঁছে গেছে। শীঘ্রই ${phone || customerEmail}-এ যোগাযোগ করা হবে।`
+                  ? `ধন্যবাদ ${customerName}! আপনার অর্ডার আমরা পেয়েছি। দরকার হলে ${phone || customerEmail}-এ যোগাযোগ করব।`
                   : `Thank you, ${customerName}! Our team at orders@swordhall.tech has received your order (${submittedOrder.id}) and will follow up via ${phone || customerEmail} within 24 hours.`}
               </p>
               <div className="mt-6 flex flex-wrap justify-center gap-3">
@@ -503,7 +503,7 @@ export function KolponaCustomOrder({
                   onClick={() => setSubmittedOrder(null)}
                   className="btn-organic inline-flex min-h-[40px] items-center rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-4 py-2 text-xs font-medium text-[#3B3328] hover:bg-[#F1ECE1] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
                 >
-                  {isBn ? 'আরেকটি অর্ডার দিন' : 'Place Another Order'}
+                  {isBn ? 'আরেকটা অর্ডার দিন' : 'Place Another Order'}
                 </button>
                 <button
                   type="button"
@@ -552,7 +552,7 @@ export function KolponaCustomOrder({
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="font-ui mb-1.5 block text-xs font-medium text-[#3B3328] dark:text-[#DED2B8]">
-                    {isBn ? 'পণ্যের বিভাগ *' : 'Product Category *'}
+                    {isBn ? 'কী ধরনের জিনিস অর্ডার করবেন? *' : 'Product Category *'}
                   </label>
                   <select
                     value={department}
@@ -576,7 +576,7 @@ export function KolponaCustomOrder({
 
                 <div>
                   <label className="font-ui mb-1.5 block text-xs font-medium text-[#3B3328] dark:text-[#DED2B8]">
-                    {isBn ? 'সংখ্যা (Quantity) *' : 'Quantity *'}
+                    {isBn ? 'কয়টা লাগবে? *' : 'Quantity *'}
                   </label>
                   <input
                     type="number"
@@ -597,7 +597,7 @@ export function KolponaCustomOrder({
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <div>
                       <label className="font-ui mb-1.5 block text-xs font-medium text-[#3B3328] dark:text-[#DED2B8]">
-                        {isBn ? 'পণ্য নির্বাচন করুন *' : 'Select Product *'}
+                        {isBn ? 'কোন পণ্যটি চান? *' : 'Select Product *'}
                       </label>
                       <select
                         value={selectedProduct.id}
@@ -615,7 +615,7 @@ export function KolponaCustomOrder({
 
                     <div>
                       <label className="font-ui mb-1.5 block text-xs font-medium text-[#3B3328] dark:text-[#DED2B8]">
-                        {isBn ? 'সংস্করণ / ফিনিশ *' : 'Variant / Finish *'}
+                        {isBn ? 'ডিজাইন বা ফিনিশ *' : 'Variant / Finish *'}
                       </label>
                       <select
                         value={selectedVariant}
@@ -652,7 +652,7 @@ export function KolponaCustomOrder({
                       </div>
                     </div>
                     <p className="text-sm font-semibold text-[#244B37] tabular-nums dark:text-[#C99F61]">
-                      {isBn ? 'আনুমানিক মোট:' : 'Est. Total:'}{' '}
+                      {isBn ? 'আনুমানিক মোট দাম:' : 'Est. Total:'}{' '}
                       {formatBdt(estimatedTotalBdt || 0, locale)}
                     </p>
                   </div>
@@ -661,7 +661,7 @@ export function KolponaCustomOrder({
                 <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
                     <label className="font-ui mb-1.5 block text-xs font-medium text-[#3B3328] dark:text-[#DED2B8]">
-                      {isBn ? 'আপনার আইডিয়া বা পণ্যের ধারণা *' : 'Custom Idea / Concept *'}
+                      {isBn ? 'কী বানাতে চান, একটু বলুন *' : 'Custom Idea / Concept *'}
                     </label>
                     <input
                       type="text"
@@ -670,7 +670,7 @@ export function KolponaCustomOrder({
                       onChange={(e) => setIdeaSummary(e.target.value)}
                       placeholder={
                         isBn
-                          ? 'যেমন: দাদাবাড়ির উঠোনের মিনিয়েচার বা গল্পের বই'
+                          ? 'যেমন: দাদাবাড়ির উঠোনের ছোট মডেল বা নিজের গল্পের বই'
                           : 'e.g., Engraved wooden box + custom storybook'
                       }
                       className={inputClass}
@@ -678,13 +678,13 @@ export function KolponaCustomOrder({
                   </div>
                   <div>
                     <label className="font-ui mb-1.5 block text-xs font-medium text-[#3B3328] dark:text-[#DED2B8]">
-                      {isBn ? 'পছন্দের মাপ বা রঙ (ঐচ্ছিক)' : 'Dimensions / Finish (Optional)'}
+                      {isBn ? 'কেমন মাপ বা রঙ চান? (ইচ্ছা হলে)' : 'Dimensions / Finish (Optional)'}
                     </label>
                     <input
                       type="text"
                       value={dimensions}
                       onChange={(e) => setDimensions(e.target.value)}
-                      placeholder={isBn ? 'যেমন: ৩০ × ২০ সেমি, সেগুন' : 'e.g., 25 × 20 cm, dark teak'}
+                      placeholder={isBn ? 'যেমন: ৩০ × ২০ সেমি, সেগুন কাঠ' : 'e.g., 25 × 20 cm, dark teak'}
                       className={inputClass}
                     />
                   </div>
@@ -709,7 +709,7 @@ export function KolponaCustomOrder({
 
                 <div>
                   <label className="font-ui mb-1.5 block text-xs font-medium text-[#3B3328] dark:text-[#DED2B8]">
-                    {isBn ? 'ফোন / হোয়াটসঅ্যাপ নম্বর *' : 'Phone / WhatsApp *'}
+                    {isBn ? 'মোবাইল / WhatsApp নম্বর *' : 'Phone / WhatsApp *'}
                   </label>
                   <input
                     type="tel"
@@ -725,7 +725,7 @@ export function KolponaCustomOrder({
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="font-ui mb-1.5 block text-xs font-medium text-[#3B3328] dark:text-[#DED2B8]">
-                    {isBn ? 'ইমেইল (রসিদ ও আপডেটের জন্য)' : 'Email (Recommended for receipt)'}
+                    {isBn ? 'ইমেইল (রসিদ আর আপডেট পেতে)' : 'Email (Recommended for receipt)'}
                   </label>
                   <input
                     type="email"
@@ -738,13 +738,13 @@ export function KolponaCustomOrder({
 
                 <div>
                   <label className="font-ui mb-1.5 block text-xs font-medium text-[#3B3328] dark:text-[#DED2B8]">
-                    {isBn ? 'যার জন্য উপহার / উপলক্ষ' : 'Recipient / Occasion (Optional)'}
+                    {isBn ? 'কার জন্য বা কোন উপলক্ষে?' : 'Recipient / Occasion (Optional)'}
                   </label>
                   <input
                     type="text"
                     value={recipientName}
                     onChange={(e) => setRecipientName(e.target.value)}
-                    placeholder={isBn ? 'যেমন: আয়ান (বয়স ৬) বা জন্মদিন' : 'e.g., Ayan (Age 6) or Anniversary'}
+                    placeholder={isBn ? 'যেমন: আয়ান (৬ বছর) বা জন্মদিনের উপহার' : 'e.g., Ayan (Age 6) or Anniversary'}
                     className={inputClass}
                   />
                 </div>
@@ -754,7 +754,7 @@ export function KolponaCustomOrder({
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="font-ui mb-1.5 block text-xs font-medium text-[#3B3328] dark:text-[#DED2B8]">
-                    {isBn ? 'ডেলিভারি এলাকা *' : 'Delivery Zone *'}
+                    {isBn ? 'ডেলিভারি কোথায় হবে? *' : 'Delivery Zone *'}
                   </label>
                   <select
                     value={deliveryZone}
@@ -766,20 +766,20 @@ export function KolponaCustomOrder({
                     className={inputClass}
                   >
                     <option value="dhaka">
-                      {isBn ? 'ঢাকা শহর (৳৮০ · ৳৩,৫০০+ ফ্রি)' : 'Inside Dhaka (৳80 · Free over ৳3,500)'}
+                      {isBn ? 'ঢাকার ভেতরে (৳৮০ · ৳৩,৫০০+ হলে ফ্রি)' : 'Inside Dhaka (৳80 · Free over ৳3,500)'}
                     </option>
                     <option value="nationwide">
-                      {isBn ? 'ঢাকার বাইরে সারা দেশ (৳১৫০)' : 'Outside Dhaka — Nationwide (৳150)'}
+                      {isBn ? 'ঢাকার বাইরে (৳১৫০)' : 'Outside Dhaka — Nationwide (৳150)'}
                     </option>
                     <option value="international">
-                      {isBn ? 'আন্তর্জাতিক ডেলিভারি (কোটেশন)' : 'International Shipping (Quote)'}
+                      {isBn ? 'বিদেশে পাঠাতে চাই (দাম জেনে নিন)' : 'International Shipping (Quote)'}
                     </option>
                   </select>
                 </div>
 
                 <div>
                   <label className="font-ui mb-1.5 block text-xs font-medium text-[#3B3328] dark:text-[#DED2B8]">
-                    {isBn ? 'পছন্দের পেমেন্ট মাধ্যম *' : 'Preferred Payment Method *'}
+                    {isBn ? 'কীভাবে পেমেন্ট করবেন? *' : 'Preferred Payment Method *'}
                   </label>
                   <select
                     value={paymentMethod}
@@ -800,7 +800,7 @@ export function KolponaCustomOrder({
                       {isBn ? 'ব্যাংক ট্রান্সফার' : 'Bank Transfer'}
                     </option>
                     <option value="Cash on Delivery">
-                      {isBn ? 'ক্যাশ অন ডেলিভারি (প্রযোজ্য পণ্যে)' : 'Cash on Delivery (Ready items)'}
+                      {isBn ? 'পণ্য হাতে পেয়ে টাকা দেব (যেসব পণ্যে চালু আছে)' : 'Cash on Delivery (Ready items)'}
                     </option>
                   </select>
                 </div>
@@ -808,14 +808,14 @@ export function KolponaCustomOrder({
 
               <div>
                 <label className="font-ui mb-1.5 block text-xs font-medium text-[#3B3328] dark:text-[#DED2B8]">
-                  {isBn ? 'সম্পূর্ণ ডেলিভারি ঠিকানা *' : 'Delivery Address *'}
+                  {isBn ? 'ডেলিভারির ঠিকানা *' : 'Delivery Address *'}
                 </label>
                 <input
                   type="text"
                   required
                   value={deliveryAddress}
                   onChange={(e) => setDeliveryAddress(e.target.value)}
-                  placeholder={isBn ? 'বাড়ি, রোড, এলাকা, থানা ও জেলা' : 'House, road, area & city'}
+                  placeholder={isBn ? 'বাসা/হোল্ডিং, রোড, এলাকা, থানা, জেলা' : 'House, road, area & city'}
                   className={inputClass}
                 />
               </div>
@@ -824,7 +824,7 @@ export function KolponaCustomOrder({
               <div>
                 <label className="font-ui mb-1.5 block text-xs font-medium text-[#3B3328] dark:text-[#DED2B8]">
                   {isBn
-                    ? 'ব্যক্তিগত বার্তা, নাম খোদাই ও বিস্তারিত নোট'
+                    ? 'নাম, তারিখ বা অন্য কোনো বিশেষ কথা লিখুন'
                     : 'Personalization Details, Engraving Text & Notes'}
                 </label>
                 <textarea
@@ -833,7 +833,7 @@ export function KolponaCustomOrder({
                   onChange={(e) => setSpecialNotes(e.target.value)}
                   placeholder={
                     isBn
-                      ? 'নাম, তারিখ, পছন্দের রঙ বা ডেলিভারির কাঙ্ক্ষিত তারিখ লিখুন...'
+                      ? 'নাম, তারিখ, পছন্দের রঙ বা কবে ডেলিভারি চান—লিখে দিন...'
                       : 'Name to engrave, dedication message, preferred wood stain or target date...'
                   }
                   className="w-full rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] p-3.5 text-sm text-[#3B3328] placeholder:text-[#736553]/70 focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9] dark:focus:border-[#879A78]"
@@ -843,7 +843,7 @@ export function KolponaCustomOrder({
               <div>
                 <label className="font-ui mb-1.5 block text-xs font-medium text-[#3B3328] dark:text-[#DED2B8]">
                   {isBn
-                    ? 'রেফারেন্স ছবি (সর্বোচ্চ ২টি — শুধুমাত্র আপনার অর্ডারের জন্য সংরক্ষিত)'
+                    ? 'নমুনা ছবি (সর্বোচ্চ ২টি — শুধু আপনার অর্ডারের কাজেই ব্যবহার হবে)'
                     : 'Reference Images (Up to 2 — private to your order)'}
                 </label>
                 <div className="flex flex-wrap items-center gap-3">
@@ -898,7 +898,7 @@ export function KolponaCustomOrder({
                 />
                 <span>
                   {isBn
-                    ? 'আমি অর্ডার প্রক্রিয়া, কাস্টম কাজের ক্ষেত্রে ৫০% অগ্রিম এবং ডিজাইন অনুমোদনের শর্তাবলি বুঝে সম্মত হয়েছি।'
+                    ? 'অর্ডারের নিয়ম, কাস্টম কাজের ৫০% অগ্রিম আর ডিজাইন অনুমোদনের শর্তগুলো পড়ে সম্মতি দিচ্ছি।'
                     : 'I agree to Kathchorki order terms (studio review & confirmation before payment, plus up to 2 pre-production revisions for custom items).'}
                 </span>
               </label>
@@ -913,14 +913,14 @@ export function KolponaCustomOrder({
                   <span>
                     {isSubmitting
                       ? isBn
-                        ? 'সংরক্ষণ হচ্ছে...'
+                        ? 'জমা হচ্ছে...'
                         : 'Submitting Order...'
                       : orderType === 'product'
                       ? isBn
-                        ? 'অর্ডার জমা দিন'
+                        ? 'অর্ডার পাঠান'
                         : 'Submit Product Order'
                       : isBn
-                      ? 'কোটেশনের অনুরোধ পাঠান'
+                      ? 'দাম জানতে পাঠান'
                       : 'Submit Custom Request'}
                   </span>
                 </button>
