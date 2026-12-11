@@ -324,7 +324,7 @@ export function StoryReader({
           </div>
           <div className="font-ui flex shrink-0 items-center gap-2 tabular-nums">
             <span>
-              Ch. 0{displayedChapter.chapterNumber}/0{chapters.length}
+              {isBn ? `অধ্যায় ${displayedChapter.chapterNumber}/${chapters.length}` : `Ch. 0${displayedChapter.chapterNumber}/0${chapters.length}`}
             </span>
             <span className="text-[#B18A52]" aria-hidden="true">
               ·
@@ -628,7 +628,7 @@ export function StoryReader({
                 {currentChapter.timeOfDay}
               </span>
               <span className="tabular-nums">
-                Page {currentChapter.chapterNumber} / {chapters.length} ({progressPercent}%)
+                {isBn ? `পৃষ্ঠা ${currentChapter.chapterNumber}/${chapters.length} (${progressPercent}%)` : `Page ${currentChapter.chapterNumber} / ${chapters.length} (${progressPercent}%)`}
               </span>
             </div>
             <div className="h-1 w-full overflow-hidden rounded-full bg-[#F1ECE1] dark:bg-[#334137]">
@@ -809,7 +809,7 @@ export function StoryReader({
               >
                 <div className="mb-5">
                   <p className="font-ui text-xs font-medium tracking-wider text-[#8B6735] uppercase dark:text-[#C99F61]">
-                    Chapter 0{chapter.chapterNumber} · {chapter.timeOfDay}
+                    {isBn ? `অধ্যায় ${chapter.chapterNumber}` : `Chapter 0${chapter.chapterNumber}`} · {chapter.timeOfDay}
                   </p>
                   <h2 className="font-display mt-1 text-2xl font-normal text-[#244B37] sm:text-3xl dark:text-[#F0E5C9]">
                     {chapter.title}
@@ -820,7 +820,7 @@ export function StoryReader({
                   <div className="mb-6">
                     <AudioTrackPlayer
                       voice={chVoice}
-                      scopeLabel={`Chapter 0${chapter.chapterNumber}`}
+                      scopeLabel={isBn ? `অধ্যায় ${chapter.chapterNumber}` : `Chapter 0${chapter.chapterNumber}`}
                       compact
                     />
                   </div>
