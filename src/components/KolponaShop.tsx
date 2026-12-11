@@ -113,7 +113,7 @@ export function KolponaShop({
       {/* Header */}
       <section className="border-b border-[#D4C3A3] pb-8 dark:border-[#334137]">
         <p className="font-ui text-xs font-medium text-[#8B6735] dark:text-[#C99F61]">
-          {isBn ? 'কাঠচড়কি ক্যাটালগ · মূল্য বাংলাদেশি টাকায় (BDT)' : 'Kathchorki Catalogue · Priced in BDT'}
+          {isBn ? 'কাঠচড়কি শপ · সব দাম বাংলাদেশি টাকায় (BDT)' : 'Kathchorki Catalogue · Priced in BDT'}
         </p>
         <div className="mt-2 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div>
@@ -122,11 +122,11 @@ export function KolponaShop({
                 isBn ? 'font-bengali' : 'font-display'
               }`}
             >
-              {isBn ? 'গল্প, বাঁশ ও কাঠের তৈরি পণ্য' : 'Handcrafted Works & Personal Editions'}
+              {isBn ? 'গল্প, বাঁশ আর কাঠের হাতে বানানো কাজ' : 'Handcrafted Works & Personal Editions'}
             </h1>
             <p className="mt-2 max-w-2xl text-sm text-[#3B3328] sm:text-base dark:text-[#DED2B8]">
               {isBn
-                ? 'প্রতিটি পণ্য স্টুডিওতে পরীক্ষা করা। নাম খোদাই, বিশেষ শুভেচ্ছা বা ভিন্ন মাপের জন্য বিস্তারিত পেজে গিয়ে নোট যোগ করুন।'
+                ? 'প্রতিটি জিনিস আমরা স্টুডিওতে দেখে-শুনে তৈরি করি। নাম, ছোট্ট বার্তা বা অন্য মাপ চাইলে পণ্যের বিস্তারিত খুলে নোট লিখে দিন।'
                 : 'Select any item to view materials, dimensions, care guide, and personalization options—or add directly to your order bag.'}
             </p>
           </div>
@@ -150,7 +150,7 @@ export function KolponaShop({
               className="btn-organic inline-flex min-h-[42px] items-center gap-2 rounded-lg border border-[#B18A52]/70 bg-[#F9F7F1] px-4 py-2 text-xs font-medium text-[#3B3328] whitespace-nowrap shrink-0 hover:bg-[#F1ECE1] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
             >
               <Sparkles className="h-3.5 w-3.5 text-[#B18A52] dark:text-[#C99F61]" aria-hidden="true" />
-              <span>{isBn ? 'নিজের মতো করে তৈরি করান' : 'Need Something Custom?'}</span>
+              <span>{isBn ? 'নিজের আইডিয়া মতো কিছু বানাতে চান?' : 'Need Something Custom?'}</span>
             </button>
           </div>
         </div>
@@ -190,7 +190,7 @@ export function KolponaShop({
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={isBn ? 'পণ্য বা সংগ্রহ খুঁজুন...' : 'Search bamboo, box, story...'}
+            placeholder={isBn ? 'কী খুঁজছেন? নাম লিখে খুঁজুন...' : 'Search bamboo, box, story...'}
             className="min-h-[40px] w-full rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] pr-4 pl-9 text-sm text-[#3B3328] placeholder:text-[#736553] focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9]"
           />
         </div>
@@ -201,7 +201,7 @@ export function KolponaShop({
         {filteredProducts.length === 0 ? (
           <div className="rounded-xl border border-dashed border-[#D4C3A3] bg-[#F9F7F1] p-12 text-center dark:border-[#334137] dark:bg-[#1E2620]">
             <p className="font-display text-lg text-[#244B37] dark:text-[#F0E5C9]">
-              {isBn ? 'কোনো পণ্য পাওয়া যায়নি' : 'No matching creations found'}
+              {isBn ? 'এখনো কিছু পাওয়া যায়নি' : 'No matching creations found'}
             </p>
             <button
               type="button"
@@ -294,7 +294,7 @@ export function KolponaShop({
                         <p className="font-ui text-base font-semibold text-[#3B3328] tabular-nums dark:text-[#F0E5C9]">
                           {product.isStartingPrice && (
                             <span className="mr-1 text-xs font-normal text-[#645847] dark:text-[#B8AC96]">
-                              {isBn ? 'শুরু' : 'From'}
+                              {isBn ? 'দাম শুরু' : 'From'}
                             </span>
                           )}
                           {formatBdt(product.priceBdt, locale)}
@@ -302,10 +302,10 @@ export function KolponaShop({
                         <span className="font-ui text-xs text-[#516446] dark:text-[#879A78]">
                           {product.availability === 'ready-stock'
                             ? isBn
-                              ? 'স্টকে প্রস্তুত'
+                              ? 'স্টকে আছে'
                               : 'Ready to ship'
                             : isBn
-                            ? 'অর্ডারে তৈরি'
+                            ? 'অর্ডার পেলে বানানো হবে'
                             : 'Made to order'}
                         </span>
                       </div>
@@ -326,12 +326,12 @@ export function KolponaShop({
                           {justAddedId === product.id ? (
                             <>
                               <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                              <span>{isBn ? 'যোগ হয়েছে' : 'Added'}</span>
+                              <span>{isBn ? 'ব্যাগে যোগ হয়েছে' : 'Added'}</span>
                             </>
                           ) : (
                             <>
                               <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
-                              <span>{isBn ? 'ব্যাগে যোগ করুন' : 'Add to Bag'}</span>
+                              <span>{isBn ? 'ব্যাগে রাখুন' : 'Add to Bag'}</span>
                             </>
                           )}
                         </button>
@@ -383,7 +383,7 @@ export function KolponaShop({
                         ? 'রেডি স্টক'
                         : 'In Stock'
                       : isBn
-                      ? 'অর্ডারে তৈরি'
+                      ? 'অর্ডার পেলে বানানো হবে'
                       : 'Made to Order'}
                   </span>
                 </p>
@@ -400,7 +400,7 @@ export function KolponaShop({
                 <p className="font-ui mt-2 text-xl font-semibold text-[#8B6735] tabular-nums dark:text-[#C99F61]">
                   {selectedProduct.isStartingPrice && (
                     <span className="mr-1.5 text-xs font-normal text-[#645847] dark:text-[#B8AC96]">
-                      {isBn ? 'শুরু' : 'Starting from'}
+                      {isBn ? 'দাম শুরু' : 'Starting from'}
                     </span>
                   )}
                   {formatBdt(selectedProduct.priceBdt, locale)}
@@ -424,7 +424,7 @@ export function KolponaShop({
                     </dd>
                   </div>
                   <div className="flex justify-between gap-4">
-                    <dt className="text-[#645847] dark:text-[#B8AC96]">{isBn ? 'প্রস্তুত সময়' : 'Lead time'}</dt>
+                    <dt className="text-[#645847] dark:text-[#B8AC96]">{isBn ? 'তৈরি হতে সময়' : 'Lead time'}</dt>
                     <dd className="text-right font-medium text-[#3B3328] dark:text-[#F0E5C9]">
                       {isBn ? selectedProduct.leadTimeBn : selectedProduct.leadTimeEn}
                     </dd>
@@ -440,7 +440,7 @@ export function KolponaShop({
                 {/* Options */}
                 <div className="mt-4">
                   <label className="font-ui mb-1.5 block text-xs font-medium text-[#3B3328] dark:text-[#DED2B8]">
-                    {isBn ? 'সংস্করণ / ফিনিশ বেছে নিন' : 'Choose Variant / Finish'}
+                    {isBn ? 'ডিজাইন বা ফিনিশ বেছে নিন' : 'Choose Variant / Finish'}
                   </label>
                   <div className="flex flex-wrap gap-2">
                     {(isBn ? selectedProduct.optionsBn : selectedProduct.optionsEn).map((opt) => (
@@ -466,7 +466,7 @@ export function KolponaShop({
                     className="font-ui mb-1.5 block text-xs font-medium text-[#3B3328] dark:text-[#DED2B8]"
                   >
                     {isBn
-                      ? 'ব্যক্তিগত নাম, তারিখ বা লেখা (ঐচ্ছিক)'
+                      ? 'নাম, তারিখ বা নিজের মতো কিছু লিখতে চান? (ইচ্ছা হলে)'
                       : 'Personalization: Name, Date or Dedication (Optional)'}
                   </label>
                   <input
@@ -476,7 +476,7 @@ export function KolponaShop({
                     onChange={(e) => setPersonalizationNote(e.target.value)}
                     placeholder={
                       isBn
-                        ? 'যেমন: রায়ান · জন্মদিন ২০২৬ · ভালোবাসায় আম্মু-আব্বু'
+                        ? 'যেমন: রায়ান · জন্মদিন · ভালোবাসায় আম্মু-আব্বু'
                         : 'e.g., Name to engrave, dedication line, preferred color...'
                     }
                     className="min-h-[40px] w-full rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-3 py-2 text-xs text-[#3B3328] focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
@@ -494,7 +494,7 @@ export function KolponaShop({
                   className="btn-organic inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-lg bg-[#244B37] px-5 py-2.5 text-sm font-medium text-[#F0E5C9] whitespace-nowrap hover:bg-[#1B3A2A] dark:bg-[#3A6F52] dark:hover:bg-[#2E5B43]"
                 >
                   <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-                  <span>{isBn ? 'অর্ডার ব্যাগে যোগ করুন' : 'Add to Order Bag'}</span>
+                  <span>{isBn ? 'অর্ডার ব্যাগে রাখুন' : 'Add to Order Bag'}</span>
                 </button>
 
                 <button
@@ -522,10 +522,10 @@ export function KolponaShop({
                   <span>
                     {isProductWishlisted(selectedProduct.id)
                       ? isBn
-                        ? 'পছন্দে আছে'
+                        ? 'পছন্দের তালিকায় আছে'
                         : 'Saved'
                       : isBn
-                      ? 'পছন্দে রাখুন'
+                      ? 'পছন্দের তালিকায় রাখুন'
                       : 'Save'}
                   </span>
                 </button>
@@ -567,7 +567,7 @@ export function KolponaShop({
                   }}
                   className="btn-organic inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-4 py-2.5 text-xs font-medium text-[#3B3328] hover:bg-[#F1ECE1] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
                 >
-                  <span>{isBn ? 'অর্ডার পোর্টাল / কোটেশন' : 'Order Portal / Quote'}</span>
+                  <span>{isBn ? 'অর্ডার দিন / দাম জেনে নিন' : 'Order Portal / Quote'}</span>
                 </button>
               </div>
             </div>
