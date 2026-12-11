@@ -880,7 +880,7 @@ function KolponaAppContent() {
             Kathchorki
           </button>
 
-          <nav aria-label="Primary" className="hidden items-center gap-6 md:flex">
+          <nav aria-label={isBn ? "প্রধান নেভিগেশন" : "Primary"} className="hidden items-center gap-6 md:flex">
             <button
               type="button"
               onClick={() => navigateToView('home')}
@@ -890,7 +890,7 @@ function KolponaAppContent() {
                   : 'text-[#645847] hover:text-[#244B37] dark:text-[#B8AC96] dark:hover:text-[#F0E5C9]'
               }`}
             >
-              Home
+              {isBn ? 'হোম' : 'Home'}
             </button>
             <button
               type="button"
@@ -901,7 +901,7 @@ function KolponaAppContent() {
                   : 'text-[#645847] hover:text-[#244B37] dark:text-[#B8AC96] dark:hover:text-[#F0E5C9]'
               }`}
             >
-              Shop
+              {isBn ? 'শপ' : 'Shop'}
             </button>
             <button
               type="button"
@@ -912,7 +912,7 @@ function KolponaAppContent() {
                   : 'text-[#645847] hover:text-[#244B37] dark:text-[#B8AC96] dark:hover:text-[#F0E5C9]'
               }`}
             >
-              Storyhouse
+              {isBn ? 'গল্পঘর' : 'Storyhouse'}
             </button>
             <button
               type="button"
@@ -923,7 +923,7 @@ function KolponaAppContent() {
                   : 'text-[#645847] hover:text-[#244B37] dark:text-[#B8AC96] dark:hover:text-[#F0E5C9]'
               }`}
             >
-              Order Portal
+              {isBn ? 'অর্ডার' : 'Order Portal'}
             </button>
             <button
               type="button"
@@ -934,7 +934,7 @@ function KolponaAppContent() {
                   : 'text-[#645847] hover:text-[#244B37] dark:text-[#B8AC96] dark:hover:text-[#F0E5C9]'
               }`}
             >
-              Contact
+              {isBn ? 'যোগাযোগ' : 'Contact'}
             </button>
           </nav>
 
@@ -955,7 +955,7 @@ function KolponaAppContent() {
                 }`}
                 aria-hidden="true"
               />
-              <span className="tabular-nums">Wishlist ({totalWishlistCount})</span>
+              <span className="tabular-nums">{isBn ? `পছন্দ (${totalWishlistCount})` : `Wishlist (${totalWishlistCount})`}</span>
             </button>
 
             <button
@@ -964,23 +964,23 @@ function KolponaAppContent() {
               className="btn-organic inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-[#244B37] px-4 py-2 text-xs font-medium text-[#F0E5C9] whitespace-nowrap shrink-0 hover:bg-[#1B3A2A] dark:bg-[#3A6F52] dark:hover:bg-[#2E5B43]"
             >
               <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="tabular-nums">Bag ({totalBagCount})</span>
+              <span className="tabular-nums">{isBn ? `ব্যাগ (${totalBagCount})` : `Bag (${totalBagCount})`}</span>
             </button>
           </div>
         </div>
 
-        {/* Mobile Nav (English) */}
+        {/* Mobile Navigation */}
         <nav
           aria-label="Mobile navigation"
           className="grid grid-cols-5 border-t border-[#D4C3A3]/70 px-2 py-1.5 md:hidden dark:border-[#334137]/70"
         >
           {(
             [
-              { id: 'home', label: 'Home' },
-              { id: 'shop', label: 'Shop' },
-              { id: 'library', label: 'Stories' },
-              { id: 'order', label: 'Order' },
-              { id: 'contact', label: 'Contact' },
+              { id: 'home', label: isBn ? 'হোম' : 'Home' },
+              { id: 'shop', label: isBn ? 'শপ' : 'Shop' },
+              { id: 'library', label: isBn ? 'গল্প' : 'Stories' },
+              { id: 'order', label: isBn ? 'অর্ডার' : 'Order' },
+              { id: 'contact', label: isBn ? 'যোগাযোগ' : 'Contact' },
             ] as const
           ).map((tab) => (
             <button
@@ -1292,6 +1292,7 @@ function KolponaAppContent() {
 
         {activeView === 'library' && (
           <StoryLibrary
+            locale={locale}
             stories={allStories}
             voices={savedVoices}
             attachments={attachments}
