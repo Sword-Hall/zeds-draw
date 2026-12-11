@@ -83,7 +83,7 @@ export function KolponaHome({
             }`}
           >
             {isBn
-              ? 'মাথায় একটা সুন্দর আইডিয়া এসেছে? সেটাকে বাস্তব রূপ দিতে আমরা আছি।'
+              ? 'কিছু আইডিয়া বাস্তব হওয়ার জন্যই আসে।'
               : 'Some ideas deserve to become real.'}
           </h1>
 

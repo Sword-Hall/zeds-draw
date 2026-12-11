@@ -231,7 +231,7 @@ export function KolponaCustomOrder({
     if (!agreedTerms) {
       setError(
         isBn
-          ? 'অর্ডার পাঠানোর আগে শর্তগুলো পড়ে সম্মতি দিন।'
+          ? 'অর্ডার দেওয়ার আগে শর্তগুলো একটু দেখে টিক দিন।'
           : 'Please agree to the order and revision terms before submitting.'
       );
       return;

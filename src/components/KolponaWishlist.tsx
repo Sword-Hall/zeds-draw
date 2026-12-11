@@ -414,7 +414,7 @@ export function KolponaWishlist({
                   }`}
                 >
                   {isBn
-                    ? `সংরক্ষিত কারুশিল্প ও বই (${savedProducts.length})`
+                    ? `সেভ করা জিনিস ও বই (${savedProducts.length})`
                     : `Saved Kathchorki Products (${savedProducts.length})`}
                 </h2>
                 <button
@@ -571,7 +571,7 @@ export function KolponaWishlist({
                   }`}
                 >
                   {isBn
-                    ? `সংরক্ষিত গল্পের বই (${savedStories.length})`
+                    ? `সেভ করা গল্পের বই (${savedStories.length})`
                     : `Saved Storybooks (${savedStories.length})`}
                 </h2>
                 <button
