@@ -109,6 +109,7 @@ export function StoryReader({
   onShareStory,
   narration,
 }: StoryReaderProps) {
+  const isBn = locale === 'bn';
   const [readingMode, setReadingMode] = useState<ReadingMode>('spread');
   const [isExportingPdf, setIsExportingPdf] = useState(false);
   const [pdfError, setPdfError] = useState<string | null>(null);
@@ -132,7 +133,7 @@ export function StoryReader({
     try {
       await downloadStoryAsPdf(story);
     } catch (error) {
-      setPdfError(error instanceof Error ? error.message : 'Could not create the PDF. Please try again.');
+      setPdfError(error instanceof Error ? error.message : (isBn ? 'PDF তৈরি করা যায়নি। আবার চেষ্টা করুন।' : 'Could not create the PDF. Please try again.'));
     } finally {
       setIsExportingPdf(false);
     }
@@ -298,13 +299,13 @@ export function StoryReader({
 
   return (
     <section
-      aria-label={`Reading ${story.title}`}
+      aria-label={isBn ? `${story.title} পড়ছেন` : `Reading ${story.title}`}
       className="mx-auto max-w-[1200px] px-4 pt-0 pb-8 sm:px-6 lg:px-8"
     >
       {/* Subtle Sticky Chapter Reading Progress Bar */}
       <div
         role="progressbar"
-        aria-label="Chapter completion progress"
+        aria-label={isBn ? "অধ্যায় পড়ার অগ্রগতি" : "Chapter completion progress"}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={displayedProgressPercent}
@@ -323,7 +324,7 @@ export function StoryReader({
           </div>
           <div className="font-ui flex shrink-0 items-center gap-2 tabular-nums">
             <span>
-              Ch. 0{displayedChapter.chapterNumber}/0{chapters.length}
+              {isBn ? `অধ্যায় ${displayedChapter.chapterNumber}/${chapters.length}` : `Ch. 0${displayedChapter.chapterNumber}/0${chapters.length}`}
             </span>
             <span className="text-[#B18A52]" aria-hidden="true">
               ·
@@ -348,7 +349,7 @@ export function StoryReader({
           className="font-ui inline-flex items-center gap-1.5 text-xs font-medium text-[#645847] transition-colors hover:text-[#244B37] dark:text-[#B8AC96] dark:hover:text-[#F0E5C9]"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span>Back to Story Library</span>
+          <span>{isBn ? 'গল্পের সংগ্রহে ফিরুন' : 'Back to Story Library'}</span>
         </button>
 
         <div className="flex flex-wrap items-center gap-3">
@@ -366,7 +367,7 @@ export function StoryReader({
               className={`h-3.5 w-3.5 ${isWishlisted ? 'fill-current' : ''}`}
               aria-hidden="true"
             />
-            <span>{isWishlisted ? 'Saved to Wishlist' : 'Save to Wishlist'}</span>
+            <span>{isBn ? (isWishlisted ? 'পছন্দের তালিকায় আছে' : 'পছন্দের তালিকায় রাখুন') : (isWishlisted ? 'Saved to Wishlist' : 'Save to Wishlist')}</span>
           </button>
 
           {onShareStory && (
@@ -376,14 +377,14 @@ export function StoryReader({
               className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#3B3328] whitespace-nowrap transition-colors hover:text-[#244B37] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9] dark:hover:text-[#879A78]"
             >
               <Share2 className="h-3.5 w-3.5 text-[#244B37] dark:text-[#879A78]" aria-hidden="true" />
-              <span>Share Story</span>
+              <span>{isBn ? 'গল্প শেয়ার করুন' : 'Share Story'}</span>
             </button>
           )}
 
           {stories.length > 1 && (
             <div className="flex items-center gap-2">
               <span className="font-ui text-xs text-[#736553] dark:text-[#B8AC96]">
-                Switch Story:
+                {isBn ? 'অন্য গল্প:' : 'Switch Story:'}
               </span>
               <select
                 value={story.id}
@@ -430,7 +431,7 @@ export function StoryReader({
               <div className="mb-3">
                 <AudioTrackPlayer
                   voice={fullStoryVoice}
-                  scopeLabel="Full Story Narration"
+                  scopeLabel={isBn ? "পুরো গল্পের অডিও" : "Full Story Narration"}
                 />
               </div>
             )}
@@ -438,7 +439,7 @@ export function StoryReader({
               <div className="mb-3">
                 <AudioTrackPlayer
                   voice={chapterVoice}
-                  scopeLabel={`Chapter 0${currentChapter.chapterNumber} Narration`}
+                  scopeLabel={isBn ? `অধ্যায় ${currentChapter.chapterNumber}-এর অডিও` : `Chapter 0${currentChapter.chapterNumber} Narration`}
                 />
               </div>
             )}
@@ -451,7 +452,7 @@ export function StoryReader({
                   className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-3.5 py-1.5 text-xs font-medium text-[#3B3328] whitespace-nowrap hover:bg-[#F1ECE1] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
                 >
                   <Upload className="h-3.5 w-3.5 text-[#516446] dark:text-[#879A78]" aria-hidden="true" />
-                  <span>Open Voice Studio</span>
+                  <span>{isBn ? 'অডিও স্টুডিও খুলুন' : 'Open Voice Studio'}</span>
                 </button>
               )}
 
@@ -464,12 +465,12 @@ export function StoryReader({
                   {narration.isPlaying && !narration.isPaused ? (
                     <>
                       <Pause className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Pause Browser Voice</span>
+                      <span>{isBn ? 'পড়া থামান' : 'Pause Browser Voice'}</span>
                     </>
                   ) : (
                     <>
                       <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Browser Voice Preview</span>
+                      <span>{isBn ? 'শুনে দেখুন' : 'Browser Voice Preview'}</span>
                     </>
                   )}
                 </button>
@@ -479,7 +480,7 @@ export function StoryReader({
                 <button
                   type="button"
                   onClick={narration.stop}
-                  aria-label="Stop browser voice"
+                  aria-label={isBn ? "অডিও বন্ধ করুন" : "Stop browser voice"}
                   className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] text-[#645847] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#DED2B8]"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
@@ -495,7 +496,7 @@ export function StoryReader({
         <div className="flex flex-wrap items-center gap-3">
           <div
             role="group"
-            aria-label="Reading view mode"
+            aria-label={isBn ? "গল্প পড়ার ধরন" : "Reading view mode"}
             className="inline-flex items-center rounded-lg border border-[#D4C3A3] bg-[#F9F7F1] p-1 dark:border-[#334137] dark:bg-[#161C18]"
           >
             <button
@@ -508,7 +509,7 @@ export function StoryReader({
               }`}
             >
               <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Page Spread</span>
+              <span>{isBn ? 'পাতা ধরে পড়ুন' : 'Page Spread'}</span>
             </button>
             <button
               type="button"
@@ -520,7 +521,7 @@ export function StoryReader({
               }`}
             >
               <ScrollText className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Full Story</span>
+              <span>{isBn ? 'পুরো গল্প একসাথে' : 'Full Story'}</span>
             </button>
           </div>
 
@@ -528,7 +529,7 @@ export function StoryReader({
             type="button"
             onClick={() => void handleDownloadPdf()}
             disabled={isExportingPdf}
-            aria-label={`Download ${story.title} as PDF`}
+            aria-label={isBn ? `${story.title} PDF হিসেবে ডাউনলোড করুন` : `Download ${story.title} as PDF`}
             className="btn-organic inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-lg border border-[#244B37]/30 bg-[#FFFFFF] px-3.5 py-2 text-xs font-semibold text-[#244B37] whitespace-nowrap transition-colors hover:bg-[#F9F7F1] disabled:cursor-wait disabled:opacity-60 dark:border-[#879A78]/40 dark:bg-[#161C18] dark:text-[#879A78]"
           >
             {isExportingPdf ? (
@@ -536,7 +537,7 @@ export function StoryReader({
             ) : (
               <FileDown className="h-3.5 w-3.5" aria-hidden="true" />
             )}
-            <span>{isExportingPdf ? 'Preparing PDF…' : 'Download as PDF'}</span>
+            <span>{isBn ? (isExportingPdf ? 'PDF তৈরি হচ্ছে…' : 'PDF ডাউনলোড করুন') : (isExportingPdf ? 'Preparing PDF…' : 'Download as PDF')}</span>
           </button>
 
           <button
@@ -548,12 +549,12 @@ export function StoryReader({
             {isDark ? (
               <>
                 <Sun className="h-3.5 w-3.5 text-[#C99F61]" aria-hidden="true" />
-                <span>Daylight Paper</span>
+                <span>{isBn ? 'দিনের আলো' : 'Daylight Paper'}</span>
               </>
             ) : (
               <>
                 <Moon className="h-3.5 w-3.5 text-[#244B37]" aria-hidden="true" />
-                <span>Bedtime Dusk</span>
+                <span>{isBn ? 'রাতের আবহ' : 'Bedtime Dusk'}</span>
               </>
             )}
           </button>
@@ -569,7 +570,7 @@ export function StoryReader({
             }`}
           >
             <Wind className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{isAmbientOn ? 'Breeze On' : 'Evening Breeze'}</span>
+            <span>{isBn ? (isAmbientOn ? 'হালকা বাতাস চলছে' : 'সন্ধ্যার বাতাস') : (isAmbientOn ? 'Breeze On' : 'Evening Breeze')}</span>
           </button>
 
           {onToggleBambooWind && onChangeBambooLayer && onApplyBambooPreset && (
@@ -587,7 +588,7 @@ export function StoryReader({
         </div>
 
         <p className="font-ui text-xs tabular-nums text-[#645847] dark:text-[#B8AC96]">
-          Chapter 0{currentChapter.chapterNumber} of 0{chapters.length} ({progressPercent}%)
+          {isBn ? `অধ্যায় ${currentChapter.chapterNumber}/${chapters.length} (${progressPercent}%)` : `Chapter 0${currentChapter.chapterNumber} of 0${chapters.length} (${progressPercent}%)`}
         </p>
       </div>
 
@@ -627,7 +628,7 @@ export function StoryReader({
                 {currentChapter.timeOfDay}
               </span>
               <span className="tabular-nums">
-                Page {currentChapter.chapterNumber} / {chapters.length} ({progressPercent}%)
+                {isBn ? `পৃষ্ঠা ${currentChapter.chapterNumber}/${chapters.length} (${progressPercent}%)` : `Page ${currentChapter.chapterNumber} / ${chapters.length} (${progressPercent}%)`}
               </span>
             </div>
             <div className="h-1 w-full overflow-hidden rounded-full bg-[#F1ECE1] dark:bg-[#334137]">
@@ -663,7 +664,7 @@ export function StoryReader({
                 <div
                   className={`mt-6 grid gap-2 border-t border-[#D4C3A3] pt-5 dark:border-[#334137] ${chapterColsClass}`}
                   role="tablist"
-                  aria-label="Story chapters"
+                  aria-label={isBn ? "গল্পের অধ্যায়" : "Story chapters"}
                 >
                   {chapters.map((ch, idx) => {
                     const isActive = idx === safeIndex;
@@ -728,7 +729,7 @@ export function StoryReader({
 
                 {currentChapter.glossary && (
                   <aside
-                    aria-label="Story word meaning"
+                    aria-label={isBn ? "গল্পের শব্দের অর্থ" : "Story word meaning"}
                     className="mt-8 rounded-xl border border-[#D4C3A3] bg-[#FFFFFF] p-4 dark:border-[#334137] dark:bg-[#161C18]"
                   >
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -746,7 +747,7 @@ export function StoryReader({
                       )}
                     </div>
                     <p className="font-ui mt-1 text-xs italic text-[#736553] dark:text-[#B8AC96]">
-                      Pronounced: {currentChapter.glossary.pronunciation}
+                      {isBn ? 'উচ্চারণ:' : 'Pronounced:'} {currentChapter.glossary.pronunciation}
                     </p>
                     <p className="font-prose mt-2 text-sm leading-relaxed text-[#3B3328] dark:text-[#DED2B8]">
                       {currentChapter.glossary.meaning}
@@ -763,7 +764,7 @@ export function StoryReader({
                   className="btn-organic inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-4 py-2 text-sm font-medium text-[#3B3328] whitespace-nowrap transition-colors hover:bg-[#F1ECE1] disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
                 >
                   <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                  <span>Previous Page</span>
+                  <span>{isBn ? 'আগের পাতা' : 'Previous Page'}</span>
                 </button>
 
                 <button
@@ -774,8 +775,8 @@ export function StoryReader({
                 >
                   <span>
                     {safeIndex === chapters.length - 1
-                      ? 'Story Complete'
-                      : 'Next Page'}
+                      ? (isBn ? 'গল্প শেষ' : 'Story Complete')
+                      : (isBn ? 'পরের পাতা' : 'Next Page')}
                   </span>
                   <ChevronRight className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -808,7 +809,7 @@ export function StoryReader({
               >
                 <div className="mb-5">
                   <p className="font-ui text-xs font-medium tracking-wider text-[#8B6735] uppercase dark:text-[#C99F61]">
-                    Chapter 0{chapter.chapterNumber} · {chapter.timeOfDay}
+                    {isBn ? `অধ্যায় ${chapter.chapterNumber}` : `Chapter 0${chapter.chapterNumber}`} · {chapter.timeOfDay}
                   </p>
                   <h2 className="font-display mt-1 text-2xl font-normal text-[#244B37] sm:text-3xl dark:text-[#F0E5C9]">
                     {chapter.title}
@@ -819,7 +820,7 @@ export function StoryReader({
                   <div className="mb-6">
                     <AudioTrackPlayer
                       voice={chVoice}
-                      scopeLabel={`Chapter 0${chapter.chapterNumber}`}
+                      scopeLabel={isBn ? `অধ্যায় ${chapter.chapterNumber}` : `Chapter 0${chapter.chapterNumber}`}
                       compact
                     />
                   </div>
@@ -861,14 +862,14 @@ export function StoryReader({
 
       {story.prompts && story.prompts.length > 0 && (
         <section
-          aria-label="Talk about it"
+          aria-label={isBn ? "গল্প নিয়ে কথা বলুন" : "Talk about it"}
           className="mt-10 rounded-2xl border border-[#D4C3A3] bg-[#F1ECE1]/55 p-6 sm:p-8 dark:border-[#334137] dark:bg-[#1E2620]"
         >
           <p className="font-ui text-xs font-semibold tracking-wider text-[#8B6735] uppercase dark:text-[#C99F61]">
-            Family Reflection
+            {isBn ? 'পরিবারের সাথে ভাবনা' : 'Family Reflection'}
           </p>
           <h2 className="font-display mt-1 text-2xl font-normal text-[#244B37] dark:text-[#F0E5C9]">
-            Talk About It
+            {isBn ? 'চলুন গল্পটা নিয়ে কথা বলি' : 'Talk About It'}
           </h2>
           <div className={`mt-5 grid grid-cols-1 gap-4 ${promptColsClass}`}>
             {story.prompts.map((prompt, pIdx) => (

@@ -18,6 +18,7 @@ import {
   Clock,
 } from 'lucide-react';
 import {
+  AppLocale,
   StoryAudioAttachment,
   StoryHue,
   StoryRecord,
@@ -34,6 +35,7 @@ const CARD_PLATE_BG: Record<StoryHue, string> = {
 };
 
 interface StoryLibraryProps {
+  locale: AppLocale;
   stories: StoryRecord[];
   voices: StoredVoiceRecord[];
   attachments: Record<string, StoryAudioAttachment>;
@@ -57,6 +59,7 @@ interface ReadStatusRecord {
 }
 
 export function StoryLibrary({
+  locale,
   stories,
   voices,
   attachments,
@@ -70,6 +73,7 @@ export function StoryLibrary({
   isStoryWishlisted,
   onToggleStoryWishlist,
 }: StoryLibraryProps) {
+  const isBn = locale === 'bn';
   const [filter, setFilter] = useState<LibraryFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -174,22 +178,23 @@ export function StoryLibrary({
         <div className="grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
           <div className="lg:col-span-8">
             <p className="font-ui text-xs font-semibold tracking-wider text-[#8B6735] uppercase dark:text-[#C99F61]">
-              Children’s Story &amp; Voice Archive
+              {isBn ? 'গল্প আর অডিওর সংগ্রহ' : 'Children’s Story &amp; Voice Archive'}
               <span className="mx-2" aria-hidden="true">
                 ·
               </span>
-              {stories.length} {stories.length === 1 ? 'Story' : 'Stories'}
+              {isBn ? `${stories.length}টি গল্প` : `${stories.length} ${stories.length === 1 ? 'Story' : 'Stories'}`}
               <span className="mx-2" aria-hidden="true">
                 ·
               </span>
-              {voices.length} Uploaded Voice {voices.length === 1 ? 'Track' : 'Tracks'}
+              {isBn ? `${voices.length}টি অডিও ট্র্যাক` : `${voices.length} Uploaded Voice ${voices.length === 1 ? 'Track' : 'Tracks'}`}
             </p>
             <h1 className="font-display mt-3 text-4xl font-normal tracking-tight text-balance text-[#244B37] sm:text-5xl dark:text-[#F0E5C9]">
-              Share Stories of Kindness &amp; Gentle Bedtime Voices
+              {isBn ? 'ভালোবাসার গল্প পড়ুন, অডিওতে শুনুন' : 'Share Stories of Kindness &amp; Gentle Bedtime Voices'}
             </h1>
             <p className="font-prose mt-4 max-w-2xl text-base leading-relaxed text-[#645847] sm:text-lg dark:text-[#DED2B8]">
-              Read illustrated stories with your children, track reading progress, upload custom voice
-              recordings per story or chapter, and share warm bedtime tales with families.
+              {isBn
+                ? 'বাচ্চাদের সঙ্গে ছবি-সহ গল্প পড়ুন, কতটুকু পড়েছেন দেখে রাখুন, আর গল্প বা অধ্যায় অনুযায়ী অডিও শুনুন।'
+                : 'Read illustrated stories with your children, track reading progress, upload custom voice recordings per story or chapter, and share warm bedtime tales with families.'}
             </p>
           </div>
 
@@ -202,7 +207,7 @@ export function StoryLibrary({
                   className="btn-organic inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-4 py-2 text-sm font-medium text-[#3B3328] whitespace-nowrap transition-colors hover:bg-[#F1ECE1] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#244B37] dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9] dark:hover:bg-[#161C18]"
                 >
                   <Mic className="h-4 w-4 text-[#244B37] dark:text-[#879A78]" aria-hidden="true" />
-                  <span>Voice Studio</span>
+                  <span>{isBn ? 'অডিও স্টুডিও' : 'Voice Studio'}</span>
                 </button>
               )}
               {canPublishStories && (
@@ -212,7 +217,7 @@ export function StoryLibrary({
                   className="btn-organic inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-lg bg-[#244B37] px-5 py-2 text-sm font-medium text-[#F7EFE0] whitespace-nowrap transition-colors hover:bg-[#1B3A2A] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#244B37] dark:bg-[#3A6F52] dark:hover:bg-[#2E5A42]"
                 >
                   <Plus className="h-4 w-4" aria-hidden="true" />
-                  <span>Share New Story</span>
+                  <span>{isBn ? 'নতুন গল্প যোগ করুন' : 'Share New Story'}</span>
                 </button>
               )}
             </div>
@@ -221,20 +226,20 @@ export function StoryLibrary({
       </section>
 
       {/* Filter & Search Bar */}
-      <section aria-label="Filter stories" className="mt-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <section aria-label={isBn ? "গল্প ফিল্টার করুন" : "Filter stories"} className="mt-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div
           role="tablist"
-          aria-label="Story collections"
+          aria-label={isBn ? "গল্পের ধরন" : "Story collections"}
           className="inline-flex w-full flex-wrap items-center gap-1 rounded-lg border border-[#D4C3A3] bg-[#F1ECE1]/70 p-1 lg:w-auto dark:border-[#334137] dark:bg-[#1E2620]"
         >
           {(
             [
-              { id: 'all', label: 'All Stories' },
-              { id: 'finished', label: 'Finished Reading' },
-              { id: 'audio', label: 'With Voice Track' },
-              { id: 'bedtime', label: 'Bedtime' },
-              { id: 'sadaqah', label: 'Sadaqah & Kindness' },
-              { id: 'storyboard', label: 'Storyboards' },
+              { id: 'all', label: isBn ? 'সব গল্প' : 'All Stories' },
+              { id: 'finished', label: isBn ? 'পড়া শেষ' : 'Finished Reading' },
+              { id: 'audio', label: isBn ? 'অডিও আছে' : 'With Voice Track' },
+              { id: 'bedtime', label: isBn ? 'ঘুমের আগের গল্প' : 'Bedtime' },
+              { id: 'sadaqah', label: isBn ? 'সদকা ও ভালো কাজ' : 'Sadaqah & Kindness' },
+              { id: 'storyboard', label: isBn ? 'গল্পের খসড়া' : 'Storyboards' },
             ] as const
           ).map((tab) => (
             <button
@@ -260,28 +265,28 @@ export function StoryLibrary({
             aria-hidden="true"
           />
           <label htmlFor="library-search" className="sr-only">
-            Search stories
+            {isBn ? 'গল্প খুঁজুন' : 'Search stories'}
           </label>
           <input
             id="library-search"
             type="search"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search stories, themes, narrators..."
+            placeholder={isBn ? "গল্প, বিষয় বা কণ্ঠের নাম লিখে খুঁজুন..." : "Search stories, themes, narrators..."}
             className="min-h-[40px] w-full rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] pr-4 pl-9 text-sm text-[#3B3328] placeholder:text-[#736553]/70 focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#1E2620] dark:text-[#F0E5C9] dark:placeholder:text-[#B8AC96]/70 dark:focus:border-[#879A78]"
           />
         </div>
       </section>
 
       {/* Stories Grid */}
-      <section aria-label="Published stories" className="mt-8">
+      <section aria-label={isBn ? "প্রকাশিত গল্প" : "Published stories"} className="mt-8">
         {filteredStories.length === 0 ? (
           <div className="rounded-2xl border border-dashed border-[#D4C3A3] bg-[#F9F7F1] p-12 text-center dark:border-[#334137] dark:bg-[#1E2620]">
             <p className="font-display text-xl text-[#244B37] dark:text-[#F0E5C9]">
-              No matching stories found
+              {isBn ? 'মিলছে এমন কোনো গল্প পাওয়া যায়নি' : 'No matching stories found'}
             </p>
             <p className="font-prose mt-2 text-sm text-[#645847] dark:text-[#DED2B8]">
-              Try clearing your filter, or publish a new story with a narration voice file.
+              {isBn ? 'ফিল্টার সরিয়ে আবার দেখুন, অথবা নতুন গল্প যোগ করুন।' : 'Try clearing your filter, or publish a new story with a narration voice file.'}
             </p>
             <button
               type="button"
@@ -291,7 +296,7 @@ export function StoryLibrary({
               }}
               className="btn-organic mt-5 inline-flex min-h-[40px] items-center rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-4 py-2 text-xs font-medium text-[#3B3328] hover:bg-[#F1ECE1] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
             >
-              Show All Stories
+              {isBn ? 'সব গল্প দেখুন' : 'Show All Stories'}
             </button>
           </div>
         ) : (
@@ -322,7 +327,7 @@ export function StoryLibrary({
                       >
                         <div className="flex items-center justify-between">
                           <span className="font-ui text-[11px] font-semibold tracking-wider text-[#645847] uppercase dark:text-[#B8AC96]">
-                            {story.vibe || 'Storyboard'}
+                            {story.vibe || (isBn ? 'গল্পের খসড়া' : 'Storyboard')}
                           </span>
                           <BookOpen
                             className="h-4 w-4 text-[#244B37] dark:text-[#879A78]"
@@ -345,7 +350,7 @@ export function StoryLibrary({
                       <button
                         type="button"
                         onClick={(e) => toggleFinished(story.id, e)}
-                        title={readStatus.isFinished ? 'Finished reading! Click to mark unread.' : 'Click to mark as finished'}
+                        title={readStatus.isFinished ? (isBn ? 'পড়া শেষ। আবার অপঠিত করতে চাপ দিন।' : 'Finished reading! Click to mark unread.') : (isBn ? 'পড়া শেষ হিসেবে চিহ্নিত করতে চাপ দিন' : 'Click to mark as finished')}
                         className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold shadow-sm backdrop-blur-md transition-colors ${
                           readStatus.isFinished
                             ? 'bg-[#244B37] text-[#F7EFE0] dark:bg-[#3A6F52] dark:text-[#F0E5C9]'
@@ -357,17 +362,17 @@ export function StoryLibrary({
                         {readStatus.isFinished ? (
                           <>
                             <CheckCircle2 className="h-3.5 w-3.5" />
-                            <span>Finished (100%)</span>
+                            <span>{isBn ? 'পড়া শেষ (১০০%)' : 'Finished (100%)'}</span>
                           </>
                         ) : percent > 0 ? (
                           <>
                             <Clock className="h-3.5 w-3.5" />
-                            <span>{percent}% Read</span>
+                            <span>{isBn ? `${percent}% পড়া হয়েছে` : `${percent}% Read`}</span>
                           </>
                         ) : (
                           <>
                             <BookOpen className="h-3.5 w-3.5" />
-                            <span>Unread</span>
+                            <span>{isBn ? 'এখনো পড়া হয়নি' : 'Unread'}</span>
                           </>
                         )}
                       </button>
@@ -381,8 +386,7 @@ export function StoryLibrary({
                         <span>{story.authorName}</span>
                         <span aria-hidden="true">·</span>
                         <span className="tabular-nums">
-                          {story.chapters.length}{' '}
-                          {story.chapters.length === 1 ? 'Chapter' : 'Chapters'}
+                          {isBn ? `${story.chapters.length}টি অধ্যায়` : `${story.chapters.length} ${story.chapters.length === 1 ? 'Chapter' : 'Chapters'}`}
                         </span>
                         <span aria-hidden="true">·</span>
                         <span>{story.ageRange}</span>
@@ -395,10 +399,8 @@ export function StoryLibrary({
                           }
                         >
                           {attachedCount > 0
-                            ? `${attachedCount} Voice ${
-                                attachedCount === 1 ? 'Track' : 'Tracks'
-                              } Attached`
-                            : 'No Voice File Yet'}
+                            ? (isBn ? `${attachedCount}টি অডিও ট্র্যাক যুক্ত` : `${attachedCount} Voice ${attachedCount === 1 ? 'Track' : 'Tracks'} Attached`)
+                            : (isBn ? 'এখনো অডিও যোগ হয়নি' : 'No Voice File Yet')}
                         </span>
                       </p>
 
@@ -409,7 +411,7 @@ export function StoryLibrary({
                       {/* Visual Progress Bar */}
                       <div className="mt-3">
                         <div className="mb-1 flex items-center justify-between text-[11px] text-[#736553] dark:text-[#B8AC96]">
-                          <span>Reading Progress</span>
+                          <span>{isBn ? 'পড়ার অগ্রগতি' : 'Reading Progress'}</span>
                           <span className="font-semibold tabular-nums">{percent}%</span>
                         </div>
                         <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#F1ECE1] dark:bg-[#334137]">
@@ -438,7 +440,7 @@ export function StoryLibrary({
                           className="btn-organic inline-flex min-h-[40px] shrink-0 items-center gap-2 rounded-lg bg-[#244B37] px-4 py-2 text-xs font-medium text-[#F7EFE0] whitespace-nowrap transition-colors hover:bg-[#1B3A2A] dark:bg-[#3A6F52] dark:hover:bg-[#2E5A42]"
                         >
                           <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Read &amp; Listen</span>
+                          <span>{isBn ? 'পড়ুন ও শুনুন' : 'Read &amp; Listen'}</span>
                         </button>
 
                         {canManageContent && (
@@ -448,7 +450,7 @@ export function StoryLibrary({
                             className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-3.5 py-2 text-xs font-medium text-[#3B3328] whitespace-nowrap transition-colors hover:bg-[#F1ECE1] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
                           >
                             <Volume2 className="h-3.5 w-3.5 text-[#516446] dark:text-[#879A78]" aria-hidden="true" />
-                            <span>Attach Voice</span>
+                            <span>{isBn ? 'অডিও যোগ করুন' : 'Attach Voice'}</span>
                           </button>
                         )}
                       </div>
@@ -460,8 +462,8 @@ export function StoryLibrary({
                           aria-pressed={isStoryWishlisted(story.id)}
                           aria-label={
                             isStoryWishlisted(story.id)
-                              ? `Remove ${story.title} from wishlist`
-                              : `Save ${story.title} to wishlist`
+                              ? (isBn ? `${story.title} পছন্দের তালিকা থেকে সরান` : `Remove ${story.title} from wishlist`)
+                              : (isBn ? `${story.title} পছন্দের তালিকায় রাখুন` : `Save ${story.title} to wishlist`)
                           }
                           className={`inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
                             isStoryWishlisted(story.id)
@@ -475,7 +477,7 @@ export function StoryLibrary({
                             }`}
                             aria-hidden="true"
                           />
-                          <span>{isStoryWishlisted(story.id) ? 'Saved' : 'Save'}</span>
+                          <span>{isBn ? (isStoryWishlisted(story.id) ? 'সেভ আছে' : 'সেভ করুন') : (isStoryWishlisted(story.id) ? 'Saved' : 'Save')}</span>
                         </button>
 
                         <button
@@ -483,18 +485,18 @@ export function StoryLibrary({
                           onClick={() =>
                             onShareStory ? onShareStory(story) : void handleCopyShareLink(story)
                           }
-                          aria-label={`Share ${story.title}`}
+                          aria-label={isBn ? `${story.title} শেয়ার করুন` : `Share ${story.title}`}
                           className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-3 py-1.5 text-xs font-medium text-[#645847] whitespace-nowrap transition-colors hover:text-[#244B37] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#B8AC96] dark:hover:text-[#F0E5C9]"
                         >
                           {copiedId === story.id ? (
                             <>
                               <Check className="h-3.5 w-3.5 text-[#244B37] dark:text-[#879A78]" aria-hidden="true" />
-                              <span>Link Copied</span>
+                              <span>{isBn ? 'লিংক কপি হয়েছে' : 'Link Copied'}</span>
                             </>
                           ) : (
                             <>
                               <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
-                              <span>Share</span>
+                              <span>{isBn ? 'শেয়ার' : 'Share'}</span>
                             </>
                           )}
                         </button>
@@ -503,7 +505,7 @@ export function StoryLibrary({
                           <button
                             type="button"
                             onClick={() => onDeleteStory(story.id)}
-                            aria-label={`Delete ${story.title}`}
+                            aria-label={isBn ? `${story.title} মুছে দিন` : `Delete ${story.title}`}
                             className="inline-flex min-h-[38px] min-w-[38px] items-center justify-center rounded-lg border border-[#D4C3A3] text-[#736553] transition-colors hover:bg-[#F1ECE1] hover:text-[#9B442E] dark:border-[#334137] dark:text-[#B8AC96] dark:hover:bg-[#161C18] dark:hover:text-[#F3B59B]"
                           >
                             <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />

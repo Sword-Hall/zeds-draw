@@ -30,7 +30,7 @@ const ROUTING_CARDS: Array<{
     titleEn: 'New Orders & Commissions',
     titleBn: 'নতুন অর্ডার ও কাস্টম কাজ',
     descEn: 'For buying listed works or requesting custom stories, lamps, or boxes.',
-    descBn: 'স্টুডিওর পণ্য কেনা বা কাস্টম গল্প, আলো ও বাক্সের অর্ডারের জন্য।',
+    descBn: 'আমাদের শপের পণ্য বা নিজের মতো গল্প, ল্যাম্প কিংবা গিফট বক্স বানাতে চাইলে এখানে জানান।',
   },
   {
     id: 'general',
@@ -38,7 +38,7 @@ const ROUTING_CARDS: Array<{
     titleEn: 'General Questions',
     titleBn: 'সাধারণ জিজ্ঞাসা',
     descEn: 'Questions about materials, sizing, care, or Kathchorki collections.',
-    descBn: 'উপাদান, মাপ, যত্ন বা কাঠচড়কি সংগ্রহ সম্পর্কে যেকোনো প্রশ্ন।',
+    descBn: 'পণ্যের উপকরণ, মাপ, যত্ন বা শপ নিয়ে যেকোনো প্রশ্ন থাকলে লিখুন।',
   },
   {
     id: 'partnership',
@@ -46,7 +46,7 @@ const ROUTING_CARDS: Array<{
     titleEn: 'Partnerships & Wholesale',
     titleBn: 'পার্টনারশিপ ও কর্পোরেট গিফট',
     descEn: 'Corporate gifting, bulk event editions, craftmakers & press.',
-    descBn: 'কর্পোরেট গিফটিং, বাল্ক অর্ডার, কারুশিল্পী সহযোগিতা ও মিডিয়া।',
+    descBn: 'কর্পোরেট গিফট, বেশি পরিমাণে অর্ডার, কারিগরদের সাথে কাজ বা মিডিয়া নিয়ে কথা বলতে লিখুন।',
   },
   {
     id: 'support',
@@ -54,7 +54,7 @@ const ROUTING_CARDS: Array<{
     titleEn: 'Existing Order Support',
     titleBn: 'চলমান অর্ডার সহায়তা',
     descEn: 'Status checks, delivery updates, revisions, or after-care help.',
-    descBn: 'অর্ডার অবস্থা, ডেলিভারি আপডেট বা বিক্রয়োত্তর সহায়তার জন্য।',
+    descBn: 'অর্ডারের খবর, ডেলিভারি আপডেট বা কেনার পর কোনো সাহায্য লাগলে এখানে জানান।',
   },
 ];
 
@@ -139,7 +139,7 @@ export function KolponaContact({ locale, onOpenOrderPortal }: KolponaContactProp
     <div className="mx-auto max-w-[1120px] px-4 py-10 sm:px-6 lg:px-8">
       <section className="border-b border-[#D4C3A3] pb-8 dark:border-[#334137]">
         <p className="font-ui text-xs font-semibold tracking-wider text-[#8B6735] uppercase dark:text-[#C99F61]">
-          {isBn ? 'যোগাযোগ ও সাপোর্ট' : 'Contact & Routing'}
+          {isBn ? 'কথা বলুন' : 'Contact & Routing'}
         </p>
         <h1
           className={`mt-2 text-3xl font-normal text-[#244B37] sm:text-4xl dark:text-[#F0E5C9] ${
@@ -147,12 +147,12 @@ export function KolponaContact({ locale, onOpenOrderPortal }: KolponaContactProp
           }`}
         >
           {isBn
-            ? 'সঠিক টিমের সাথে সরাসরি যোগাযোগ করুন'
+            ? 'আপনার মেসেজ ঠিক টিমের কাছেই পৌঁছে যাবে'
             : 'Reach the right Kathchorki team'}
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-[#645847] sm:text-base dark:text-[#DED2B8]">
           {isBn
-            ? 'নতুন অর্ডারের জন্য আমাদের অর্ডার পোর্টাল ব্যবহার করুন; সাধারণ প্রশ্ন, পার্টনারশিপ বা অর্ডার সাপোর্টের বার্তা এখানে সরাসরি সংরক্ষিত হয়ে নির্ধারিত টিমে পৌঁছে যায়।'
+            ? 'নতুন অর্ডার দিতে অর্ডার পেজে যান। অন্য কোনো প্রশ্ন, পার্টনারশিপ বা আগের অর্ডার নিয়ে সাহায্য লাগলে এখানে মেসেজ দিন—আমরা ঠিক টিমের কাছে পৌঁছে দেব।'
             : 'New orders go through the Order Portal so they are tracked immediately. All general questions, wholesale enquiries, and order follow-ups sent here are saved in our database and routed automatically.'}
         </p>
       </section>
@@ -213,14 +213,14 @@ export function KolponaContact({ locale, onOpenOrderPortal }: KolponaContactProp
               <span className="mt-4 text-xs font-medium text-[#244B37] dark:text-[#C99F61]">
                 {isOrderCard
                   ? isBn
-                    ? 'অর্ডার পোর্টালে যান →'
+                    ? 'অর্ডার দিতে এখানে যান →'
                     : 'Open Order Portal →'
                   : isSelected
                   ? isBn
-                    ? 'ফর্মে নির্বাচিত ✓'
+                    ? 'এই বিভাগ বেছে নিয়েছেন ✓'
                     : 'Selected below ✓'
                   : isBn
-                  ? 'এই বিভাগে লিখুন →'
+                  ? 'এই বিষয়ে মেসেজ দিন →'
                   : 'Select topic →'}
               </span>
             </button>
@@ -237,10 +237,10 @@ export function KolponaContact({ locale, onOpenOrderPortal }: KolponaContactProp
               aria-hidden="true"
             />
             <h2 className="font-display mt-4 text-2xl text-[#244B37] dark:text-[#F0E5C9]">
-              {isBn ? 'আপনার বার্তা পৌঁছে গেছে' : 'Message Saved & Routed'}
+              {isBn ? 'আপনার মেসেজ পেয়েছি!' : 'Message Saved & Routed'}
             </h2>
             <p className="mt-2 text-xs text-[#736553] tabular-nums dark:text-[#B8AC96]">
-              {isBn ? 'রেফারেন্স:' : 'Reference:'}{' '}
+              {isBn ? 'রেফারেন্স নম্বর:' : 'Reference:'}{' '}
               <strong className="rounded bg-[#F1ECE1] px-2 py-0.5 text-[#3B3328] dark:bg-[#161C18] dark:text-[#F0E5C9]">
                 {submittedEnquiry.id}
               </strong>{' '}
@@ -256,7 +256,7 @@ export function KolponaContact({ locale, onOpenOrderPortal }: KolponaContactProp
               onClick={() => setSubmittedEnquiry(null)}
               className="btn-organic mt-6 inline-flex min-h-[40px] items-center rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] px-4 py-2 text-xs font-medium text-[#3B3328] hover:bg-[#F1ECE1] dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9]"
             >
-              {isBn ? 'আরেকটি বার্তা পাঠান' : 'Send Another Message'}
+              {isBn ? 'আরেকটা মেসেজ পাঠান' : 'Send Another Message'}
             </button>
           </div>
         ) : (
@@ -280,10 +280,10 @@ export function KolponaContact({ locale, onOpenOrderPortal }: KolponaContactProp
                     isBn ? 'font-bengali' : 'font-display'
                   }`}
                 >
-                  {isBn ? 'সরাসরি বার্তা পাঠান' : 'Send a Message'}
+                  {isBn ? 'আমাদের মেসেজ করুন' : 'Send a Message'}
                 </h2>
                 <p className="mt-0.5 text-xs text-[#736553] dark:text-[#B8AC96]">
-                  {isBn ? 'নির্ধারিত ইনবক্স:' : 'Routed to:'}{' '}
+                  {isBn ? 'মেসেজ যাবে:' : 'Routed to:'}{' '}
                   <strong className="text-[#3B3328] dark:text-[#F0E5C9]">
                     {ROUTING_CARDS.find((c) => c.id === topic)?.email ||
                       'hello@swordhall.tech'}
@@ -292,7 +292,7 @@ export function KolponaContact({ locale, onOpenOrderPortal }: KolponaContactProp
               </div>
               <div className="inline-flex items-center gap-1.5 text-xs text-[#516446] dark:text-[#879A78]">
                 <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{isBn ? 'ডাটাবেস-সংরক্ষিত সহায়তা' : 'Tracked Studio Inbox'}</span>
+                <span>{isBn ? 'আপনার মেসেজ আমরা সেভ রাখব' : 'Tracked Studio Inbox'}</span>
               </div>
             </div>
 
@@ -308,7 +308,7 @@ export function KolponaContact({ locale, onOpenOrderPortal }: KolponaContactProp
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <label className="font-ui mb-1.5 block text-xs font-medium text-[#3B3328] dark:text-[#DED2B8]">
-                  {isBn ? 'বিষয় / বিভাগ *' : 'Enquiry Department *'}
+                  {isBn ? 'কোন বিষয়ে কথা বলতে চান? *' : 'Enquiry Department *'}
                 </label>
                 <select
                   value={topic}
@@ -322,12 +322,12 @@ export function KolponaContact({ locale, onOpenOrderPortal }: KolponaContactProp
                   </option>
                   <option value="partnership">
                     {isBn
-                      ? 'পার্টনারশিপ ও পাইকারি (business@swordhall.tech)'
+                      ? 'পার্টনারশিপ ও বেশি পরিমাণে অর্ডার (business@swordhall.tech)'
                       : 'Partnerships & Wholesale (business@swordhall.tech)'}
                   </option>
                   <option value="support">
                     {isBn
-                      ? 'চলমান অর্ডার সাপোর্ট (support@swordhall.tech)'
+                      ? 'আগের অর্ডার নিয়ে সাহায্য (support@swordhall.tech)'
                       : 'Existing Order Support (support@swordhall.tech)'}
                   </option>
                 </select>
@@ -336,7 +336,7 @@ export function KolponaContact({ locale, onOpenOrderPortal }: KolponaContactProp
               {topic === 'support' ? (
                 <div>
                   <label className="font-ui mb-1.5 block text-xs font-medium text-[#3B3328] dark:text-[#DED2B8]">
-                    {isBn ? 'অর্ডার আইডি (যদি থাকে)' : 'Order Reference ID (Optional)'}
+                    {isBn ? 'অর্ডার নম্বর (থাকলে)' : 'Order Reference ID (Optional)'}
                   </label>
                   <input
                     type="text"
@@ -349,7 +349,7 @@ export function KolponaContact({ locale, onOpenOrderPortal }: KolponaContactProp
               ) : (
                 <div>
                   <label className="font-ui mb-1.5 block text-xs font-medium text-[#3B3328] dark:text-[#DED2B8]">
-                    {isBn ? 'ফোন / হোয়াটসঅ্যাপ (ঐচ্ছিক)' : 'Phone / WhatsApp (Optional)'}
+                    {isBn ? 'মোবাইল / WhatsApp (ইচ্ছা হলে)' : 'Phone / WhatsApp (Optional)'}
                   </label>
                   <input
                     type="tel"
@@ -372,13 +372,13 @@ export function KolponaContact({ locale, onOpenOrderPortal }: KolponaContactProp
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder={isBn ? 'আপনার পুরো নাম' : 'Your full name'}
+                  placeholder={isBn ? 'আপনার নাম লিখুন' : 'Your full name'}
                   className={inputClass}
                 />
               </div>
               <div>
                 <label className="font-ui mb-1.5 block text-xs font-medium text-[#3B3328] dark:text-[#DED2B8]">
-                  {isBn ? 'ইমেইল ঠিকানা *' : 'Email Address *'}
+                  {isBn ? 'ইমেইল *' : 'Email Address *'}
                 </label>
                 <input
                   type="email"
@@ -393,7 +393,7 @@ export function KolponaContact({ locale, onOpenOrderPortal }: KolponaContactProp
 
             <div>
               <label className="font-ui mb-1.5 block text-xs font-medium text-[#3B3328] dark:text-[#DED2B8]">
-                {isBn ? 'শিরোনাম *' : 'Subject *'}
+                {isBn ? 'মেসেজের বিষয় *' : 'Subject *'}
               </label>
               <input
                 type="text"
@@ -402,7 +402,7 @@ export function KolponaContact({ locale, onOpenOrderPortal }: KolponaContactProp
                 onChange={(e) => setSubject(e.target.value)}
                 placeholder={
                   isBn
-                    ? 'আপনার বার্তার সংক্ষিপ্ত বিষয়'
+                    ? 'এক কথায় মেসেজের বিষয় লিখুন'
                     : 'Brief summary of your question or request'
                 }
                 className={inputClass}
@@ -411,7 +411,7 @@ export function KolponaContact({ locale, onOpenOrderPortal }: KolponaContactProp
 
             <div>
               <label className="font-ui mb-1.5 block text-xs font-medium text-[#3B3328] dark:text-[#DED2B8]">
-                {isBn ? 'বিস্তারিত বার্তা *' : 'Message *'}
+                {isBn ? 'আপনার মেসেজ *' : 'Message *'}
               </label>
               <textarea
                 rows={4}
@@ -420,7 +420,7 @@ export function KolponaContact({ locale, onOpenOrderPortal }: KolponaContactProp
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder={
                   isBn
-                    ? 'কিভাবে সাহায্য করতে পারি বিস্তারিত লিখুন...'
+                    ? 'কীভাবে সাহায্য করতে পারি, একটু খুলে লিখুন...'
                     : 'Share details of your question, partnership idea, or order support request...'
                 }
                 className="w-full rounded-lg border border-[#D4C3A3] bg-[#FFFFFF] p-3.5 text-sm text-[#3B3328] placeholder:text-[#736553]/70 focus:border-[#244B37] focus:outline-none dark:border-[#334137] dark:bg-[#161C18] dark:text-[#F0E5C9] dark:focus:border-[#879A78]"
@@ -440,7 +440,7 @@ export function KolponaContact({ locale, onOpenOrderPortal }: KolponaContactProp
                       ? 'পাঠানো হচ্ছে...'
                       : 'Sending...'
                     : isBn
-                    ? 'বার্তা পাঠান'
+                    ? 'মেসেজ পাঠান'
                     : 'Send Message'}
                 </span>
               </button>
